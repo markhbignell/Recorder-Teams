@@ -28,66 +28,67 @@
         /// </summary>
         private void InitializeComponent()
         {
-            btnSave = new Button();
-            txtFName = new TextBox();
+            BtnSave = new Button();
+            TxtFName = new TextBox();
             label1 = new Label();
             label2 = new Label();
-            txtLName = new TextBox();
+            TxtLName = new TextBox();
             label3 = new Label();
-            txtCIVL = new TextBox();
+            TxtCIVL = new TextBox();
             label4 = new Label();
-            txtFAI = new TextBox();
+            TxtFAI = new TextBox();
             label5 = new Label();
-            txtNatID = new TextBox();
+            TxtNatID = new TextBox();
             label6 = new Label();
-            txtRank = new TextBox();
+            TxtRank = new TextBox();
             DOB = new DateTimePicker();
-            chkFemale = new CheckBox();
+            ChkFemale = new CheckBox();
             label7 = new Label();
             CmboCountry = new ComboBox();
             label8 = new Label();
-            nTeamPos = new NumericUpDown();
+            SpnTeamPos = new NumericUpDown();
             label9 = new Label();
             label10 = new Label();
-            txtParaManu = new TextBox();
+            TxtParaManu = new TextBox();
             label11 = new Label();
-            txtParaModel = new TextBox();
+            TxtParaModel = new TextBox();
             label12 = new Label();
-            chkJunior = new CheckBox();
+            ChkJunior = new CheckBox();
             label13 = new Label();
-            txtSponsor = new TextBox();
+            TxtSponsor = new TextBox();
             statusStrip1 = new StatusStrip();
-            btnCancel = new Button();
+            BtnCancel = new Button();
             label14 = new Label();
             label15 = new Label();
             label16 = new Label();
             label17 = new Label();
-            txtParaCert = new TextBox();
+            TxtParaCert = new TextBox();
             PbFlag = new PictureBox();
             BtnLookup = new Button();
             label18 = new Label();
             CmboTeam = new ComboBox();
-            ((System.ComponentModel.ISupportInitialize)nTeamPos).BeginInit();
+            ChkMaster = new CheckBox();
+            ((System.ComponentModel.ISupportInitialize)SpnTeamPos).BeginInit();
             ((System.ComponentModel.ISupportInitialize)PbFlag).BeginInit();
             SuspendLayout();
             // 
-            // btnSave
+            // BtnSave
             // 
-            btnSave.Location = new Point(769, 305);
-            btnSave.Margin = new Padding(3, 4, 3, 4);
-            btnSave.Name = "btnSave";
-            btnSave.Size = new Size(86, 31);
-            btnSave.TabIndex = 0;
-            btnSave.Text = "Save";
-            btnSave.UseVisualStyleBackColor = true;
-            btnSave.Click += BtnSave_Click;
+            BtnSave.Location = new Point(769, 305);
+            BtnSave.Margin = new Padding(3, 4, 3, 4);
+            BtnSave.Name = "BtnSave";
+            BtnSave.Size = new Size(86, 31);
+            BtnSave.TabIndex = 0;
+            BtnSave.Text = "Save";
+            BtnSave.UseVisualStyleBackColor = true;
+            BtnSave.Click += BtnSave_Click;
             // 
-            // txtFName
+            // TxtFName
             // 
-            txtFName.Location = new Point(40, 44);
-            txtFName.Name = "txtFName";
-            txtFName.Size = new Size(242, 27);
-            txtFName.TabIndex = 1;
+            TxtFName.Location = new Point(40, 44);
+            TxtFName.Name = "TxtFName";
+            TxtFName.Size = new Size(242, 27);
+            TxtFName.TabIndex = 1;
             // 
             // label1
             // 
@@ -103,76 +104,76 @@
             label2.Size = new Size(101, 23);
             label2.TabIndex = 34;
             // 
-            // txtLName
+            // TxtLName
             // 
-            txtLName.Location = new Point(294, 44);
-            txtLName.Name = "txtLName";
-            txtLName.Size = new Size(199, 27);
-            txtLName.TabIndex = 3;
+            TxtLName.Location = new Point(294, 44);
+            TxtLName.Name = "TxtLName";
+            TxtLName.Size = new Size(199, 27);
+            TxtLName.TabIndex = 3;
             // 
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(443, 85);
+            label3.Location = new Point(586, 85);
             label3.Name = "label3";
             label3.Size = new Size(60, 20);
             label3.TabIndex = 6;
             label3.Text = "CIVL ID:";
             // 
-            // txtCIVL
+            // TxtCIVL
             // 
-            txtCIVL.Location = new Point(443, 107);
-            txtCIVL.Name = "txtCIVL";
-            txtCIVL.Size = new Size(89, 27);
-            txtCIVL.TabIndex = 5;
+            TxtCIVL.Location = new Point(586, 107);
+            TxtCIVL.Name = "TxtCIVL";
+            TxtCIVL.Size = new Size(89, 27);
+            TxtCIVL.TabIndex = 5;
             // 
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(538, 85);
+            label4.Location = new Point(71, 154);
             label4.Name = "label4";
             label4.Size = new Size(51, 20);
             label4.TabIndex = 8;
             label4.Text = "FAI ID:";
             // 
-            // txtFAI
+            // TxtFAI
             // 
-            txtFAI.Location = new Point(538, 107);
-            txtFAI.Name = "txtFAI";
-            txtFAI.Size = new Size(87, 27);
-            txtFAI.TabIndex = 7;
+            TxtFAI.Location = new Point(71, 176);
+            TxtFAI.Name = "TxtFAI";
+            TxtFAI.Size = new Size(87, 27);
+            TxtFAI.TabIndex = 7;
             // 
             // label5
             // 
             label5.AutoSize = true;
-            label5.Location = new Point(630, 85);
+            label5.Location = new Point(163, 154);
             label5.Name = "label5";
             label5.Size = new Size(88, 20);
             label5.TabIndex = 10;
             label5.Text = "National ID:";
             // 
-            // txtNatID
+            // TxtNatID
             // 
-            txtNatID.Location = new Point(630, 107);
-            txtNatID.Name = "txtNatID";
-            txtNatID.Size = new Size(88, 27);
-            txtNatID.TabIndex = 9;
+            TxtNatID.Location = new Point(163, 176);
+            TxtNatID.Name = "TxtNatID";
+            TxtNatID.Size = new Size(88, 27);
+            TxtNatID.TabIndex = 9;
             // 
             // label6
             // 
             label6.AutoSize = true;
-            label6.Location = new Point(724, 85);
+            label6.Location = new Point(257, 154);
             label6.Name = "label6";
             label6.Size = new Size(87, 20);
             label6.TabIndex = 12;
             label6.Text = "WPRS Rank:";
             // 
-            // txtRank
+            // TxtRank
             // 
-            txtRank.Location = new Point(724, 107);
-            txtRank.Name = "txtRank";
-            txtRank.Size = new Size(87, 27);
-            txtRank.TabIndex = 11;
+            TxtRank.Location = new Point(257, 176);
+            TxtRank.Name = "TxtRank";
+            TxtRank.Size = new Size(87, 27);
+            TxtRank.TabIndex = 11;
             // 
             // DOB
             // 
@@ -184,15 +185,15 @@
             DOB.Value = new DateTime(2022, 7, 6, 12, 10, 54, 0);
             DOB.ValueChanged += DOB_ValueChanged;
             // 
-            // chkFemale
+            // ChkFemale
             // 
-            chkFemale.AutoSize = true;
-            chkFemale.Location = new Point(699, 45);
-            chkFemale.Name = "chkFemale";
-            chkFemale.Size = new Size(79, 24);
-            chkFemale.TabIndex = 14;
-            chkFemale.Text = "Female";
-            chkFemale.UseVisualStyleBackColor = true;
+            ChkFemale.AutoSize = true;
+            ChkFemale.Location = new Point(699, 43);
+            ChkFemale.Name = "ChkFemale";
+            ChkFemale.Size = new Size(79, 24);
+            ChkFemale.TabIndex = 14;
+            ChkFemale.Text = "Female";
+            ChkFemale.UseVisualStyleBackColor = true;
             // 
             // label7
             // 
@@ -221,20 +222,20 @@
             label8.TabIndex = 17;
             label8.Text = "Country:";
             // 
-            // nTeamPos
+            // SpnTeamPos
             // 
-            nTeamPos.Location = new Point(371, 106);
-            nTeamPos.Maximum = new decimal(new int[] { 7, 0, 0, 0 });
-            nTeamPos.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-            nTeamPos.Name = "nTeamPos";
-            nTeamPos.Size = new Size(66, 27);
-            nTeamPos.TabIndex = 18;
-            nTeamPos.Value = new decimal(new int[] { 1, 0, 0, 0 });
+            SpnTeamPos.Location = new Point(514, 106);
+            SpnTeamPos.Maximum = new decimal(new int[] { 7, 0, 0, 0 });
+            SpnTeamPos.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            SpnTeamPos.Name = "SpnTeamPos";
+            SpnTeamPos.Size = new Size(66, 27);
+            SpnTeamPos.TabIndex = 18;
+            SpnTeamPos.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
             // label9
             // 
             label9.AutoSize = true;
-            label9.Location = new Point(371, 84);
+            label9.Location = new Point(514, 84);
             label9.Name = "label9";
             label9.Size = new Size(64, 20);
             label9.TabIndex = 19;
@@ -243,34 +244,34 @@
             // label10
             // 
             label10.AutoSize = true;
-            label10.Location = new Point(42, 158);
+            label10.Location = new Point(350, 153);
             label10.Name = "label10";
             label10.Size = new Size(171, 20);
             label10.TabIndex = 21;
             label10.Text = "Paraglider Manufacturer:";
             // 
-            // txtParaManu
+            // TxtParaManu
             // 
-            txtParaManu.Location = new Point(42, 181);
-            txtParaManu.Name = "txtParaManu";
-            txtParaManu.Size = new Size(171, 27);
-            txtParaManu.TabIndex = 20;
+            TxtParaManu.Location = new Point(350, 176);
+            TxtParaManu.Name = "TxtParaManu";
+            TxtParaManu.Size = new Size(171, 27);
+            TxtParaManu.TabIndex = 20;
             // 
             // label11
             // 
             label11.AutoSize = true;
-            label11.Location = new Point(219, 158);
+            label11.Location = new Point(527, 153);
             label11.Name = "label11";
             label11.Size = new Size(126, 20);
             label11.TabIndex = 23;
             label11.Text = "Paraglider Model:";
             // 
-            // txtParaModel
+            // TxtParaModel
             // 
-            txtParaModel.Location = new Point(219, 181);
-            txtParaModel.Name = "txtParaModel";
-            txtParaModel.Size = new Size(169, 27);
-            txtParaModel.TabIndex = 22;
+            TxtParaModel.Location = new Point(527, 176);
+            TxtParaModel.Name = "TxtParaModel";
+            TxtParaModel.Size = new Size(169, 27);
+            TxtParaModel.TabIndex = 22;
             // 
             // label12
             // 
@@ -279,15 +280,15 @@
             label12.Size = new Size(101, 23);
             label12.TabIndex = 33;
             // 
-            // chkJunior
+            // ChkJunior
             // 
-            chkJunior.AutoSize = true;
-            chkJunior.Location = new Point(784, 46);
-            chkJunior.Name = "chkJunior";
-            chkJunior.Size = new Size(70, 24);
-            chkJunior.TabIndex = 26;
-            chkJunior.Text = "Junior";
-            chkJunior.UseVisualStyleBackColor = true;
+            ChkJunior.AutoSize = true;
+            ChkJunior.Location = new Point(785, 43);
+            ChkJunior.Name = "ChkJunior";
+            ChkJunior.Size = new Size(70, 24);
+            ChkJunior.TabIndex = 26;
+            ChkJunior.Text = "Junior";
+            ChkJunior.UseVisualStyleBackColor = true;
             // 
             // label13
             // 
@@ -296,12 +297,12 @@
             label13.Size = new Size(101, 23);
             label13.TabIndex = 31;
             // 
-            // txtSponsor
+            // TxtSponsor
             // 
-            txtSponsor.Location = new Point(40, 237);
-            txtSponsor.Name = "txtSponsor";
-            txtSponsor.Size = new Size(614, 27);
-            txtSponsor.TabIndex = 32;
+            TxtSponsor.Location = new Point(40, 237);
+            TxtSponsor.Name = "TxtSponsor";
+            TxtSponsor.Size = new Size(614, 27);
+            TxtSponsor.TabIndex = 32;
             // 
             // statusStrip1
             // 
@@ -312,16 +313,16 @@
             statusStrip1.TabIndex = 29;
             statusStrip1.Text = "statusStrip1";
             // 
-            // btnCancel
+            // BtnCancel
             // 
-            btnCancel.Location = new Point(677, 305);
-            btnCancel.Margin = new Padding(3, 4, 3, 4);
-            btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(86, 31);
-            btnCancel.TabIndex = 30;
-            btnCancel.Text = "Cancel";
-            btnCancel.UseVisualStyleBackColor = true;
-            btnCancel.Click += BtnCancel_Click;
+            BtnCancel.Location = new Point(677, 305);
+            BtnCancel.Margin = new Padding(3, 4, 3, 4);
+            BtnCancel.Name = "BtnCancel";
+            BtnCancel.Size = new Size(86, 31);
+            BtnCancel.TabIndex = 30;
+            BtnCancel.Text = "Cancel";
+            BtnCancel.UseVisualStyleBackColor = true;
+            BtnCancel.Click += BtnCancel_Click;
             // 
             // label14
             // 
@@ -353,18 +354,18 @@
             // label17
             // 
             label17.AutoSize = true;
-            label17.Location = new Point(391, 157);
+            label17.Location = new Point(699, 152);
             label17.Name = "label17";
             label17.Size = new Size(93, 20);
             label17.TabIndex = 39;
             label17.Text = "Certification:";
             // 
-            // txtParaCert
+            // TxtParaCert
             // 
-            txtParaCert.Location = new Point(394, 181);
-            txtParaCert.Name = "txtParaCert";
-            txtParaCert.Size = new Size(108, 27);
-            txtParaCert.TabIndex = 40;
+            TxtParaCert.Location = new Point(702, 176);
+            TxtParaCert.Name = "TxtParaCert";
+            TxtParaCert.Size = new Size(108, 27);
+            TxtParaCert.TabIndex = 40;
             // 
             // PbFlag
             // 
@@ -398,8 +399,18 @@
             CmboTeam.FormattingEnabled = true;
             CmboTeam.Location = new Point(252, 105);
             CmboTeam.Name = "CmboTeam";
-            CmboTeam.Size = new Size(113, 28);
+            CmboTeam.Size = new Size(256, 28);
             CmboTeam.TabIndex = 43;
+            // 
+            // ChkMaster
+            // 
+            ChkMaster.AutoSize = true;
+            ChkMaster.Location = new Point(699, 73);
+            ChkMaster.Name = "ChkMaster";
+            ChkMaster.Size = new Size(76, 24);
+            ChkMaster.TabIndex = 45;
+            ChkMaster.Text = "Master";
+            ChkMaster.UseVisualStyleBackColor = true;
             // 
             // FrmPilotDetails
             // 
@@ -407,51 +418,52 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(882, 373);
             ControlBox = false;
+            Controls.Add(ChkMaster);
             Controls.Add(label18);
             Controls.Add(CmboTeam);
             Controls.Add(BtnLookup);
             Controls.Add(PbFlag);
-            Controls.Add(txtParaCert);
+            Controls.Add(TxtParaCert);
             Controls.Add(label17);
             Controls.Add(label16);
             Controls.Add(label15);
             Controls.Add(label14);
-            Controls.Add(btnCancel);
+            Controls.Add(BtnCancel);
             Controls.Add(statusStrip1);
             Controls.Add(label13);
-            Controls.Add(txtSponsor);
-            Controls.Add(chkJunior);
+            Controls.Add(TxtSponsor);
+            Controls.Add(ChkJunior);
             Controls.Add(label12);
             Controls.Add(label11);
-            Controls.Add(txtParaModel);
+            Controls.Add(TxtParaModel);
             Controls.Add(label10);
-            Controls.Add(txtParaManu);
+            Controls.Add(TxtParaManu);
             Controls.Add(label9);
-            Controls.Add(nTeamPos);
+            Controls.Add(SpnTeamPos);
             Controls.Add(label8);
             Controls.Add(CmboCountry);
             Controls.Add(label7);
-            Controls.Add(chkFemale);
+            Controls.Add(ChkFemale);
             Controls.Add(DOB);
             Controls.Add(label6);
-            Controls.Add(txtRank);
+            Controls.Add(TxtRank);
             Controls.Add(label5);
-            Controls.Add(txtNatID);
+            Controls.Add(TxtNatID);
             Controls.Add(label4);
-            Controls.Add(txtFAI);
+            Controls.Add(TxtFAI);
             Controls.Add(label3);
-            Controls.Add(txtCIVL);
+            Controls.Add(TxtCIVL);
             Controls.Add(label2);
-            Controls.Add(txtLName);
+            Controls.Add(TxtLName);
             Controls.Add(label1);
-            Controls.Add(txtFName);
-            Controls.Add(btnSave);
+            Controls.Add(TxtFName);
+            Controls.Add(BtnSave);
             Margin = new Padding(3, 4, 3, 4);
             Name = "FrmPilotDetails";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Pilot Details";
             Load += FrmPilotDetails_Load;
-            ((System.ComponentModel.ISupportInitialize)nTeamPos).EndInit();
+            ((System.ComponentModel.ISupportInitialize)SpnTeamPos).EndInit();
             ((System.ComponentModel.ISupportInitialize)PbFlag).EndInit();
             ResumeLayout(false);
             PerformLayout();
@@ -459,7 +471,7 @@
 
         #endregion
 
-        private Button btnSave;
+        private Button BtnSave;
         private Label label1;
         private Label label2;
         private Label label3;
@@ -474,29 +486,30 @@
         private Label label12;
         private Label label13;
         private StatusStrip statusStrip1;
-        private Button btnCancel;
+        private Button BtnCancel;
         private Label label14;
         private Label label15;
         private Label label16;
         private Label label17;
-        public TextBox txtFName;
-        public TextBox txtLName;
-        public TextBox txtCIVL;
-        public TextBox txtFAI;
-        public TextBox txtNatID;
-        public TextBox txtRank;
+        public TextBox TxtFName;
+        public TextBox TxtLName;
+        public TextBox TxtCIVL;
+        public TextBox TxtFAI;
+        public TextBox TxtNatID;
+        public TextBox TxtRank;
         public DateTimePicker DOB;
-        public CheckBox chkFemale;
+        public CheckBox ChkFemale;
         public ComboBox CmboCountry;
-        public NumericUpDown nTeamPos;
-        public TextBox txtParaManu;
-        public TextBox txtParaModel;
-        public CheckBox chkJunior;
-        public TextBox txtSponsor;
-        public TextBox txtParaCert;
+        public NumericUpDown SpnTeamPos;
+        public TextBox TxtParaManu;
+        public TextBox TxtParaModel;
+        public CheckBox ChkJunior;
+        public TextBox TxtSponsor;
+        public TextBox TxtParaCert;
         private PictureBox PbFlag;
         private Button BtnLookup;
         private Label label18;
         public ComboBox CmboTeam;
+        private CheckBox ChkMaster;
     }
 }

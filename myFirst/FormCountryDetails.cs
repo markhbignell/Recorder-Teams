@@ -6,6 +6,7 @@ namespace myFirst
     {
         private readonly ExcelPackage package;
         private readonly ExcelWorksheet countrySheet;
+        private static readonly TFormat Teams = new();
         private string? oldName;  //just in case they change it and I wont be able to save
         public bool add = false;
         public FrmCountryDetails(ExcelPackage wb, ExcelWorksheet countrySheet)
@@ -46,46 +47,18 @@ namespace myFirst
                 do
                 {
                     row++;
-                } while (countrySheet.Cells[row, 2].Value.ToString() != oldName);
+                } while (countrySheet.Cells[row, Teams.Name].Value.ToString() != oldName);
 
                 //Now save into the spreadsheet
-                countrySheet.Cells[row, 1].Value = Convert.ToInt32(TxtRank.Text);
-                countrySheet.Cells[row, 2].Value = TxtName.Text;
-                countrySheet.Cells[row, 3].Value = TxtSName.Text;
-                countrySheet.Cells[row, 4].Value = Convert.ToInt32(TxtAllocated.Text);
-                countrySheet.Cells[row, 5].Value = Convert.ToInt32(TxtDrawn.Text);
+                countrySheet.Cells[row, Teams.Name].Value = TxtName.Text;
+                countrySheet.Cells[row, Teams.Nation].Value = TxtSName.Text;
+                countrySheet.Cells[row, Teams.TSize].Value = Convert.ToInt32(SpnTeamSize.Value);
+                countrySheet.Cells[row, Teams.Drawn].Value = Convert.ToInt32(SpnDrawn.Value);
                 package.Save();
             }
             this.DialogResult = DialogResult.OK;
             Close();
         }
 
-        private void BtnCLookup_Click(object sender, EventArgs e)
-        {
-            ExcelPackage? ExcelFile;
-            ExcelWorksheet? sht1;
-            //string dataSource = Properties.Settings.Default.WorkBook;
-            string? natRankings = Path.GetDirectoryName(Properties.Settings.Default.WorkBook) + "\\Nations ranking list.xlsx";
-            if (File.Exists(natRankings))
-            {
-                ExcelFile = new ExcelPackage(natRankings);
-                //get the first worksheet in the workbook
-                sht1 = ExcelFile.Workbook.Worksheets["Worksheet"];
-                int r = 6;
-                while ((sht1?.Cells[r, 2].Value) != null)
-                {
-                    string sname = TxtName.Text;
-                    //string? fname = sht1.Cells[r, 2].Value.ToString();
-                    if (sht1.Cells[r, 2].Value.ToString() == sname)
-                    {
-                        TxtRank.Text = sht1.Cells[r, 1].Value.ToString();
-                        break;
-                    }
-                    r++;
-                }
-
-
-            }
-        }
     }
 }

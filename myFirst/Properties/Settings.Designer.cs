@@ -910,5 +910,29 @@ namespace myFirst.Properties {
                 this["JPY"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool DrawByPilot {
+            get {
+                return ((bool)(this["DrawByPilot"]));
+            }
+            set {
+                this["DrawByPilot"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool PadType {
+            get {
+                return ((bool)(this["PadType"]));
+            }
+            set {
+                this["PadType"] = value;
+            }
+        }
     }
 }

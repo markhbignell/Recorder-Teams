@@ -16,9 +16,9 @@ namespace myFirst
         private PictureBox? hoveredPictureBox = null; // Tracks the currently hovered PictureBox
         private bool isResizing = false;
         private Point lastCursorPosition;
-        private List<Panel> resizeHandles = new List<Panel>();
+        private List<Panel> resizeHandles = new();
         private bool isDragging = false;
-        private Point startPoint = new Point(0, 0);
+        private Point startPoint = new(0, 0);
         private bool isCtrlPressed = false;
 
         public FormLanding()
@@ -138,7 +138,7 @@ namespace myFirst
 
         private Image ResizeImage(Image img, int width, int height)
         {
-            Bitmap bmp = new Bitmap(width, height);
+            Bitmap bmp = new(width, height);
             using (Graphics graphics = Graphics.FromImage(bmp))
             {
                 graphics.DrawImage(img, 0, 0, width, height);
@@ -201,7 +201,7 @@ namespace myFirst
                 return; // Suppress event
             }
 
-            if (sender is PictureBox pictureBox && e.Button == MouseButtons.Left)
+            if (sender is PictureBox && e.Button == MouseButtons.Left)
             {
                 isDragging = true;
                 startPoint = e.Location; // Capture starting point
@@ -309,7 +309,7 @@ namespace myFirst
         #region Handle Resizing
         private void Handle_MouseDown(object sender, MouseEventArgs e)
         {
-            if (sender is Panel handle && handle.Tag is PictureBox pictureBox)
+            if (sender is Panel handle && handle.Tag is PictureBox)
             {
                 isResizing = true;
                 lastCursorPosition = e.Location;

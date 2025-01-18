@@ -213,12 +213,12 @@ namespace myFirst
                     c.Add(new Country
                     {
                         Name = (string)shtC.Cells[r, Teams.Name].Value,
-                        Rank = Convert.ToInt32(shtC.Cells[r, Teams.Rank].Value),
+                        //Rank = Convert.ToInt32(shtC.Cells[r, Teams.Rank].Value),
                         Draw = Convert.ToInt32(shtC.Cells[r, Teams.Drawn].Value),
                         TeamSize = Convert.ToInt32(shtC.Cells[r, Teams.TSize].Value)
                     });
                     r += 1;
-                } while (shtC.Cells[r, Teams.Rank].Value != null);
+                } while (shtC.Cells[r, Teams.Name].Value != null);
 
                 var modC = c.OrderBy(c => c.Draw);
                 c = [.. modC];
@@ -276,15 +276,15 @@ namespace myFirst
                 // update the team(country sheet)
                 for (int i = 0; i < c.Count; i++)
                 {
-                    if (c[i].Rank > 0)
+                    //if (c[i].Rank > 0)
+                    //{
+                    string? tname = c[i].Name;
+                    if (tname != null && tname[..4] != "Indi")
                     {
-                        string? tname = c[i].Name;
-                        if (tname != null && tname[..4] != "Indi")
-                        {
-                            shtTS.Cells[i + 3, TS.Rank].Value = i + 1;
-                            shtTS.Cells[i + 3, TS.Team].Value = c[i].Name;
-                        }
+                        shtTS.Cells[i + 3, TS.Rank].Value = i + 1;
+                        shtTS.Cells[i + 3, TS.Team].Value = c[i].Name;
                     }
+                    //}
                 }
                 //update individual sheet
                 r = 3;
@@ -469,7 +469,8 @@ namespace myFirst
                 dataGridPilots["PilotNumber", r - 3].Value = shtPilots.Cells[r, Plts.PilotID].Value;
                 dataGridPilots["PilotName", r - 3].Value = shtPilots.Cells[r, Plts.Name].Value.ToString();
                 dataGridPilots["Gender", r - 3].Value = shtPilots.Cells[r, Plts.Gender].Value.ToString();
-                dataGridPilots["Team", r - 3].Value = shtPilots.Cells[r, Plts.Nation].Value.ToString();
+                dataGridPilots["Team", r - 3].Value = shtPilots.Cells[r, Plts.Team].Value.ToString();
+                dataGridPilots["Nation", r - 3].Value = shtPilots.Cells[r, Plts.Nation].Value.ToString();
                 foreach (string filePath in Directory.GetFiles(flagsDirectory, "*.png"))
                 {
                     string flagName = Path.GetFileNameWithoutExtension(filePath);
@@ -784,21 +785,8 @@ namespace myFirst
             while ((shtCountry?.Cells[r, Teams.Name].Value) != null)
             {
                 dataGridCountry.Rows.Add();
-                dataGridCountry["Rank", r - 3].Value = shtCountry.Cells[r, Teams.Rank].Value;
                 dataGridCountry["CName", r - 3].Value = shtCountry.Cells[r, Teams.Name].Value.ToString();
-                dataGridCountry["ShrtCode", r - 3].Value = shtCountry.Cells[r, Teams.ShortName].Value;
-                foreach (string filePath in Directory.GetFiles(flagsDirectory, "*.png"))
-                {
-                    string flagName = Path.GetFileNameWithoutExtension(filePath);
-                    if (flagName == shtCountry.Cells[r, Teams.ShortName].Value.ToString())
-                    {
-                        Image flagImage = Image.FromFile(filePath);
-                        Image thumbnail = CreateThumbnail(flagImage, 30, 20);
-                        dataGridCountry["flag", r - 3].Value = thumbnail;
-
-                        break;
-                    }
-                }
+                dataGridCountry["ShrtCode", r - 3].Value = shtCountry.Cells[r, Teams.Nation].Value;
                 dataGridCountry["TeamSize", r - 3].Value = Convert.ToInt32(shtCountry.Cells[r, Teams.TSize].Value);
                 dataGridCountry["Drawn", r - 3].Value = Convert.ToInt32(shtCountry.Cells[r, Teams.Drawn].Value);
                 r += 1;
@@ -853,7 +841,7 @@ namespace myFirst
                 package = new ExcelPackage(TxtDataFile.Text);
                 //get the first worksheet in the workbook
                 shtPilots = package.Workbook.Worksheets["Pilots"];
-                shtCountry = package.Workbook.Worksheets["Countries"];
+                shtCountry = package.Workbook.Worksheets[Teams.SheetName];
                 shtJudges = package.Workbook.Worksheets["Judges"];
                 shtIndStand = package.Workbook.Worksheets["IndividualStanding"];
                 shtTeamStanding = package.Workbook.Worksheets["TeamStanding"];
@@ -932,16 +920,14 @@ namespace myFirst
 
                 package = new ExcelPackage(TxtDataFile.Text);
 
-                var sheet = package.Workbook.Worksheets.Add("Countries");
-                sheet.Cells["A2"].Value = "Rank";
-                sheet.Column(1).Width = 5;
-                sheet.Cells["B2"].Value = "Name";
+                var sheet = package.Workbook.Worksheets.Add("Teams");
+                sheet.Cells["A2"].Value = "Name";
                 sheet.Column(2).Width = 24;
-                sheet.Cells["C2"].Value = "Short Name";
+                sheet.Cells["B2"].Value = "Nation";
                 sheet.Column(3).Width = 10;
-                sheet.Cells["D2"].Value = "Allocated Team Size";
-                sheet.Cells["E2"].Value = "Draw";
-                sheet.Cells["B1"].Formula = "count(A3:A1000)";
+                sheet.Cells["C2"].Value = "Team Size";
+                sheet.Cells["D2"].Value = "Draw";
+                sheet.Cells["B1"].Formula = "countA(A3:A1000)";
                 using (var range = sheet.Cells["A2:E2"])
                 {
                     range.Style.WrapText = true;
@@ -973,7 +959,7 @@ namespace myFirst
                 sheet.Cells[2, Plts.FName].Value = "First Name";
                 sheet.Cells[2, Plts.LName].Value = "Last Name";
                 sheet.Cells[2, Plts.Name].Value = "Scoreboard Name";
-                sheet.Cells[2, Plts.Team].Value = "Country";
+                sheet.Cells[2, Plts.Team].Value = "Team";
                 sheet.Cells[2, Plts.TPos].Value = "Team Position";
                 sheet.Cells[2, Plts.Gender].Value = "Gender";
                 sheet.Cells[2, Plts.Junior].Value = "Junior";
@@ -1024,7 +1010,7 @@ namespace myFirst
                 sheet = package.Workbook.Worksheets.Add("Order");
                 sheet.Cells[2, FO.PilotID].Value = "Pilot #";
                 sheet.Cells[2, FO.Name].Value = "Name";
-                sheet.Cells[2, FO.Country].Value = "Country";
+                sheet.Cells[2, FO.Country].Value = "Team";
                 sheet.Cells[2, FO.Position].Value = "Team Pos";
                 sheet.Cells[2, FO.Gender].Value = "Gender";
                 sheet.Cells[2, FO.Junior].Value = "Junior";
@@ -1056,7 +1042,7 @@ namespace myFirst
                 sheet.Cells["C2"].Value = "Pilot #";
                 sheet.Column(3).Width = 5;
                 sheet.Cells["D2"].Value = "Name";
-                sheet.Cells["E2"].Value = "Country";
+                sheet.Cells["E2"].Value = "Team";
                 sheet.Cells["F2"].Value = "Round";
                 sheet.Cells["G2"].Value = "Score";
                 sheet.Cells["H2"].Value = "Wind Speed";
@@ -1087,7 +1073,7 @@ namespace myFirst
                 sheet.Column(1).Width = 5;
                 sheet.Cells[2, IS.PilotID].Value = "Pilot #";
                 sheet.Cells[2, IS.Name].Value = "Name";
-                sheet.Cells[2, IS.Nation].Value = "Nation";
+                sheet.Cells[2, IS.Nation].Value = "Team";
                 sheet.Cells[2, IS.Gender].Value = "Gender";
                 sheet.Cells[2, IS.Junior].Value = "Junior";
                 sheet.Cells[2, IS.Master].Value = "Master";
@@ -1128,7 +1114,7 @@ namespace myFirst
                 // Team Standing
                 sheet = package.Workbook.Worksheets.Add("TeamStanding");
                 sheet.Cells[2, TS.Rank].Value = "Rank";
-                sheet.Cells[2, TS.Team].Value = "Country";
+                sheet.Cells[2, TS.Team].Value = "Team";
                 sheet.Cells[2, TS.Score].Value = "Score";
                 sheet.Cells[2, TS.R1].Value = "R1";
                 sheet.Cells[2, TS.R2].Value = "R2";
@@ -1163,7 +1149,7 @@ namespace myFirst
                 sheet.Cells[2, FS.Rank].Value = "Rank";
                 sheet.Cells[2, FS.PilotID].Value = "Pilot #";
                 sheet.Cells[2, FS.Name].Value = "Name";
-                sheet.Cells[2, FS.Nation].Value = "Nation";
+                sheet.Cells[2, FS.Nation].Value = "Team";
                 sheet.Cells[2, FS.Score].Value = "Score";
                 sheet.Cells[2, FS.R1].Value = "R1";
                 sheet.Cells[2, FS.R2].Value = "R2";
@@ -1200,7 +1186,7 @@ namespace myFirst
                 sheet.Cells[2, JS.Rank].Value = "Rank";
                 sheet.Cells[2, JS.PilotID].Value = "Pilot #";
                 sheet.Cells[2, JS.Name].Value = "Name";
-                sheet.Cells[2, JS.Nation].Value = "Nation";
+                sheet.Cells[2, JS.Nation].Value = "Team";
                 sheet.Cells[2, JS.Score].Value = "Score";
                 sheet.Cells[2, JS.R1].Value = "R1";
                 sheet.Cells[2, JS.R2].Value = "R2";
@@ -1237,7 +1223,7 @@ namespace myFirst
                 sheet.Cells[2, MS.Rank].Value = "Rank";
                 sheet.Cells[2, MS.PilotID].Value = "Pilot #";
                 sheet.Cells[2, MS.Name].Value = "Name";
-                sheet.Cells[2, MS.Nation].Value = "Nation";
+                sheet.Cells[2, MS.Nation].Value = "Team";
                 sheet.Cells[2, MS.Score].Value = "Score";
                 sheet.Cells[2, MS.R1].Value = "R1";
                 sheet.Cells[2, MS.R2].Value = "R2";
@@ -1277,7 +1263,7 @@ namespace myFirst
                 sheet.Column(1).Width = 5;
                 sheet.Cells["C1"].Value = "First Name";
                 sheet.Cells["D1"].Value = "Last Name";
-                sheet.Cells["E1"].Value = "Nation";
+                sheet.Cells["E1"].Value = "Team";
                 sheet.Cells["F1"].Value = "Gender";
                 sheet.Cells["G1"].Value = "Glider";
                 sheet.Cells["H1"].Value = "Sponsor";
@@ -1289,7 +1275,7 @@ namespace myFirst
                 sheet.Column(1).Width = 5;
                 sheet.Cells[2, IS.PilotID].Value = "Pilot #";
                 sheet.Cells[2, IS.Name].Value = "Name";
-                sheet.Cells[2, IS.Nation].Value = "Nation";
+                sheet.Cells[2, IS.Nation].Value = "Team";
                 sheet.Cells[2, IS.Gender].Value = "Gender";
                 sheet.Cells[2, IS.Junior].Value = "Junior";
                 sheet.Cells[2, IS.Master].Value = "Master";
@@ -1489,7 +1475,7 @@ namespace myFirst
                     if (!chkReFlight.Checked)
                     {
                         frmLanding.PadLS.ClearAllShades();
-                        frmJudgeDisplay.CtrlJudgePad.ClearAllShades() ;
+                        frmJudgeDisplay.CtrlJudgePad.ClearAllShades();
                         ProcessAMDCode(Convert.ToInt32(txtScore.Text));
                         UpdateScore();
                         if (txtCountry.Text[..5] != "Indiv")
@@ -1895,6 +1881,17 @@ namespace myFirst
             SpnLastTeamRound.Value = Properties.Settings.Default.LastTeamRound;
             SpnJuniorAge.Value = Properties.Settings.Default.JuniorAge;
             SpnMasterAge.Value = Properties.Settings.Default.MasterAge;
+            ChkDrawByPilot.Checked = Properties.Settings.Default.DrawByPilot;
+            if (Properties.Settings.Default.PadType)
+            {
+                RadPat.Checked = Properties.Settings.Default.PadType;
+                RadWeck.Checked = false;
+            }
+            else
+            { 
+                RadWeck.Checked = true;
+                RadPat.Checked = false;
+            }
             frmManageLogo.SpnCLSW.Value = Properties.Settings.Default.LCSW;
             frmManageLogo.SpnCLSH.Value = Properties.Settings.Default.LCSH;
             frmManageLogo.SpnL1SW.Value = Properties.Settings.Default.PLogo1_Width;
@@ -1913,6 +1910,16 @@ namespace myFirst
             frmManageLogo.SpnL7SH.Value = Properties.Settings.Default.PLogo7_Height;
             frmManageLogo.SpnL8SW.Value = Properties.Settings.Default.PLogo8_Width;
             frmManageLogo.SpnL8SH.Value = Properties.Settings.Default.PLogo8_Height;
+        }
+        private void RadPat_CheckedChanged(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.PadType = RadPat.Checked;
+            Properties.Settings.Default.Save();
+        }
+        private void ChkDrawByPilot_CheckedChanged(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.DrawByPilot = ChkDrawByPilot.Checked;
+            Properties.Settings.Default.Save();
         }
         private void SpnMasterAge_ValueChanged(object sender, EventArgs e)
         {
@@ -1966,11 +1973,10 @@ namespace myFirst
             if (shtCountry != null && package != null)
             {
                 FrmCountryDetails frmCountryDetails = new(wb: package, shtCountry);
-                frmCountryDetails.TxtRank.Text = dataGridCountry.Rows[e.RowIndex].Cells[0].Value.ToString();
-                frmCountryDetails.TxtName.Text = dataGridCountry.Rows[e.RowIndex].Cells[1].Value.ToString();
-                frmCountryDetails.TxtSName.Text = dataGridCountry.Rows[e.RowIndex].Cells[2].Value.ToString();
-                frmCountryDetails.TxtAllocated.Text = dataGridCountry.Rows[e.RowIndex].Cells[4].Value.ToString();
-                frmCountryDetails.TxtDrawn.Text = dataGridCountry.Rows[e.RowIndex].Cells[5].Value.ToString();
+                frmCountryDetails.TxtName.Text = dataGridCountry.Rows[e.RowIndex].Cells[0].Value.ToString();
+                frmCountryDetails.TxtSName.Text = dataGridCountry.Rows[e.RowIndex].Cells[1].Value.ToString();
+                frmCountryDetails.SpnTeamSize.Value = Convert.ToDecimal(dataGridCountry.Rows[e.RowIndex].Cells[2].Value);
+                frmCountryDetails.SpnDrawn.Value = Convert.ToDecimal(dataGridCountry.Rows[e.RowIndex].Cells[3].Value);
                 frmCountryDetails.add = false;
                 frmCountryDetails.ShowDialog();
                 LoadCountries();
@@ -2054,7 +2060,7 @@ namespace myFirst
         {
             if (shtCountry != null)
             {
-                shtCountry.Cells["B1"].Formula = "count(A3:A100)";
+                shtCountry.Cells["B1"].Formula = "counta(A3:A100)";
                 package?.Workbook.Calculate();
                 int rows = Convert.ToInt32(shtCountry.Cells["B1"].Value);
 
@@ -2067,11 +2073,10 @@ namespace myFirst
 
                     if (ret == DialogResult.OK)
                     {
-                        shtCountry.Cells[rows + 3, 1].Value = Convert.ToInt32(frmCountryDetails.TxtRank.Text);
-                        shtCountry.Cells[rows + 3, 2].Value = frmCountryDetails.TxtName.Text;
-                        shtCountry.Cells[rows + 3, 3].Value = frmCountryDetails.TxtSName.Text;
-                        shtCountry.Cells[rows + 3, 4].Value = Convert.ToInt32(frmCountryDetails.TxtAllocated.Text);
-                        shtCountry.Cells[rows + 3, 5].Value = Convert.ToInt32(frmCountryDetails.TxtDrawn.Text);
+                        shtCountry.Cells[rows + 3, Teams.Name].Value = frmCountryDetails.TxtName.Text;
+                        shtCountry.Cells[rows + 3, Teams.Nation].Value = frmCountryDetails.TxtSName.Text;
+                        shtCountry.Cells[rows + 3, Teams.TSize].Value = Convert.ToInt32(frmCountryDetails.SpnTeamSize.Value);
+                        shtCountry.Cells[rows + 3, Teams.Drawn].Value = Convert.ToInt32(frmCountryDetails.SpnDrawn.Value);
                         package.Save();
                         LoadCountries();
                     }
@@ -2457,7 +2462,7 @@ namespace myFirst
             "from the CIVL website.\n" +
             "Put the files into the competition folder.\n" +
             "The wizard can import pilot data and rankings into the application.\n" +
-            "We will begin with the Registered Pilots" +
+            "We will begin with the Registered Pilots\n" +
             "Do you want to continue?", // Message text
             "Import registered pilots",           // Title of the message box
             MessageBoxButtons.YesNo,  // Buttons to display
@@ -2488,7 +2493,7 @@ namespace myFirst
                         //get the first worksheet in the workbook
                         sht1 = pFile.Workbook.Worksheets["Worksheet"];
                         shtp = cFile.Workbook.Worksheets["Pilots"];
-                        shtn = cFile.Workbook.Worksheets["Countries"];
+                        //shtn = cFile.Workbook.Worksheets["Teams"];
                         int r = 2;
                         while ((sht1?.Cells[r, Pa.FName].Value) != null)
                         {
@@ -2553,36 +2558,36 @@ namespace myFirst
                             shtp.Cells[r + 1, Plts.WrpsRank].Value = GetPilotRanking(Convert.ToInt32(shtp.Cells[r + 1, Plts.CIVLId].Value));
                             shtp.Cells[r + 1, Plts.Sponsor].Value = sht1.Cells[r, Pa.Sponsor].Value;
                             //add countries
-                            int rowCount = sht1.Dimension.Rows;
-                            List<string> countries = [];
-                            List<string> countryShrt = [];
-                            for (int row = 2; row <= rowCount; row++)
-                            {
-                                string country = sht1.Cells[row, Pa.Country].Text;
-                                string shrt = sht1.Cells[row, Pa.FAINation].Text;
-                                if (!string.IsNullOrWhiteSpace(country))
-                                {
-                                    countries.Add(country);
-                                }
-                                if (!string.IsNullOrWhiteSpace(shrt))
-                                {
-                                    countryShrt.Add(shrt);
-                                }
-                            }
-                            if (countries.Count > 0)
-                            {
-                                // Remove duplicates
-                                List<string> uniqueCountries = countries.Distinct().ToList();
-                                List<string> ushrtCountries = countryShrt.Distinct().ToList();
-                                for (int q = 0; q < uniqueCountries.Count; q++)
-                                {
-                                    shtn.Cells[q + 3, 1].Value = q + 1;
-                                    shtn.Cells[q + 3, Teams.Name].Value = uniqueCountries[q];
-                                    shtn.Cells[q + 3, Teams.ShortName].Value = ushrtCountries[q];
-                                    shtn.Cells[q + 3, Teams.Rank].Value = GetNationRanking(uniqueCountries[q]);
-                                }
+                            ////int rowCount = sht1.Dimension.Rows;
+                            //List<string> countries = [];
+                            //List<string> countryShrt = [];
+                            //for (int row = 2; row <= rowCount; row++)
+                            //{
+                            //    string country = sht1.Cells[row, Pa.Country].Text;
+                            //    string shrt = sht1.Cells[row, Pa.FAINation].Text;
+                            //    if (!string.IsNullOrWhiteSpace(country))
+                            //    {
+                            //        countries.Add(country);
+                            //    }
+                            //    if (!string.IsNullOrWhiteSpace(shrt))
+                            //    {
+                            //        countryShrt.Add(shrt);
+                            //    }
+                            //}
+                            //if (countries.Count > 0)
+                            //{
+                            // Remove duplicates
+                            //   List<string> uniqueCountries = countries.Distinct().ToList();
+                            //   List<string> ushrtCountries = countryShrt.Distinct().ToList();
+                            //   for (int q = 0; q < uniqueCountries.Count; q++)
+                            //    {
+                            //        shtn.Cells[q + 3, 1].Value = q + 1;
+                            //        shtn.Cells[q + 3, Teams.Name].Value = uniqueCountries[q];
+                            //        shtn.Cells[q + 3, Teams.Nation].Value = ushrtCountries[q];
+                            //        //shtn.Cells[q + 3, Teams.Rank].Value = GetNationRanking(uniqueCountries[q]);
+                            //    }
 
-                            }
+                            //}
                             //add if required
                             r++;
                         }
@@ -2658,19 +2663,25 @@ namespace myFirst
                 frmLanding.TxtLSTitle.Text = TxtCompName.Text;
                 //Load Comp Logo
                 flagsDirectory = Path.Combine(appDirectory, "Flags");
-                string filePath = Path.Combine(flagsDirectory, "CompLogo.png");
-                Image flagImage = Image.FromFile(filePath);
-                Image thumbnail = CreateThumbnail(flagImage, 125, 128);
-                frmLanding.CL.Image = thumbnail;
+                //string n = Properties.Settings.Default.CLImage;
+                //string filePath = Path.Combine(flagsDirectory, "CompLogo.png");
+                //Image flagImage = Image.FromFile(Properties.Settings.Default.CLImage);
+                //Image thumbnail = CreateThumbnail(flagImage, 125, 128);
+                //frmLanding.CL.Image = thumbnail;
 
                 //Load Sponsor Logos
-                frmLanding.LoadLogo(frmLanding.CL, (int)Properties.Settings.Default.LCSW, (int)Properties.Settings.Default.LCSH, (int)Properties.Settings.Default.LCPX, (int)Properties.Settings.Default.LCPY, Properties.Settings.Default.CLImage);
+                int x = (int)Properties.Settings.Default.LCPX;
+                int y = (int)Properties.Settings.Default.LCPY;
+                int w = (int)Properties.Settings.Default.LCSW;
+                int h = (int)Properties.Settings.Default.LCSH;
+                string imageFile = Properties.Settings.Default.CLImage;
+                frmLanding.LoadLogo(frmLanding.CL, w, h, x, y, imageFile);
 
-                int x = Properties.Settings.Default.PLogo1_X;
-                int y = Properties.Settings.Default.PLogo1_Y;
-                int w = Properties.Settings.Default.PLogo1_Width;
-                int h = Properties.Settings.Default.PLogo1_Height;
-                string imageFile = Properties.Settings.Default.L1Image;
+                x = Properties.Settings.Default.PLogo1_X;
+                y = Properties.Settings.Default.PLogo1_Y;
+                w = Properties.Settings.Default.PLogo1_Width;
+                h = Properties.Settings.Default.PLogo1_Height;
+                imageFile = Properties.Settings.Default.L1Image;
                 frmLanding.LoadLogo(frmLanding.PLogo1, w, h, x, y, imageFile);
 
                 x = (int)Properties.Settings.Default.PLogo2_X;
@@ -2790,5 +2801,7 @@ namespace myFirst
                 frmJudgeDisplay.Hide();
             }
         }
+
+        
     }
 }

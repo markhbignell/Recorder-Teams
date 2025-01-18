@@ -60,7 +60,7 @@
             // 
             // PicLSFlag
             // 
-            PicLSFlag.Location = new Point(101, 267);
+            PicLSFlag.Location = new Point(55, 355);
             PicLSFlag.Name = "PicLSFlag";
             PicLSFlag.Size = new Size(233, 132);
             PicLSFlag.TabIndex = 0;
@@ -190,9 +190,9 @@
             Label2.Font = new Font("Segoe UI", 25.8000011F, FontStyle.Bold, GraphicsUnit.Point, 0);
             Label2.Location = new Point(363, 317);
             Label2.Name = "Label2";
-            Label2.Size = new Size(180, 60);
+            Label2.Size = new Size(147, 60);
             Label2.TabIndex = 15;
-            Label2.Text = "Nation:";
+            Label2.Text = "Team:";
             // 
             // Label3
             // 

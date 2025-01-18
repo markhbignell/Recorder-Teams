@@ -9,10 +9,9 @@ namespace myFirst
     internal class TFormat
     {
         public string SheetName = "Teams";
-        public int Rank = 1;
-        public int Name = 2;
-        public int ShortName = 3;
-        public int TSize = 4;
-        public int Drawn = 5;
+        public int Name = 1;
+        public int Nation = 2;
+        public int TSize = 3;
+        public int Drawn = 4;
     }
 }
