@@ -1,0 +1,259 @@
+﻿
+using OfficeOpenXml;
+using System.Globalization;
+using System.Windows.Forms;
+
+namespace myFirst
+{
+    public partial class FrmPilotDetails : Form
+    {
+        public string PilotName = "";
+        public string Fpath = "";
+        private readonly ExcelPackage package;
+        private readonly ExcelWorksheet pilotSheet;
+        private readonly ExcelWorksheet countrySheet;
+        private int sheetRow;
+        private int pilotNumber;
+        public bool add = false;
+        private static readonly PFormat Plts = new();
+        // app folder
+        public string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        public string flagsDirectory = "";
+
+        public FrmPilotDetails(ExcelPackage wb, ExcelWorksheet shtPilots, ExcelWorksheet countrySheet)
+        {
+            InitializeComponent();
+            this.pilotSheet = shtPilots;
+            this.countrySheet = countrySheet;
+            this.sheetRow = 0;
+            this.package = wb;
+            this.pilotNumber = 0;
+
+        }
+        private void FillCountryCombo()
+        {
+            //fill country combo
+            CmboCountry.Items.Clear();
+            int row = 3;
+            while ((countrySheet.Cells[row, 3].Value) != null)
+            {
+                CmboCountry.Items.Add((string)countrySheet.Cells[row, 3].Value);
+                row++;
+            }
+        }
+        private void FillTeamCombo()
+        {
+            //fill country combo
+            CmboTeam.Items.Clear();
+            int row = 3;
+            while ((countrySheet.Cells[row, 2].Value) != null)
+            {
+                CmboTeam.Items.Add((string)countrySheet.Cells[row, 2].Value);
+                row++;
+            }
+        }
+        private void FrmPilotDetails_Load(object sender, EventArgs e)
+        {
+            flagsDirectory = Path.Combine(appDirectory, "Flags");
+            FillCountryCombo();
+            FillTeamCombo();
+            //update fields
+            if (add == true)
+            {
+                //add record
+                pilotSheet.Cells["B1"].Formula = "count(A3:A1000)";
+                pilotSheet.Cells["A1"].Formula = "MAX(A3:A1000)";
+
+                package?.Workbook.Calculate();
+
+                sheetRow = Convert.ToInt32(pilotSheet.Cells["B1"].Value) + 3;
+                pilotNumber = Convert.ToInt32(pilotSheet.Cells["A1"].Value) + 1;
+            }
+            else
+            {
+                if (add == false)
+                {
+                    //edit record
+                    // get existing details
+                    sheetRow = 3;
+                    while ((pilotSheet.Cells[sheetRow, Plts.Name].Value) != null)
+                    {
+                        if ((string)pilotSheet.Cells[sheetRow, Plts.Name].Value == PilotName)
+                        {
+                            //sheetRow = row;
+                            if (pilotSheet.Cells[sheetRow, Plts.FName].Value == null) { txtFName.Text = ""; }
+                            else { txtFName.Text = pilotSheet.Cells[sheetRow, Plts.FName].Value.ToString(); }
+
+                            if (pilotSheet.Cells[sheetRow, Plts.LName].Value == null) { txtLName.Text = ""; }
+                            else { txtLName.Text = pilotSheet.Cells[sheetRow, Plts.LName].Value.ToString(); }
+
+                            CmboTeam.Text = (string)pilotSheet.Cells[sheetRow, Plts.Team].Value;
+                            CmboCountry.Text = (string)pilotSheet.Cells[sheetRow, Plts.Nation].Value;
+                            nTeamPos.Value = Convert.ToInt32(pilotSheet.Cells[sheetRow, Plts.TPos].Value);
+                            if ((string)pilotSheet.Cells[sheetRow, Plts.Gender].Value == "F") { chkFemale.Checked = true; }
+                            if ((string)pilotSheet.Cells[sheetRow, Plts.Junior].Value == "Y") { chkJunior.Checked = true; }
+
+                            object cv = pilotSheet.Cells[sheetRow, Plts.DOB].Value;
+                            // Parse the value as a DateTime
+                            if (DateTime.TryParse(cv?.ToString(), out DateTime dateValue))
+                            {
+                                DOB.Value = dateValue;
+                            }
+
+
+
+
+                            //double bd = Convert.ToDouble(pilotSheet.Cells[sheetRow, Plts.DOB].Value);
+                            //DateTime dateValue = DateTime.FromOADate(bd);
+                            //DOB.Value = dateValue;
+
+                            if (pilotSheet.Cells[sheetRow, Plts.FAIId].Value == null) { txtFAI.Text = ""; }
+                            else { txtFAI.Text = pilotSheet.Cells[sheetRow, Plts.FAIId].Value.ToString(); }
+                            if (pilotSheet.Cells[sheetRow, Plts.CIVLId].Value == null) { txtCIVL.Text = ""; }
+                            else { txtCIVL.Text = pilotSheet.Cells[sheetRow, Plts.CIVLId].Value.ToString(); }
+                            if (pilotSheet.Cells[sheetRow, Plts.WrpsRank].Value == null) { txtRank.Text = ""; }
+                            else { txtRank.Text = pilotSheet.Cells[sheetRow, Plts.WrpsRank].Value.ToString(); }
+                            if (pilotSheet.Cells[sheetRow, Plts.NatId].Value == null) { txtNatID.Text = ""; }
+                            else { txtNatID.Text = pilotSheet.Cells[sheetRow, Plts.NatId].Value.ToString(); }
+                            if (pilotSheet.Cells[sheetRow, Plts.ParaManufact].Value == null) { txtParaManu.Text = ""; }
+                            else { txtParaManu.Text = pilotSheet.Cells[sheetRow, Plts.ParaManufact].Value.ToString(); }
+                            if (pilotSheet.Cells[sheetRow, Plts.ParaModel].Value == null) { txtParaModel.Text = ""; }
+                            else { txtParaModel.Text = pilotSheet.Cells[sheetRow, Plts.ParaModel].Value.ToString(); }
+                            if (pilotSheet.Cells[sheetRow, Plts.ParaCert].Value == null) { txtParaCert.Text = ""; }
+                            else { txtParaCert.Text = pilotSheet.Cells[sheetRow, Plts.ParaCert].Value.ToString(); }
+                            if (pilotSheet.Cells[sheetRow, Plts.Sponsor].Value == null) { txtSponsor.Text = ""; }
+                            else { txtSponsor.Text = pilotSheet.Cells[sheetRow, Plts.Sponsor].Value.ToString(); }
+                            break;
+                        }
+                        sheetRow++;
+                    }
+                }
+
+
+            }
+
+        }
+        private void BtnCancel_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void BtnSave_Click(object sender, EventArgs e)
+        {
+
+            //save
+            if (add == true)
+            {
+                pilotSheet.Cells[sheetRow, Plts.PilotID].Value = pilotNumber;
+
+            }
+            pilotSheet.Cells[sheetRow, Plts.FName].Value = txtFName.Text;
+            pilotSheet.Cells[sheetRow, Plts.LName].Value = txtLName.Text;
+            pilotSheet.Cells[sheetRow, Plts.Name].Value = txtFName.Text[..1] + " " + txtLName.Text;
+            pilotSheet.Cells[sheetRow, Plts.Team].Value = CmboTeam.Text;
+            pilotSheet.Cells[sheetRow, Plts.Nation].Value = CmboCountry.Text;
+            pilotSheet.Cells[sheetRow, Plts.TPos].Value = nTeamPos.Value;
+
+            if (chkFemale.Checked == true) { pilotSheet.Cells[sheetRow, 7].Value = "F"; }
+            else { pilotSheet.Cells[sheetRow, Plts.Gender].Value = "M"; }
+            if (chkJunior.Checked == true) { pilotSheet.Cells[sheetRow, 8].Value = "Y"; }
+            else { pilotSheet.Cells[sheetRow, Plts.Junior].Value = "N"; }
+
+            pilotSheet.Cells[sheetRow, Plts.DOB].Value = DOB.Value.ToShortDateString();
+
+            pilotSheet.Cells[sheetRow, Plts.FAIId].Value = txtFAI.Text;
+            pilotSheet.Cells[sheetRow, Plts.CIVLId].Value = txtCIVL.Text;
+            pilotSheet.Cells[sheetRow, Plts.WrpsRank].Value = txtRank.Text;
+            pilotSheet.Cells[sheetRow, Plts.NatId].Value = txtNatID.Text;
+            pilotSheet.Cells[sheetRow, Plts.ParaManufact].Value = txtParaManu.Text;
+            pilotSheet.Cells[sheetRow, Plts.ParaModel].Value = txtParaModel.Text;
+            pilotSheet.Cells[sheetRow, Plts.ParaCert].Value = txtParaCert.Text;
+            pilotSheet.Cells[sheetRow, Plts.Sponsor].Value = txtSponsor.Text;
+            package.Save();
+            add = false;
+            Close();
+        }
+
+        private void DOB_ValueChanged(object sender, EventArgs e)
+        {
+            DateTime dateOfBirth = DOB.Value;
+            int now = int.Parse(DateTime.Now.ToString("yyyyMMdd"));
+            int dob = int.Parse(dateOfBirth.ToString("yyyyMMdd"));
+            int age = (now - dob) / 10000;
+            int limit = Properties.Settings.Default.JuniorAge;
+            if (age <= limit)
+            {
+                chkJunior.Checked = true;
+            }
+            else
+            {
+                chkJunior.Checked = false;
+            }
+        }
+        private static Image CreateThumbnail(Image originalImage, int width, int height)
+        {
+            // Create a new bitmap with the desired size
+            Bitmap thumbnail = new(width, height);
+
+            // Draw the original image onto the new bitmap, resized proportionally
+            using (Graphics graphics = Graphics.FromImage(thumbnail))
+            {
+                graphics.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
+                graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+
+                graphics.DrawImage(originalImage, 0, 0, width, height);
+            }
+
+            return thumbnail;
+        }
+        private void CmboCountry_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            foreach (string filePath in Directory.GetFiles(flagsDirectory, "*.png"))
+            {
+                string flagName = Path.GetFileNameWithoutExtension(filePath);
+                if (flagName == CmboCountry.Text)
+                {
+                    Image flagImage = Image.FromFile(filePath);
+                    Image thumbnail = CreateThumbnail(flagImage, 110, 60);
+                    PbFlag.Image = thumbnail;
+
+                    break;
+                }
+            }
+        }
+
+        private void BtnLookup_Click(object sender, EventArgs e)
+        {
+            ExcelPackage? ExcelFile;
+            ExcelWorksheet? sht1;
+            //string dataSource = Properties.Settings.Default.WorkBook;
+            string? pilotRankings = Path.GetDirectoryName(Properties.Settings.Default.WorkBook) + "\\Pilots ranking list.xlsx";
+            if (File.Exists(pilotRankings))
+            {
+                ExcelFile = new ExcelPackage(pilotRankings);
+                //get the first worksheet in the workbook
+                sht1 = ExcelFile.Workbook.Worksheets["Sheet1"];
+                int r = 6;
+                while ((sht1?.Cells[r, 3].Value) != null)
+                {
+                    string sname = (txtFName.Text + " " + txtLName.Text).ToLower();
+                    string? fname = sht1.Cells[r, 3].Value.ToString();
+                    if (fname != null) { fname = fname.ToLower(); }
+                    if (fname == sname)
+                    {
+                        txtCIVL.Text = sht1.Cells[r, 2].Value.ToString();
+                        txtRank.Text = sht1.Cells[r, 1].Value.ToString();
+                        if(sht1.Cells[r, 4].Value.ToString() == "F")
+                            chkFemale.Checked = true;
+                        break;
+                    }
+                    r++;
+                }
+                    
+
+            }
+
+        }
+    }
+}

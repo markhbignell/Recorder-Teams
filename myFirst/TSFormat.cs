@@ -1,0 +1,28 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace myFirst
+{
+    public class TSFormat
+    {
+        public string SheetName = "TeamStanding";
+        public int Rank = 1;
+        public int Team = 2;
+        public int Score = 3;
+        public int R1 = 4;
+        public int R2 = 5;
+        public int R3 = 6;
+        public int R4 = 7;
+        public int R5 = 8;
+        public int R6 = 9;
+        public int R7 = 10;
+        public int R8 = 11;
+        public int R9 = 12;
+        public int R10 = 13;
+        public int R11 = 14;
+        public int R12 = 15;
+    }
+}

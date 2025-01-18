@@ -48,3 +48,99 @@ Thumbs.db
 *.mov
 *.wmv
 
+# Visual Studio specific files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+
+# Visual Studio Code specific
+.vscode/
+
+# NuGet packages
+*.nupkg
+packages/
+# Uncomment if you have NuGet Package Restore enabled
+# *.nuget/
+
+# Windows image file caches
+Thumbs.db
+ehthumbs.db
+
+# Folder config file
+Desktop.ini
+
+# Recycle Bin used on file shares
+$RECYCLE.BIN/
+
+# Temporary files
+*.temp
+*.tmp
+*.log
+*.obj
+*.pch
+*.ilk
+*.idb
+*.pdb
+*.pgc
+*.pgd
+*.rsp
+*.sbr
+*.tlb
+*.tli
+*.tlh
+*.tmp
+*.tmp_proj
+*.log
+*.vspscc
+*.vssscc
+.builds
+*.pidb
+
+# Visual Studio profiler
+*.psess
+*.vsp
+*.vspx
+*.sap
+
+# Visual Studio Code workspace settings
+.vscode/*
+
+# Resharper files
+_ReSharper*/
+*.DotSettings.user
+
+# JetBrains Rider
+.idea/
+
+# Mono Auto Generated Files
+mono_crash.*
+
+# Web Workbench (contains compiled LESS/SASS files)
+*.less.css
+*.less.min.css
+*.sass.css
+*.sass.min.css
+*.scss.css
+*.scss.min.css
+
+# Windows Installer files
+*.cab
+*.msi
+*.msm
+*.msp
+
+# Windows shortcuts
+*.lnk
+
+# StyleCop
+StyleCop.Cache
+
+# Azure Function App local settings file
+local.settings.json
