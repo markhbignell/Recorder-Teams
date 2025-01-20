@@ -7,7 +7,7 @@ namespace myFirst
 {
     public partial class FrmPilotDetails : Form
     {
-        public string PilotName = "";
+        public string? PilotName = "";
         public string Fpath = "";
         private readonly ExcelPackage package;
         private readonly ExcelWorksheet pilotSheet;
@@ -234,7 +234,7 @@ namespace myFirst
             }
 
         }
-        private static Image CreateThumbnail(Image originalImage, int width, int height)
+        private static Bitmap CreateThumbnail(Image originalImage, int width, int height)
         {
             // Create a new bitmap with the desired size
             Bitmap thumbnail = new(width, height);

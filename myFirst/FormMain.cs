@@ -1578,7 +1578,7 @@ namespace myFirst
                         while (Convert.ToInt32(frmStanding.DgStanding[1, rowNumber].Value) != Convert.ToInt32(txtPilotNumber.Text))
                         { rowNumber++; }
                         //check if flown
-                        if (frmStanding.DgStanding[6 + Convert.ToInt32(theRound.Value), rowNumber].Value == null)
+                        if (frmStanding.DgStanding[9 + Convert.ToInt32(theRound.Value), rowNumber].Value == null)
                         {
                             if (shtFlyingOrder != null)
                                 GetPilot(shtF: shtFlyingOrder);
@@ -1597,17 +1597,29 @@ namespace myFirst
         }
         private void DataGridPilots_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            _ = this.dataGridPilots.Rows[e.RowIndex];
-            if (shtPilots != null && shtCountry != null && package != null)
+            try
             {
-                FrmPilotDetails frmPilotDetails = new(package, shtPilots, shtCountry)
+                // Validate row index and cell value
+                if (e.RowIndex < 0 || dataGridPilots.Rows[e.RowIndex].Cells[1].Value == null)
                 {
-                    PilotName = (string)dataGridPilots.Rows[e.RowIndex].Cells[1].Value
-                };
-                frmPilotDetails.ShowDialog();
-                LoadPilots();
-            }
+                    return; // Ignore header clicks or invalid rows
+                }
 
+                if (shtPilots != null && shtCountry != null && package != null)
+                {
+                    // Safely create and use FrmPilotDetails
+                    using FrmPilotDetails frmPilotDetails = new(package, shtPilots, shtCountry)
+                    {
+                        PilotName = dataGridPilots.Rows[e.RowIndex].Cells[1].Value?.ToString() ?? string.Empty
+                    };
+                    frmPilotDetails.ShowDialog();
+                    LoadPilots();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         private void PNum_KeyPress_1(object sender, KeyPressEventArgs e)
         {
@@ -1735,7 +1747,7 @@ namespace myFirst
             //calculate the score
             int[] theScore = new int[12];
             for (int i = 0; i < theScore.Length; i++)
-                theScore[i] = Convert.ToInt32(frmStanding.DgStanding[7 + i, rowNumber].Value);
+                theScore[i] = Convert.ToInt32(frmStanding.DgStanding[8 + i, rowNumber].Value);
 
             //update the app
             int calculatedScore;
@@ -1962,73 +1974,87 @@ namespace myFirst
         }
         private void UpdateTeamScore()
         {
-            int calculatedScore = 0;
-            int tscore = 0;
+            try
+            {
+                int calculatedScore = CalculateTeamScore();
+                int dgPos = UpdateTeamStanding(calculatedScore);
+                UpdateSpreadsheet(calculatedScore, dgPos);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
 
-            int rnd = Convert.ToInt32(theRound.Value);       //what round are we dealing with
-            int[] Scores = [];    //we need an array of all the scores so far
-            int index = 0;
-            //find the countries team we are dealing with 
+        private int CalculateTeamScore()
+        {
+            int rnd = Convert.ToInt32(theRound.Value);
+            List<int> scores = new();
+
+            // Collect scores for the team
             for (int i = 0; i < frmStanding.DgStanding.RowCount; i++)
             {
-                if (frmStanding.DgStanding["Team", i].Value.ToString() == txtCountry.Text)
+                if (frmStanding.DgStanding["Team", i]?.Value?.ToString() == txtCountry.Text)
                 {
-                    if (frmStanding.DgStanding[6 + rnd, i].Value != null) //ignore empty cells
+                    var cellValue = frmStanding.DgStanding[7 + rnd, i]?.Value;
+                    if (cellValue != null)
                     {
-                        Array.Resize(ref Scores, Scores.Length + 1);
-                        Scores[index] = Convert.ToInt32(frmStanding.DgStanding[6 + rnd, i].Value); //add the score to the array
-                        index++;
+                        scores.Add(Convert.ToInt32(cellValue));
                     }
                 }
             }
-            // we can now calculate the teams score for this round
-            // remember is the lowest x scores from the team
-            Array.Sort(Scores);  // sort from low to high
-            int numToCount = (int)SpnNumToScore.Value;
-            for (int i = 0; i < numToCount; i++)
-            {
-                if (i < Scores.Length)
-                {
-                    calculatedScore += Scores[i];
-                }
-            }
 
-            //find The country
+            // Sort scores and sum the lowest `numToCount` scores
+            scores.Sort();
+            int numToCount = (int)SpnNumToScore.Value;
+            return scores.Take(numToCount).Sum();
+        }
+
+        private int UpdateTeamStanding(int calculatedScore)
+        {
+            int tscore = 0;
+            int rnd = Convert.ToInt32(theRound.Value);
+            int dgPos = -1;
+
+            // Update DataGridView for team standings
             for (int i = 0; i < frmTStanding.dgTeamStanding.RowCount; i++)
             {
-                if (frmTStanding.dgTeamStanding["Country", i].Value.ToString() == txtCountry.Text)
+                if (frmTStanding.dgTeamStanding["Country", i]?.Value?.ToString() == txtCountry.Text)
                 {
-                    //find the team
-                    //not right as its best of x from y
-
-                    //rndScore = Convert.ToInt32(frmTStanding.dgTeamStanding[2+rnd, i].Value) + Convert.ToInt32(txtScore.Text);
                     frmTStanding.dgTeamStanding[2 + rnd, i].Value = calculatedScore;
-                    //calculate the score
-                    //int[] theScore = new int[12];
+
+                    // Calculate total score
                     for (int j = 0; j < 12; j++)
-                        tscore += Convert.ToInt32(frmTStanding.dgTeamStanding[3 + j, i].Value);
-                    //calculatedScore = theScore.Sum();
+                    {
+                        tscore += Convert.ToInt32(frmTStanding.dgTeamStanding[3 + j, i]?.Value ?? 0);
+                    }
                     frmTStanding.dgTeamStanding["Score", i].Value = tscore;
                     frmTStanding.dgTeamStanding.Refresh();
+                    dgPos = i;
                     break;
                 }
             }
+            return dgPos;
+        }
 
-            //update the team score
-            //find the country
+        private void UpdateSpreadsheet(int calculatedScore, int dgPos)
+        {
+            int rnd = Convert.ToInt32(theRound.Value);
+            //int tscore = 0;
+
+            // Update the spreadsheet
             int r = 3;
-            while (shtTeamStanding?.Cells[r, TS.Team].Value.ToString() != null)
+            while (shtTeamStanding?.Cells[r, TS.Team]?.Value?.ToString() != null)
             {
-                if (shtTeamStanding.Cells[r, TS.Team].Value.ToString() == txtCountry.Text)
+                if (shtTeamStanding.Cells[r, TS.Team]?.Value?.ToString() == txtCountry.Text)
                 {
                     shtTeamStanding.Cells[r, TS.Score + rnd].Value = calculatedScore;
-                    shtTeamStanding.Cells[r, TS.Score].Value = tscore;
+                    shtTeamStanding.Cells[r, TS.Score].Value = frmTStanding.dgTeamStanding["Score", dgPos].Value;
                     SaveWorkbook();
                     break;
                 }
-                r += 1;
+                r++;
             }
-
         }
         private void TxtScore_KeyPress(object sender, KeyPressEventArgs e)
         {
