@@ -11,8 +11,8 @@ namespace myFirst
         public string SheetName = "Order";
         public int PilotID = 1;
         public int Name = 2;
-        public int Nation = 3;
-        public int Country = 4;
+        public int Team = 3;
+        public int Nation = 4;
         public int Position = 5;
         public int Gender = 6;
         public int Junior = 7;

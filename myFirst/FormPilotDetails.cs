@@ -177,11 +177,37 @@ namespace myFirst
             pilotSheet.Cells[sheetRow, Plts.ParaModel].Value = TxtParaModel.Text;
             pilotSheet.Cells[sheetRow, Plts.ParaCert].Value = TxtParaCert.Text;
             pilotSheet.Cells[sheetRow, Plts.Sponsor].Value = TxtSponsor.Text;
-            package.Save();
+            SaveWorkbook();
             add = false;
             Close();
         }
-
+        private int SaveWorkbook()
+        {
+            if (IsFileLocked(Properties.Settings.Default.WorkBook))
+            {
+                MessageBox.Show("The workbook is open in another program. Please close it and try again.");
+                return 0;
+            }
+            else
+            {
+                package?.Save();
+                return 1;
+            }
+        }
+        private static bool IsFileLocked(string filePath)
+        {
+            try
+            {
+                using var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                // If we can open the file with FileAccess.ReadWrite, it's not locked.
+                return false;
+            }
+            catch (IOException)
+            {
+                // File is locked
+                return true;
+            }
+        }
         private void DOB_ValueChanged(object sender, EventArgs e)
         {
             DateTime dateOfBirth = DOB.Value;

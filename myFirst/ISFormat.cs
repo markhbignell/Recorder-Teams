@@ -12,8 +12,8 @@ namespace myFirst
         public int Rank = 1;
         public int PilotID = 2;
         public int Name = 3;
-        public int Nation = 4;
-        public int Team = 5;
+        public int Team = 4;
+        public int Nation = 5;
         public int Gender = 6;
         public int Junior = 7;
         public int Master = 8;

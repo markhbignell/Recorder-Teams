@@ -71,6 +71,7 @@ namespace myFirst
         public bool dcPlaying = false;  // need to wait for amd to clear after dc
         public string AMDBuffer = "";
         public int AMDCode = 0;
+        
         public MainForm()
         {
             InitializeComponent();
@@ -198,8 +199,24 @@ namespace myFirst
             //    WindBeaconSet(Convert.ToSingle(txtWindSpeed.Text));
             //}
         }
-        private void SetFlyingOrder(ExcelWorksheet shtC, ExcelWorksheet shtP, ExcelWorksheet shtF, ExcelWorksheet shtTS,
-            ExcelWorksheet shtIS, ExcelWorksheet shtFS, ExcelWorksheet shtJS, ExcelWorksheet shtMS)
+        #region set flying order
+        private void FlyingOrderToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!ChkDrawByPilot.Checked)
+            {
+                if (shtPilots != null && shtCountry != null && shtFlyingOrder != null && shtTeamStanding != null && shtIndStand != null
+                    && shtFStanding != null && shtJStanding != null && shtMStanding != null)
+                {
+                    SetFlyingOrder(shtP: shtPilots, shtC: shtCountry, shtF: shtFlyingOrder, shtTS: shtTeamStanding, shtIS: shtIndStand,
+                        shtFS: shtFStanding, shtJS: shtJStanding, shtMS: shtMStanding);
+                }
+            }
+            else
+            {
+                SetFlyingOrderByPilot();
+            }
+        }
+        private void SetFlyingOrder(ExcelWorksheet shtC, ExcelWorksheet shtP, ExcelWorksheet shtF, ExcelWorksheet shtTS, ExcelWorksheet shtIS, ExcelWorksheet shtFS, ExcelWorksheet shtJS, ExcelWorksheet shtMS)
         {
             DialogResult mess = MessageBox.Show("You are about to re-calculate the flying order!, Do you wish to continue?",
                 "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
@@ -231,7 +248,7 @@ namespace myFirst
                     p.Add(new Pilots
                     {
                         Name = (string)shtP.Cells[r, Plts.Name].Value,
-                        Country = (string)shtP.Cells[r, Plts.Team].Value,
+                        Team = (string)shtP.Cells[r, Plts.Team].Value,
                         Nation = (string)shtP.Cells[r, Plts.Nation].Value,
                         TeamPos = Convert.ToInt32(shtP.Cells[r, Plts.TPos].Value),
                         Gender = (string)shtP.Cells[r, Plts.Gender].Value,
@@ -241,7 +258,7 @@ namespace myFirst
                     r += 1;
                 } while (shtP.Cells[r, Plts.PilotID].Value != null);
 
-                var modP = p.OrderBy(p => p.Country).ThenBy(p => p.TeamPos);
+                var modP = p.OrderBy(p => p.Team).ThenBy(p => p.TeamPos);
                 p = [.. modP];
 
                 //make the flying order
@@ -257,12 +274,12 @@ namespace myFirst
                             do
                             {
                                 k++;
-                            } while (p[k].Country != c[j].Name);
+                            } while (p[k].Team != c[j].Name);
 
                             shtF.Cells[pilotNumber + 2, FO.PilotID].Value = pilotNumber;
                             shtF.Cells[pilotNumber + 2, FO.Name].Value = p[k + i].Name;
                             shtF.Cells[pilotNumber + 2, FO.Nation].Value = p[k + i].Nation;
-                            shtF.Cells[pilotNumber + 2, FO.Country].Value = p[k + i].Country;
+                            shtF.Cells[pilotNumber + 2, FO.Team].Value = p[k + i].Team;
                             shtF.Cells[pilotNumber + 2, FO.Position].Value = p[k + i].TeamPos;
                             shtF.Cells[pilotNumber + 2, FO.Gender].Value = p[k + i].Gender;
                             shtF.Cells[pilotNumber + 2, FO.Junior].Value = p[k + i].Junior;
@@ -297,7 +314,7 @@ namespace myFirst
                     shtIS.Cells[r, IS.PilotID].Value = shtF.Cells[r, FO.PilotID].Value;
                     shtIS.Cells[r, IS.Name].Value = shtF.Cells[r, FO.Name].Value;
                     shtIS.Cells[r, IS.Nation].Value = shtF.Cells[r, FO.Nation].Value;
-                    shtIS.Cells[r, IS.Team].Value = shtF.Cells[r, FO.Country].Value;
+                    shtIS.Cells[r, IS.Team].Value = shtF.Cells[r, FO.Team].Value;
                     shtIS.Cells[r, IS.Gender].Value = shtF.Cells[r, FO.Gender].Value;
                     shtIS.Cells[r, IS.Junior].Value = shtF.Cells[r, FO.Junior].Value;
                     shtIS.Cells[r, IS.Master].Value = shtF.Cells[r, FO.Master].Value;
@@ -307,7 +324,7 @@ namespace myFirst
                         shtFS.Cells[fem, FS.Rank].Value = fem - 2;
                         shtFS.Cells[fem, FS.PilotID].Value = shtF.Cells[r, FO.PilotID].Value;
                         shtFS.Cells[fem, FS.Name].Value = shtF.Cells[r, FO.Name].Value;
-                        shtFS.Cells[fem, FS.Nation].Value = shtF.Cells[r, FO.Nation].Value;
+                        shtFS.Cells[fem, FS.Team].Value = shtF.Cells[r, FO.Team].Value;
                         fem++;
                     }
                     if ((string)shtF.Cells[r, FO.Junior].Value == "Y")
@@ -315,7 +332,7 @@ namespace myFirst
                         shtJS.Cells[jun, JS.Rank].Value = jun - 2;
                         shtJS.Cells[jun, JS.PilotID].Value = shtF.Cells[r, FO.PilotID].Value;
                         shtJS.Cells[jun, JS.Name].Value = shtF.Cells[r, FO.Name].Value;
-                        shtJS.Cells[jun, JS.Nation].Value = shtF.Cells[r, FO.Nation].Value;
+                        shtJS.Cells[jun, JS.Team].Value = shtF.Cells[r, FO.Team].Value;
                         jun++;
 
                     }
@@ -324,19 +341,137 @@ namespace myFirst
                         shtMS.Cells[mas, MS.Rank].Value = mas - 2;
                         shtMS.Cells[mas, MS.PilotID].Value = shtF.Cells[r, FO.PilotID].Value;
                         shtMS.Cells[mas, MS.Name].Value = shtF.Cells[r, FO.Name].Value;
-                        shtMS.Cells[mas, MS.Nation].Value = shtF.Cells[r, FO.Nation].Value;
+                        shtMS.Cells[mas, MS.Team].Value = shtF.Cells[r, FO.Team].Value;
                         mas++;
 
                     }
                     r++;
                 } while (shtF.Cells[r, FO.Name].Value != null);
-                package?.Save();
-                frmTStanding.dgTeamStanding.Refresh();
-                frmFStanding.dgFStanding.Refresh();
-                frmStanding.DgStanding.Refresh();
-                MessageBox.Show("Flying order has been completed.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                
+                if(SaveWorkbook() > 0)
+                {
+                    LoadAllData();
+                    MessageBox.Show("Flying order has been completed.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                
+                
             }
         }
+        private void SetFlyingOrderByPilot()
+        {
+            DialogResult mess = MessageBox.Show("You are about to re-calculate the flying order by pilot!, Do you wish to continue?",
+                "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (mess == System.Windows.Forms.DialogResult.Yes)
+            {
+                //load up pilots
+                var p = new List<Pilots>();
+                int r = 3;
+                while (shtPilots?.Cells[r, Plts.Name].Value != null)
+                {
+                    p.Add(new Pilots
+                    {
+                        Name = shtPilots.Cells[r, Plts.Name].Value.ToString(),
+                        Team = shtPilots.Cells[r, Plts.Team].Value.ToString(),
+                        Drawn = shtPilots.Cells[r, Plts.DrawNo].Value.ToString(),
+                        Gender = shtPilots.Cells[r, Plts.Gender].Value.ToString(),
+                        Junior = shtPilots.Cells[r, Plts.Junior].Value.ToString(),
+                        Master = shtPilots.Cells[r, Plts.Master].Value.ToString(),
+                        Nation = shtPilots.Cells[r, Plts.Nation].Value.ToString(),
+                        TeamPos = Convert.ToInt32(shtPilots.Cells[r, Plts.TPos].Value)
+                    });
+                    r += 1;
+                }
+
+                var modP = p.OrderBy(p => p.Drawn);
+                p = [.. modP];
+                //make the flying order
+                int fRow = 3;
+                int jRow = 3;
+                int mRow = 3;
+                for (int i = 0; i < p.Count; i++)   //loop through the Pilots
+                {
+                    if (shtFlyingOrder != null)
+                    {
+                        shtFlyingOrder.Cells[i + 3, 1].Value = i + 1;
+                        shtFlyingOrder.Cells[i + 3, FO.PilotID].Value = i + 1;
+                        shtFlyingOrder.Cells[i + 3, FO.Name].Value = p[i].Name;
+                        shtFlyingOrder.Cells[i + 3, FO.Team].Value = p[i].Team;
+                        shtFlyingOrder.Cells[i + 3, FO.Nation].Value = p[i].Nation;
+                        shtFlyingOrder.Cells[i + 3, FO.Position].Value = p[i].TeamPos;
+                        shtFlyingOrder.Cells[i + 3, FO.Gender].Value = p[i].Gender;
+                        shtFlyingOrder.Cells[i + 3, FO.Junior].Value = p[i].Junior;
+                        shtFlyingOrder.Cells[i + 3, FO.Master].Value = p[i].Master;
+                    }
+                    if (shtIndStand != null)
+                    {
+                        shtIndStand.Cells[i + 3, 1].Value = i + 1;
+                        shtIndStand.Cells[i + 3, IS.PilotID].Value = i + 1;
+                        shtIndStand.Cells[i + 3, IS.Name].Value = p[i].Name;
+                        shtIndStand.Cells[i + 3, IS.Team].Value = p[i].Team;
+                        shtIndStand.Cells[i + 3, IS.Nation].Value = p[i].Nation;
+                        shtIndStand.Cells[i + 3, IS.Gender].Value = p[i].Gender;
+                        shtIndStand.Cells[i + 3, IS.Junior].Value = p[i].Junior;
+                        shtIndStand.Cells[i + 3, IS.Master].Value = p[i].Master;
+                    }
+                    if (shtFStanding != null)
+                    {
+                        if (p[i].Gender == "F")
+                        {
+                            shtFStanding.Cells[fRow, 1].Value = fRow - 2;
+                            shtFStanding.Cells[fRow, FS.PilotID].Value = i + 1;
+                            shtFStanding.Cells[fRow, FS.Name].Value = p[i].Name;
+                            shtFStanding.Cells[fRow, FS.Team].Value = p[i].Team;
+                            fRow++;
+                        }
+                    }
+                    if (shtJStanding != null)
+                    {
+                        if (p[i].Junior == "Y")
+                        {
+                            shtJStanding.Cells[jRow, 1].Value = jRow - 2;
+                            shtJStanding.Cells[jRow, JS.PilotID].Value = i + 1;
+                            shtJStanding.Cells[jRow, JS.Name].Value = p[i].Name;
+                            shtJStanding.Cells[jRow, JS.Team].Value = p[i].Team;
+                            jRow++;
+                        }
+                    }
+                    if (shtMStanding != null)
+                    {
+                        if (p[i].Master == "Y")
+                        {
+                            shtMStanding.Cells[jRow, 1].Value = jRow - 2;
+                            shtMStanding.Cells[jRow, MS.PilotID].Value = i + 1;
+                            shtMStanding.Cells[jRow, MS.Name].Value = p[i].Name;
+                            shtMStanding.Cells[jRow, MS.Team].Value = p[i].Team;
+                            mRow++;
+                        }
+                    }
+                }
+                //Update Team Sheet
+                r = 3;
+                int row = 3;
+                while (shtCountry?.Cells[r, Teams.Name].Value != null)
+                {
+                    if (Convert.ToInt32(shtCountry.Cells[r, Teams.TSize].Value) > 0)
+                    {
+                        if (shtTeamStanding != null)
+                        {
+                            shtTeamStanding.Cells[row, 1].Value = row - 2;
+                            shtTeamStanding.Cells[row, TS.Team].Value = shtCountry.Cells[r, Teams.Name].Value;
+                            row++;
+                        }
+
+                    }
+                    r++;
+                }
+                if (SaveWorkbook() > 0)
+                {
+                    LoadAllData();
+                    MessageBox.Show("Flying order has been completed.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+        #endregion
         private void GetPilot(ExcelWorksheet shtF)
         {
             //get the pilots details and update the scoring tab
@@ -349,7 +484,7 @@ namespace myFirst
                 if (Convert.ToInt32(shtF.Cells[r, FO.PilotID].Value) == pnum)
                 {
                     txtPilotName.Text = shtF.Cells[r, FO.Name].Value.ToString();
-                    txtCountry.Text = shtF.Cells[r, FO.Country].Value.ToString();
+                    txtCountry.Text = shtF.Cells[r, FO.Team].Value.ToString();
                     foreach (string filePath in Directory.GetFiles(flagsDirectory, "*.png"))
                     {
                         string flagName = Path.GetFileNameWithoutExtension(filePath);
@@ -452,6 +587,20 @@ namespace myFirst
 
         }
         #region load data
+        private void LoadAllData()
+        {
+            LoadPilots();
+            LoadIndividualTable();
+            LoadFemaleStanding();
+            LoadTeamStanding();
+            LoadMasterStanding();
+            LoadJuniorStanding();
+            LoadCountries();
+            LoadJudges();
+            frmTStanding.dgTeamStanding.Refresh();
+            frmFStanding.dgFStanding.Refresh();
+            frmStanding.DgStanding.Refresh();
+        }
         private void LoadPilots()
         {
             if (dataGridPilots.Rows.Count > 0)
@@ -512,7 +661,7 @@ namespace myFirst
                 }
 
                 frmStanding.DgStanding["PilotName", r - 3].Value = shtIndStand.Cells[r, IS.Name].Value.ToString();
-                frmStanding.DgStanding["Country", r - 3].Value = shtIndStand.Cells[r, IS.Nation].Value.ToString();
+                frmStanding.DgStanding["Country", r - 3].Value = shtIndStand.Cells[r, IS.Team].Value.ToString();
                 frmStanding.DgStanding["Team", r - 3].Value = shtIndStand.Cells[r, IS.Team].Value.ToString();
                 frmStanding.DgStanding["Female", r - 3].Value = shtIndStand.Cells[r, IS.Gender].Value.ToString();
                 frmStanding.DgStanding["Junior", r - 3].Value = shtIndStand.Cells[r, IS.Junior].Value.ToString();
@@ -583,7 +732,7 @@ namespace myFirst
                 frmFStanding.dgFStanding["Rank", r - 3].Value = shtFStanding.Cells[r, FS.Rank].Value;
                 frmFStanding.dgFStanding["PilotNum", r - 3].Value = shtFStanding.Cells[r, FS.PilotID].Value;
                 frmFStanding.dgFStanding["PilotName", r - 3].Value = shtFStanding.Cells[r, FS.Name].Value.ToString();
-                frmFStanding.dgFStanding["Country", r - 3].Value = shtFStanding.Cells[r, FS.Nation].Value.ToString();
+                frmFStanding.dgFStanding["Country", r - 3].Value = shtFStanding.Cells[r, FS.Team].Value.ToString();
                 if (shtFStanding.Cells[r, FS.Score].Value != null)
                     frmFStanding.dgFStanding["Score", r - 3].Value = Convert.ToInt32(shtFStanding.Cells[r, FS.Score].Value);
                 if (shtFStanding.Cells[r, FS.R1].Value != null)
@@ -678,41 +827,41 @@ namespace myFirst
                 }
                 while (frmMStanding.dgMStanding.Rows.Count > 0);
             }
-            //fill the form with females
+            //fill the form with Masters
             int r = 3;
-            while ((shtMStanding?.Cells[r, FS.Name].Value) != null)
+            while ((shtMStanding?.Cells[r, MS.Name].Value) != null)
             {
                 frmMStanding.dgMStanding.Rows.Add();
-                frmMStanding.dgMStanding["Rank", r - 3].Value = shtMStanding.Cells[r, FS.Rank].Value;
-                frmMStanding.dgMStanding["PilotNum", r - 3].Value = shtMStanding.Cells[r, FS.PilotID].Value;
-                frmMStanding.dgMStanding["PilotName", r - 3].Value = shtMStanding.Cells[r, FS.Name].Value.ToString();
-                frmMStanding.dgMStanding["Country", r - 3].Value = shtMStanding.Cells[r, FS.Nation].Value.ToString();
-                if (shtMStanding.Cells[r, FS.Score].Value != null)
-                    frmMStanding.dgMStanding["Score", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.Score].Value);
-                if (shtMStanding.Cells[r, FS.R1].Value != null)
-                    frmMStanding.dgMStanding["R1", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R1].Value);
-                if (shtMStanding.Cells[r, FS.R2].Value != null)
-                    frmMStanding.dgMStanding["R2", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R2].Value);
-                if (shtMStanding.Cells[r, FS.R3].Value != null)
-                    frmMStanding.dgMStanding["R3", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R3].Value);
-                if (shtMStanding.Cells[r, FS.R4].Value != null)
-                    frmMStanding.dgMStanding["R4", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R4].Value);
-                if (shtMStanding.Cells[r, FS.R5].Value != null)
-                    frmMStanding.dgMStanding["R5", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R5].Value);
-                if (shtMStanding.Cells[r, FS.R6].Value != null)
-                    frmMStanding.dgMStanding["R6", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R6].Value);
-                if (shtMStanding.Cells[r, FS.R7].Value != null)
-                    frmMStanding.dgMStanding["R7", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R7].Value);
-                if (shtMStanding.Cells[r, FS.R8].Value != null)
-                    frmMStanding.dgMStanding["R8", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R8].Value);
-                if (shtMStanding.Cells[r, FS.R9].Value != null)
-                    frmMStanding.dgMStanding["R9", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R9].Value);
-                if (shtMStanding.Cells[r, FS.R10].Value != null)
-                    frmMStanding.dgMStanding["R10", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R10].Value);
-                if (shtMStanding.Cells[r, FS.R11].Value != null)
-                    frmMStanding.dgMStanding["R11", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R11].Value);
-                if (shtMStanding.Cells[r, FS.R12].Value != null)
-                    frmMStanding.dgMStanding["R12", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, FS.R12].Value);
+                frmMStanding.dgMStanding["Rank", r - 3].Value = shtMStanding.Cells[r, MS.Rank].Value;
+                frmMStanding.dgMStanding["PilotNum", r - 3].Value = shtMStanding.Cells[r, MS.PilotID].Value;
+                frmMStanding.dgMStanding["PilotName", r - 3].Value = shtMStanding.Cells[r, MS.Name].Value.ToString();
+                frmMStanding.dgMStanding["Country", r - 3].Value = shtMStanding.Cells[r, MS.Team].Value.ToString();
+                if (shtMStanding.Cells[r, MS.Score].Value != null)
+                    frmMStanding.dgMStanding["Score", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.Score].Value);
+                if (shtMStanding.Cells[r, MS.R1].Value != null)
+                    frmMStanding.dgMStanding["R1", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R1].Value);
+                if (shtMStanding.Cells[r, MS.R2].Value != null)
+                    frmMStanding.dgMStanding["R2", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R2].Value);
+                if (shtMStanding.Cells[r, MS.R3].Value != null)
+                    frmMStanding.dgMStanding["R3", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R3].Value);
+                if (shtMStanding.Cells[r, MS.R4].Value != null)
+                    frmMStanding.dgMStanding["R4", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R4].Value);
+                if (shtMStanding.Cells[r, MS.R5].Value != null)
+                    frmMStanding.dgMStanding["R5", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R5].Value);
+                if (shtMStanding.Cells[r, MS.R6].Value != null)
+                    frmMStanding.dgMStanding["R6", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R6].Value);
+                if (shtMStanding.Cells[r, MS.R7].Value != null)
+                    frmMStanding.dgMStanding["R7", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R7].Value);
+                if (shtMStanding.Cells[r, MS.R8].Value != null)
+                    frmMStanding.dgMStanding["R8", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R8].Value);
+                if (shtMStanding.Cells[r, MS.R9].Value != null)
+                    frmMStanding.dgMStanding["R9", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R9].Value);
+                if (shtMStanding.Cells[r, MS.R10].Value != null)
+                    frmMStanding.dgMStanding["R10", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R10].Value);
+                if (shtMStanding.Cells[r, MS.R11].Value != null)
+                    frmMStanding.dgMStanding["R11", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R11].Value);
+                if (shtMStanding.Cells[r, MS.R12].Value != null)
+                    frmMStanding.dgMStanding["R12", r - 3].Value = Convert.ToInt32(shtMStanding.Cells[r, MS.R12].Value);
 
                 r += 1;
             }
@@ -738,7 +887,7 @@ namespace myFirst
                 frmJStanding.dgJStanding["Rank", r - 3].Value = shtJStanding.Cells[r, FS.Rank].Value;
                 frmJStanding.dgJStanding["PilotNum", r - 3].Value = shtJStanding.Cells[r, FS.PilotID].Value;
                 frmJStanding.dgJStanding["PilotName", r - 3].Value = shtJStanding.Cells[r, FS.Name].Value.ToString();
-                frmJStanding.dgJStanding["Country", r - 3].Value = shtJStanding.Cells[r, FS.Nation].Value.ToString();
+                frmJStanding.dgJStanding["Country", r - 3].Value = shtJStanding.Cells[r, FS.Team].Value.ToString();
                 if (shtJStanding.Cells[r, FS.Score].Value != null)
                     frmJStanding.dgJStanding["Score", r - 3].Value = Convert.ToInt32(shtJStanding.Cells[r, FS.Score].Value);
                 if (shtJStanding.Cells[r, FS.R1].Value != null)
@@ -792,7 +941,7 @@ namespace myFirst
                 r += 1;
             }
         }
-        private static Image CreateThumbnail(Image originalImage, int width, int height)
+        private static Bitmap CreateThumbnail(Image originalImage, int width, int height)
         {
             // Create a new bitmap with the desired size
             Bitmap thumbnail = new(width, height);
@@ -1010,14 +1159,14 @@ namespace myFirst
                 sheet = package.Workbook.Worksheets.Add("Order");
                 sheet.Cells[2, FO.PilotID].Value = "Pilot #";
                 sheet.Cells[2, FO.Name].Value = "Name";
-                sheet.Cells[2, FO.Country].Value = "Team";
+                sheet.Cells[2, FO.Team].Value = "Team";
                 sheet.Cells[2, FO.Position].Value = "Team Pos";
                 sheet.Cells[2, FO.Gender].Value = "Gender";
                 sheet.Cells[2, FO.Junior].Value = "Junior";
                 sheet.Cells[2, FO.Master].Value = "Master";
                 sheet.Column(FO.PilotID).Width = 5;
                 sheet.Column(FO.Name).Width = 18;
-                sheet.Column(FO.Country).Width = 10;
+                sheet.Column(FO.Team).Width = 10;
                 sheet.Column(FO.Position).Width = 7;
                 sheet.Column(FO.Gender).Width = 7;
                 sheet.Column(FO.Junior).Width = 7;
@@ -1149,7 +1298,7 @@ namespace myFirst
                 sheet.Cells[2, FS.Rank].Value = "Rank";
                 sheet.Cells[2, FS.PilotID].Value = "Pilot #";
                 sheet.Cells[2, FS.Name].Value = "Name";
-                sheet.Cells[2, FS.Nation].Value = "Team";
+                sheet.Cells[2, FS.Team].Value = "Team";
                 sheet.Cells[2, FS.Score].Value = "Score";
                 sheet.Cells[2, FS.R1].Value = "R1";
                 sheet.Cells[2, FS.R2].Value = "R2";
@@ -1167,7 +1316,7 @@ namespace myFirst
                 sheet.Column(FS.Rank).Width = 7;
                 sheet.Column(FS.PilotID).Width = 7;
                 sheet.Column(FS.Name).Width = 18;
-                sheet.Column(FS.Nation).Width = 10;
+                sheet.Column(FS.Team).Width = 10;
                 sheet.Column(FS.Score).Width = 8;
                 sheet.Column(FS.R1).Width = 5;
                 sheet.Column(FS.R2).Width = 5;
@@ -1186,7 +1335,7 @@ namespace myFirst
                 sheet.Cells[2, JS.Rank].Value = "Rank";
                 sheet.Cells[2, JS.PilotID].Value = "Pilot #";
                 sheet.Cells[2, JS.Name].Value = "Name";
-                sheet.Cells[2, JS.Nation].Value = "Team";
+                sheet.Cells[2, JS.Team].Value = "Team";
                 sheet.Cells[2, JS.Score].Value = "Score";
                 sheet.Cells[2, JS.R1].Value = "R1";
                 sheet.Cells[2, JS.R2].Value = "R2";
@@ -1204,7 +1353,7 @@ namespace myFirst
                 sheet.Column(JS.Rank).Width = 7;
                 sheet.Column(JS.PilotID).Width = 7;
                 sheet.Column(JS.Name).Width = 18;
-                sheet.Column(JS.Nation).Width = 10;
+                sheet.Column(JS.Team).Width = 10;
                 sheet.Column(JS.Score).Width = 8;
                 sheet.Column(JS.R1).Width = 5;
                 sheet.Column(JS.R2).Width = 5;
@@ -1223,7 +1372,7 @@ namespace myFirst
                 sheet.Cells[2, MS.Rank].Value = "Rank";
                 sheet.Cells[2, MS.PilotID].Value = "Pilot #";
                 sheet.Cells[2, MS.Name].Value = "Name";
-                sheet.Cells[2, MS.Nation].Value = "Team";
+                sheet.Cells[2, MS.Team].Value = "Team";
                 sheet.Cells[2, MS.Score].Value = "Score";
                 sheet.Cells[2, MS.R1].Value = "R1";
                 sheet.Cells[2, MS.R2].Value = "R2";
@@ -1241,7 +1390,7 @@ namespace myFirst
                 sheet.Column(MS.Rank).Width = 7;
                 sheet.Column(MS.PilotID).Width = 7;
                 sheet.Column(MS.Name).Width = 18;
-                sheet.Column(MS.Nation).Width = 10;
+                sheet.Column(MS.Team).Width = 10;
                 sheet.Column(MS.Score).Width = 8;
                 sheet.Column(MS.R1).Width = 5;
                 sheet.Column(MS.R2).Width = 5;
@@ -1616,9 +1765,32 @@ namespace myFirst
                 r += 1;
             }
         }
-        public void SaveWorkbook()
+        public int SaveWorkbook()
         {
-            package?.Save();
+            if (IsFileLocked(TxtDataFile.Text))
+            {
+                MessageBox.Show("The workbook is open in another program. Please close it and try again.");
+                return 0;
+            }
+            else
+            {
+                package?.Save();
+                return 1;
+            }
+        }
+        private static bool IsFileLocked(string filePath)
+        {
+            try
+            {
+                using var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                // If we can open the file with FileAccess.ReadWrite, it's not locked.
+                return false;
+            }
+            catch (IOException)
+            {
+                // File is locked
+                return true;
+            }
         }
         private void UpdateScoreDatabase()
         {
@@ -1958,15 +2130,7 @@ namespace myFirst
             Properties.Settings.Default.Save();
         }
         #endregion
-        private void FlyingOrderToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (shtPilots != null && shtCountry != null && shtFlyingOrder != null && shtTeamStanding != null && shtIndStand != null
-                && shtFStanding != null && shtJStanding != null && shtMStanding != null)
-            {
-                SetFlyingOrder(shtP: shtPilots, shtC: shtCountry, shtF: shtFlyingOrder, shtTS: shtTeamStanding, shtIS: shtIndStand,
-                    shtFS: shtFStanding, shtJS: shtJStanding, shtMS: shtMStanding);
-            }
-        }
+        
         private void DataGridCountry_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             //_ = dataGridCountry.Rows[e.RowIndex];
@@ -2077,7 +2241,7 @@ namespace myFirst
                         shtCountry.Cells[rows + 3, Teams.Nation].Value = frmCountryDetails.TxtSName.Text;
                         shtCountry.Cells[rows + 3, Teams.TSize].Value = Convert.ToInt32(frmCountryDetails.SpnTeamSize.Value);
                         shtCountry.Cells[rows + 3, Teams.Drawn].Value = Convert.ToInt32(frmCountryDetails.SpnDrawn.Value);
-                        package.Save();
+                        SaveWorkbook();
                         LoadCountries();
                     }
                 }
@@ -2100,7 +2264,7 @@ namespace myFirst
                             k++;
                         } while (name != (string)shtCountry.Cells[k, 2].Value);
                         shtCountry.DeleteRow(k);
-                        package?.Save();
+                        SaveWorkbook();
                         LoadCountries();
                     }
                     break;
@@ -2118,8 +2282,8 @@ namespace myFirst
                     using FrmPilotDetails FrmPilotDetails = new(package, shtPilots, shtCountry);
                     FrmPilotDetails.add = true;
                     FrmPilotDetails.ShowDialog();
-                    package.Save();
-                    LoadPilots();
+                    SaveWorkbook();
+                    LoadAllData();
                     FrmPilotDetails.add = false;
 
                 }
@@ -2142,7 +2306,7 @@ namespace myFirst
                             k++;
                         } while (name != (string)shtPilots.Cells[k, Plts.Name].Value);
                         shtPilots.DeleteRow(k);
-                        package?.Save();
+                        SaveWorkbook();
                         LoadPilots();
                     }
                     break;
@@ -2176,12 +2340,13 @@ namespace myFirst
                         else
                             shtJudges.Cells[rows + 3, Jdgs.CivlId].Value = 999999;
 
-                        package.Save();
+                        SaveWorkbook();
                         LoadJudges();
                     }
                 }
             }
         }
+        
         private void BtnDeleteJudge_Click(object sender, EventArgs e)
         {
             DialogResult dr = MessageBox.Show("Are you sure you want to delete this pilot?",
@@ -2199,7 +2364,7 @@ namespace myFirst
                             k++;
                         } while (name != (string)shtJudges.Cells[k, Jdgs.Name].Value);
                         shtJudges.DeleteRow(k);
-                        package?.Save();
+                        SaveWorkbook();
                         LoadJudges();
                     }
                     break;
@@ -2367,7 +2532,7 @@ namespace myFirst
                         } while (shtCountry.Cells[r, 2].Value != null);
                         //mark round as completed
                         shtTeamStanding.Cells[1, 3 + (int)theRound.Value].Value = "C";
-                        package?.Save();
+                        SaveWorkbook();
                         LoadTeamStanding();
                     }
                 }
@@ -2393,21 +2558,24 @@ namespace myFirst
         }
         private void BtnChangeScrbrdFolder_Click(object sender, EventArgs e)
         {
-            if (sender is null)
+            if (sender is not null)
+            {
+                using FolderBrowserDialog dlg = new();
+                dlg.Description = "Select a folder";
+                if (dlg.ShowDialog() == DialogResult.OK)
+                {
+                    TxtScrBrdFolder.Text = @dlg.SelectedPath;
+                    //txtDataFile.Text = Path.GetFileName(dialog.FileName);
+                    if (dlg.SelectedPath != null)
+                    {
+                        Properties.Settings.Default.ScrBrdFolder = dlg.SelectedPath;
+                        Properties.Settings.Default.Save();
+                    }
+                }
+            }
+            else
             {
                 throw new ArgumentNullException(nameof(sender));
-            }
-            using FolderBrowserDialog dlg = new();
-            dlg.Description = "Select a folder";
-            if (dlg.ShowDialog() == DialogResult.OK)
-            {
-                TxtScrBrdFolder.Text = @dlg.SelectedPath;
-                //txtDataFile.Text = Path.GetFileName(dialog.FileName);
-                if (dlg.SelectedPath != null)
-                {
-                    Properties.Settings.Default.ScrBrdFolder = dlg.SelectedPath;
-                    Properties.Settings.Default.Save();
-                }
             }
         }
         private void TxtDataFile_MouseDoubleClick(object sender, MouseEventArgs e)
@@ -2483,7 +2651,7 @@ namespace myFirst
                     ExcelWorksheet? sht1;
                     ExcelPackage? cFile;
                     ExcelWorksheet? shtp;
-                    ExcelWorksheet? shtn;
+                    //ExcelWorksheet? shtn;
 
                     //add pilots
                     if (File.Exists(pFileName))
@@ -2599,31 +2767,6 @@ namespace myFirst
 
             }
         }
-        private static int GetNationRanking(string country)
-        {
-            string? nationRankings = Path.GetDirectoryName(Properties.Settings.Default.WorkBook) + "\\Nations ranking list.xlsx";
-            ExcelWorksheet? shtnr;
-
-            if (File.Exists(nationRankings))
-            {
-                ExcelPackage? nrExcel;
-                nrExcel = new ExcelPackage(nationRankings);
-                //get the first worksheet in the workbook
-                shtnr = nrExcel.Workbook.Worksheets["Worksheet"];
-
-                int r = 6;
-                while ((shtnr?.Cells[r, 2].Value) != null)
-                {
-                    if (shtnr.Cells[r, 2].Value.ToString() == country)
-                    {
-                        return Convert.ToInt32(shtnr.Cells[r, 1].Value);
-                    }
-                    r++;
-                }
-
-            }
-            return -1;
-        }
         private static int GetPilotRanking(int CIVLID)
         {
             string? pilotRankings = Path.GetDirectoryName(Properties.Settings.Default.WorkBook) + "\\Pilots ranking list.xlsx";
@@ -2649,12 +2792,10 @@ namespace myFirst
             }
             return -1;
         }
-
         private void BtnSponsor_Click(object sender, EventArgs e)
         {
             frmManageLogo.ShowDialog();
         }
-
         private void OnoffToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (OnoffToolStripMenuItem.Checked == true)
@@ -2751,14 +2892,12 @@ namespace myFirst
                 frmLanding.Hide();
             }
         }
-
         private void SetupToolStripMenuItem_Click(object sender, EventArgs e)
         {
             // Open FormLandingSetup and pass a reference to this form
             FormLandingSetup setupForm = new(frmLanding);
             setupForm.ShowDialog();
         }
-
         private void ManageLogosToolStripMenuItem_Click(object sender, EventArgs e)
         {
             frmManageLogo.SpnCLSW.Value = Properties.Settings.Default.LCSW;
@@ -2773,17 +2912,6 @@ namespace myFirst
             frmManageLogo.SpnL4SH.Value = Properties.Settings.Default.PLogo4_Height;
             frmManageLogo.ShowDialog();
         }
-
-        private void Fred(object sender, EventArgs e)
-        {
-
-        }
-
-        private void Fred1(object sender, EventArgs e)
-        {
-
-        }
-
         private void ViewToolStripMenuItem1_Click(object sender, EventArgs e)
         {
             if (ViewToolStripMenuItem1.Checked == true)
@@ -2802,6 +2930,6 @@ namespace myFirst
             }
         }
 
-        
     }
+
 }
