@@ -13,9 +13,12 @@ namespace myFirst
     public partial class PatPadCntrl : UserControl
     {
         private HashSet<int> shadedAreas = new HashSet<int>();
+        [DefaultValue(typeof(Color), "Black")]
         public Color DrawingColor { get; set; } = Color.Black;
+        [DefaultValue(typeof(Color), "Blue")]
         public Color ShadingColor { get; set; } = Color.Blue;
-        public Color CenterShadingColor { get; set; } = Color.Red;
+        [DefaultValue(typeof(Color), "Yellow")]
+        public Color CenterShadingColor { get; set; } = Color.Yellow;
 
         public PatPadCntrl()
         {
