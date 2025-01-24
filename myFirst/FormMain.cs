@@ -382,7 +382,7 @@ namespace myFirst
                 // Load and preprocess pilots
                 var pilots = LoadPilots(StartRow)
                     .Where(p => !string.IsNullOrEmpty(p.Drawn) && int.TryParse(p.Drawn, out _)) // Filter valid entries
-                    .Select(p => new { Pilot = p, DrawnValue = int.Parse(p.Drawn) }) // Create objects with parsed values
+                    .Select(p => new { Pilot = p, DrawnValue = int.Parse(p.Drawn ?? "0") }) // Provide a default value
                     .OrderBy(p => p.DrawnValue) // Sort by parsed values
                     .Select(p => p.Pilot) // Extract the original Pilot objects
                     .ToList(); // Create a new list
@@ -410,6 +410,7 @@ namespace myFirst
             {
                 MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+
         }
 
         // Helper Methods
@@ -2053,7 +2054,7 @@ namespace myFirst
         private int CalculateTeamScore()
         {
             int rnd = Convert.ToInt32(theRound.Value);
-            List<int> scores = new();
+            List<int> scores = [];
 
             // Collect scores for the team
             for (int i = 0; i < frmStanding.DgStanding.RowCount; i++)
@@ -2257,7 +2258,7 @@ namespace myFirst
                 }
             }
         }
-        private decimal ConvertToDecimalSafe(object? value)
+        private static decimal ConvertToDecimalSafe(object? value)
         {
             return decimal.TryParse(value?.ToString(), out decimal result) ? result : 0;
         }
@@ -2932,7 +2933,7 @@ namespace myFirst
                             if (!string.IsNullOrEmpty(s) && int.TryParse(s, out int excelDateValue))
                             {
                                 // Convert the numeric Excel date to a DateTime
-                                DateTime baseDate = new DateTime(1900, 1, 1);
+                                DateTime baseDate = new(1900, 1, 1);
                                 DateTime dateOfBirth = baseDate.AddDays(excelDateValue - 2); // Subtract 2 to account for Excel's leap year bug in 1900
 
                                 // Calculate the age
