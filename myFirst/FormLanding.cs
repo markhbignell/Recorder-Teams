@@ -30,17 +30,30 @@ namespace myFirst
             KeyPreview = true;
             KeyDown += FormLanding_KeyDown;
             KeyUp += FormLanding_KeyUp;
-            
-            // Assign events to all PictureBoxes dynamically
+
+            // Assign PictureBox events dynamically
+            AssignPictureBoxEvents();
+
+            // Load form location and pad settings
+            LoadFormLocation();
+
+            string colorName = Properties.Settings.Default.PadDC;
+            Color centerShadingColor = Color.FromName(colorName);
+            PadLS.CenterShadingColor = centerShadingColor.IsKnownColor ? centerShadingColor : Color.Red; // Fallback
+        }
+
+        private void AssignPictureBoxEvents()
+        {
             foreach (var control in this.Controls.OfType<PictureBox>())
             {
-                control.MouseEnter += PictureBox_MouseEnter;
-                control.MouseLeave += PictureBox_MouseLeave;
+                if (control != null)
+                {
+                    control.MouseEnter += PictureBox_MouseEnter;
+                    control.MouseLeave += PictureBox_MouseLeave;
+                }
             }
-
-            LoadFormLocation();
-            PadLS.CenterShadingColor = Color.FromName(Properties.Settings.Default.PadDC);
         }
+
         #region Form moving code
         // Constants for moving the form
         public const int WM_NCLBUTTONDOWN = 0xA1;
@@ -147,7 +160,7 @@ namespace myFirst
         }
 
         #region Mouse Hover Logic
-        private void PictureBox_MouseEnter(object sender, EventArgs e)
+        private void PictureBox_MouseEnter(object? sender, EventArgs e)
         {
             if (sender is PictureBox pictureBox)
             {
@@ -155,7 +168,7 @@ namespace myFirst
             }
         }
 
-        private void PictureBox_MouseLeave(object sender, EventArgs e)
+        private void PictureBox_MouseLeave(object? sender, EventArgs e)
         {
             if (!isCtrlPressed && !isResizing)
             {
@@ -165,7 +178,7 @@ namespace myFirst
         #endregion
 
         #region Key Press Logic
-        private void FormLanding_KeyDown(object sender, KeyEventArgs e)
+        private void FormLanding_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Control)
             {
@@ -177,7 +190,7 @@ namespace myFirst
             }
         }
 
-        private void FormLanding_KeyUp(object sender, KeyEventArgs e)
+        private void FormLanding_KeyUp(object? sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.ControlKey)
             {
@@ -307,7 +320,7 @@ namespace myFirst
         #endregion
 
         #region Handle Resizing
-        private void Handle_MouseDown(object sender, MouseEventArgs e)
+        private void Handle_MouseDown(object? sender, MouseEventArgs e)
         {
             if (sender is Panel handle && handle.Tag is PictureBox)
             {
@@ -316,7 +329,7 @@ namespace myFirst
             }
         }
 
-        private void Handle_MouseMove(object sender, MouseEventArgs e)
+        private void Handle_MouseMove(object? sender, MouseEventArgs e)
         {
             if (isResizing && sender is Panel handle && handle.Tag is PictureBox pictureBox)
             {
@@ -343,7 +356,7 @@ namespace myFirst
             }
         }
 
-        private void Handle_MouseUp(object sender, MouseEventArgs e)
+        private void Handle_MouseUp(object? sender, MouseEventArgs e)
         {
             if (isResizing && sender is Panel handle && handle.Tag is PictureBox pictureBox)
             {

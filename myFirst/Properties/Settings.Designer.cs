@@ -505,7 +505,7 @@ namespace myFirst.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Light Yellow")]
         public string LandingBackColour {
             get {
                 return ((string)(this["LandingBackColour"]));
@@ -517,7 +517,7 @@ namespace myFirst.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Black")]
         public string LandingForeColour {
             get {
                 return ((string)(this["LandingForeColour"]));
@@ -529,7 +529,7 @@ namespace myFirst.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Blue")]
         public string PadShading {
             get {
                 return ((string)(this["PadShading"]));
@@ -541,7 +541,7 @@ namespace myFirst.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Yellow")]
         public string PadDC {
             get {
                 return ((string)(this["PadDC"]));
@@ -932,6 +932,30 @@ namespace myFirst.Properties {
             }
             set {
                 this["PadType"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int CL_Width {
+            get {
+                return ((int)(this["CL_Width"]));
+            }
+            set {
+                this["CL_Width"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("100")]
+        public int CL_Height {
+            get {
+                return ((int)(this["CL_Height"]));
+            }
+            set {
+                this["CL_Height"] = value;
             }
         }
     }

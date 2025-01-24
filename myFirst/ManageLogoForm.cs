@@ -294,21 +294,29 @@ namespace myFirst
         }
         private static void RefreshPictureBoxImage(PictureBox bmap)
         {
-            // Resize the image to fit the new PictureBox dimensions
-            Image originalImage = bmap.Image;
-
-            if (originalImage != null)
+            if (bmap.Image == null)
             {
-                // Create a new bitmap with the updated PictureBox size
-                Bitmap resizedImage = new(originalImage, bmap.Size);
+                return; // Nothing to resize
+            }
 
-                // Dispose of the old image to free memory
+            try
+            {
+                // Create a new resized image
+                using var originalImage = (Image)bmap.Image.Clone(); // Clone the original image to avoid directly disposing it
+                Bitmap resizedImage = new Bitmap(originalImage, bmap.Size);
+
+                // Dispose the current image safely
                 bmap.Image.Dispose();
 
                 // Assign the resized image to the PictureBox
                 bmap.Image = resizedImage;
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred while resizing the image: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
+
         private void SpnL1SX_ValueChanged(object sender, EventArgs e)
         {
             Properties.Settings.Default.PLogo1_Width = (int)SpnL1SW.Value;

@@ -117,7 +117,6 @@
             SpnMaxTeamSize = new NumericUpDown();
             Setup = new TabPage();
             ChkDrawByPilot = new CheckBox();
-            BtnSponsor = new Button();
             BtnFlags = new Button();
             groupBox1 = new GroupBox();
             RadPat = new RadioButton();
@@ -901,7 +900,6 @@
             // Setup
             // 
             Setup.Controls.Add(ChkDrawByPilot);
-            Setup.Controls.Add(BtnSponsor);
             Setup.Controls.Add(BtnFlags);
             Setup.Controls.Add(groupBox1);
             Setup.Controls.Add(ChkScoreBoard);
@@ -927,21 +925,11 @@
             ChkDrawByPilot.AutoSize = true;
             ChkDrawByPilot.Location = new Point(312, 27);
             ChkDrawByPilot.Name = "ChkDrawByPilot";
-            ChkDrawByPilot.Size = new Size(120, 24);
+            ChkDrawByPilot.Size = new Size(126, 24);
             ChkDrawByPilot.TabIndex = 24;
-            ChkDrawByPilot.Text = "Draw By Pilot";
+            ChkDrawByPilot.Text = "Draw By Team";
             ChkDrawByPilot.UseVisualStyleBackColor = true;
             ChkDrawByPilot.CheckedChanged += ChkDrawByPilot_CheckedChanged;
-            // 
-            // BtnSponsor
-            // 
-            BtnSponsor.Location = new Point(599, 60);
-            BtnSponsor.Name = "BtnSponsor";
-            BtnSponsor.Size = new Size(75, 29);
-            BtnSponsor.TabIndex = 23;
-            BtnSponsor.Text = "Sponsor";
-            BtnSponsor.UseVisualStyleBackColor = true;
-            BtnSponsor.Click += BtnSponsor_Click;
             // 
             // BtnFlags
             // 
@@ -1556,7 +1544,6 @@
         private ToolStripMenuItem landingDisplayToolStripMenuItem;
         private CheckBox ChkMaster;
         private PictureBox PicNation;
-        private Button BtnSponsor;
         private ToolStripMenuItem OnoffToolStripMenuItem;
         private ToolStripMenuItem setupToolStripMenuItem;
         private ToolStripMenuItem manageLogosToolStripMenuItem;

@@ -123,16 +123,16 @@
       <Value Profile="(Default)" />
     </Setting>
     <Setting Name="LandingBackColour" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
+      <Value Profile="(Default)">Light Yellow</Value>
     </Setting>
     <Setting Name="LandingForeColour" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
+      <Value Profile="(Default)">Black</Value>
     </Setting>
     <Setting Name="PadShading" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
+      <Value Profile="(Default)">Blue</Value>
     </Setting>
     <Setting Name="PadDC" Type="System.String" Scope="User">
-      <Value Profile="(Default)" />
+      <Value Profile="(Default)">Yellow</Value>
     </Setting>
     <Setting Name="PLogo5_X" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">100</Value>
@@ -229,6 +229,12 @@
     </Setting>
     <Setting Name="PadType" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="CL_Width" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">100</Value>
+    </Setting>
+    <Setting Name="CL_Height" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">100</Value>
     </Setting>
   </Settings>
 </SettingsFile>

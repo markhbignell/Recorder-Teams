@@ -84,7 +84,7 @@
             // 
             // Country
             // 
-            Country.HeaderText = "Country";
+            Country.HeaderText = "Team";
             Country.MinimumWidth = 6;
             Country.Name = "Country";
             Country.Width = 200;

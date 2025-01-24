@@ -61,7 +61,7 @@
             DgStanding.Name = "DgStanding";
             DgStanding.RowHeadersVisible = false;
             DgStanding.RowHeadersWidth = 51;
-            DgStanding.Size = new Size(1214, 397);
+            DgStanding.Size = new Size(1141, 397);
             DgStanding.TabIndex = 0;
             // 
             // rank
@@ -90,6 +90,7 @@
             Country.HeaderText = "Country";
             Country.MinimumWidth = 6;
             Country.Name = "Country";
+            Country.Visible = false;
             Country.Width = 70;
             // 
             // Team
@@ -211,7 +212,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1238, 451);
+            ClientSize = new Size(1171, 451);
             ControlBox = false;
             Controls.Add(DgStanding);
             Name = "FormIndStanding";

@@ -232,7 +232,6 @@ namespace myFirst
                     c.Add(new Country
                     {
                         Name = (string)shtC.Cells[r, Teams.Name].Value,
-                        //Rank = Convert.ToInt32(shtC.Cells[r, Teams.Rank].Value),
                         Draw = Convert.ToInt32(shtC.Cells[r, Teams.Drawn].Value),
                         TeamSize = Convert.ToInt32(shtC.Cells[r, Teams.TSize].Value)
                     });
@@ -362,36 +361,55 @@ namespace myFirst
         private void SetFlyingOrderByPilot()
         {
             const int StartRow = 3;
-            DialogResult mess = MessageBox.Show("You are about to re-calculate the flying order by pilot! Do you wish to continue?",
-                "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
-            if (mess == DialogResult.Yes)
+            // Confirm re-calculation
+            DialogResult mess = MessageBox.Show(
+                "You are about to re-calculate the flying order by pilot! Do you wish to continue?",
+                "Warning",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (mess != DialogResult.Yes)
+                return;
+
+            if (shtPilots?.Cells[StartRow, Plts.DrawNo].Value?.ToString() == null)
             {
-                if (shtPilots?.Cells[StartRow, Plts.DrawNo].Value?.ToString() == null)
+                MessageBox.Show("No Draw information.", "Flying order Creation Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            try
+            {
+                // Load and preprocess pilots
+                var pilots = LoadPilots(StartRow)
+                    .Where(p => !string.IsNullOrEmpty(p.Drawn) && int.TryParse(p.Drawn, out _)) // Filter valid entries
+                    .Select(p => new { Pilot = p, DrawnValue = int.Parse(p.Drawn) }) // Create objects with parsed values
+                    .OrderBy(p => p.DrawnValue) // Sort by parsed values
+                    .Select(p => p.Pilot) // Extract the original Pilot objects
+                    .ToList(); // Create a new list
+
+                if (pilots.Count == 0)
                 {
-                    MessageBox.Show("No Draw information.", "Flying order Creation Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("No valid pilot data available.", "Flying order Creation Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
-
-                // Load Pilots
-                var pilots = LoadPilots(StartRow);
-
-                // Sort Pilots by Drawn number
-                pilots = pilots.OrderBy(static p => int.Parse(p.Drawn)).ToList();
 
                 // Update sheets
                 UpdateFlyingOrderSheet(pilots);
                 UpdateIndividualStandings(pilots);
                 UpdateSpecialStandings(pilots);
-
-                // Update Team Standings
                 UpdateTeamSheet(StartRow);
 
+                // Save and reload
                 if (SaveWorkbook() > 0)
                 {
                     LoadAllData();
                     MessageBox.Show("Flying order has been completed.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -418,7 +436,6 @@ namespace myFirst
             }
             return pilots;
         }
-
         private void UpdateFlyingOrderSheet(List<Pilots> pilots)
         {
             for (int i = 0; i < pilots.Count; i++)
@@ -426,8 +443,7 @@ namespace myFirst
                 UpdateSheet(i + 3, pilots[i], i + 1);
             }
         }
- 
-    private void UpdateIndividualStandings(List<Pilots> pilots)
+        private void UpdateIndividualStandings(List<Pilots> pilots)
         {
             const int StartRow = 3; // Starting row for the standings
             for (int i = 0; i < pilots.Count; i++)
@@ -530,8 +546,6 @@ namespace myFirst
                 row++;
             }
         }
-        
-
         #endregion
         private void GetPilot(ExcelWorksheet shtF)
         {
@@ -830,51 +844,54 @@ namespace myFirst
         {
             if (frmTStanding.dgTeamStanding.Rows.Count > 0)
             {
-                do
-                {
-                    frmTStanding.dgTeamStanding.Rows.RemoveAt(0);
-                }
-                while (frmTStanding.dgTeamStanding.Rows.Count > 0);
+                frmTStanding.dgTeamStanding.Rows.Clear(); // Clear rows more efficiently
+            }
+
+            if (shtTeamStanding == null)
+            {
+                MessageBox.Show("Team Standing sheet is not available.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             int r = 3;
-            while ((shtTeamStanding?.Cells[r, TS.Rank].Value) != null)
+
+            while (shtTeamStanding.Cells[r, TS.Rank]?.Value != null)
             {
-                frmTStanding.dgTeamStanding.Rows.Add();
-                frmTStanding.dgTeamStanding["Rank", r - 3].Value = shtTeamStanding.Cells[r, TS.Rank].Value;
-                frmTStanding.dgTeamStanding["Country", r - 3].Value = (string)shtTeamStanding.Cells[r, TS.Team].Value;
-                if (shtTeamStanding.Cells[r, TS.Score].Value != null)
-                    frmTStanding.dgTeamStanding["Score", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.Score].Value);
-                if (shtTeamStanding.Cells[r, TS.R1].Value != null)
-                    frmTStanding.dgTeamStanding["R1", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R1].Value);
-                if (shtTeamStanding.Cells[r, TS.R2].Value != null)
-                    frmTStanding.dgTeamStanding["R2", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R2].Value);
-                if (shtTeamStanding.Cells[r, TS.R3].Value != null)
-                    frmTStanding.dgTeamStanding["R3", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R3].Value);
-                if (shtTeamStanding.Cells[r, TS.R4].Value != null)
-                    frmTStanding.dgTeamStanding["R4", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R4].Value);
-                if (shtTeamStanding.Cells[r, TS.R5].Value != null)
-                    frmTStanding.dgTeamStanding["R5", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R5].Value);
-                if (shtTeamStanding.Cells[r, TS.R6].Value != null)
-                    frmTStanding.dgTeamStanding["R6", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R6].Value);
-                if (shtTeamStanding.Cells[r, TS.R7].Value != null)
-                    frmTStanding.dgTeamStanding["R7", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R7].Value);
-                if (shtTeamStanding.Cells[r, TS.R8].Value != null)
-                    frmTStanding.dgTeamStanding["R8", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R8].Value);
-                if (shtTeamStanding.Cells[r, TS.R9].Value != null)
-                    frmTStanding.dgTeamStanding["R9", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R9].Value);
-                if (shtTeamStanding.Cells[r, TS.R10].Value != null)
-                    frmTStanding.dgTeamStanding["R10", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R10].Value);
-                if (shtTeamStanding.Cells[r, TS.R11].Value != null)
-                    frmTStanding.dgTeamStanding["R11", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R11].Value);
-                if (shtTeamStanding.Cells[r, TS.R12].Value != null)
-                    frmTStanding.dgTeamStanding["R12", r - 3].Value = Convert.ToInt32(shtTeamStanding.Cells[r, TS.R12].Value);
-                r += 1;
+                string? teamName = shtTeamStanding.Cells[r, TS.Team]?.Value?.ToString();
+
+                if (!string.IsNullOrEmpty(teamName) && !teamName.StartsWith("Indiv"))
+                {
+                    // Add a new row for the team
+                    frmTStanding.dgTeamStanding.Rows.Add();
+
+                    int rowIndex = r - 3; // Adjust index for DataGridView
+                    frmTStanding.dgTeamStanding["Rank", rowIndex].Value = shtTeamStanding.Cells[r, TS.Rank]?.Value;
+                    frmTStanding.dgTeamStanding["Country", rowIndex].Value = teamName;
+
+                    // Dynamically populate round scores
+                    for (int round = 1; round <= 12; round++)
+                    {
+                        string columnName = $"R{round}";
+                        int columnIndex = TS.R1 + (round - 1); // Adjust based on TS.R1 position
+                        if (shtTeamStanding.Cells[r, columnIndex]?.Value != null)
+                        {
+                            frmTStanding.dgTeamStanding[columnName, rowIndex].Value =
+                                Convert.ToInt32(shtTeamStanding.Cells[r, columnIndex].Value);
+                        }
+                    }
+
+                    // Populate total score if available
+                    if (shtTeamStanding.Cells[r, TS.Score]?.Value != null)
+                    {
+                        frmTStanding.dgTeamStanding["Score", rowIndex].Value =
+                            Convert.ToInt32(shtTeamStanding.Cells[r, TS.Score].Value);
+                    }
+                }
+
+                r++;
             }
 
-            frmTStanding.dgTeamStanding.Refresh();
-
-
+            frmTStanding.dgTeamStanding.Refresh(); // Refresh for visual updates
         }
         private void LoadMasterStanding()
         {
@@ -1550,7 +1567,6 @@ namespace myFirst
 
 
         }
-
         #region AMD
         private void ChkAMD_CheckedChanged(object sender, EventArgs e)
         {
@@ -1700,8 +1716,11 @@ namespace myFirst
                         frmJudgeDisplay.CtrlJudgePad.ClearAllShades();
                         ProcessAMDCode(Convert.ToInt32(txtScore.Text));
                         UpdateScore();
-                        if (txtCountry.Text[..5] != "Indiv")
+                        if (!string.IsNullOrEmpty(txtCountry.Text)
+                            && !txtCountry.Text.StartsWith("Indiv"))
+                        {
                             UpdateTeamScore();
+                        }
                         UpdateFemaleScore();
                         UpdateJuniorScore();
                         UpdateMasterScore();
@@ -2046,7 +2065,6 @@ namespace myFirst
                 MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
         private int CalculateTeamScore()
         {
             int rnd = Convert.ToInt32(theRound.Value);
@@ -2070,7 +2088,6 @@ namespace myFirst
             int numToCount = (int)SpnNumToScore.Value;
             return scores.Take(numToCount).Sum();
         }
-
         private int UpdateTeamStanding(int calculatedScore)
         {
             int tscore = 0;
@@ -2097,7 +2114,6 @@ namespace myFirst
             }
             return dgPos;
         }
-
         private void UpdateSpreadsheet(int calculatedScore, int dgPos)
         {
             int rnd = Convert.ToInt32(theRound.Value);
@@ -2179,6 +2195,14 @@ namespace myFirst
         {
             Properties.Settings.Default.DrawByPilot = ChkDrawByPilot.Checked;
             Properties.Settings.Default.Save();
+            if (ChkDrawByPilot.Checked)
+            {
+                ChkDrawByPilot.Text = "Draw by Pilot";
+            }
+            else
+            {
+                ChkDrawByPilot.Text = "Draw by Team";
+            }
         }
         private void SpnMasterAge_ValueChanged(object sender, EventArgs e)
         {
@@ -2217,22 +2241,40 @@ namespace myFirst
             Properties.Settings.Default.Save();
         }
         #endregion
-        
         private void DataGridCountry_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            //_ = dataGridCountry.Rows[e.RowIndex];
+            if (e.RowIndex < 0) return; // Ensure valid row index
+
             if (shtCountry != null && package != null)
             {
-                FrmCountryDetails frmCountryDetails = new(wb: package, shtCountry);
-                frmCountryDetails.TxtName.Text = dataGridCountry.Rows[e.RowIndex].Cells[0].Value.ToString();
-                frmCountryDetails.TxtSName.Text = dataGridCountry.Rows[e.RowIndex].Cells[1].Value.ToString();
-                frmCountryDetails.SpnTeamSize.Value = Convert.ToDecimal(dataGridCountry.Rows[e.RowIndex].Cells[2].Value);
-                frmCountryDetails.SpnDrawn.Value = Convert.ToDecimal(dataGridCountry.Rows[e.RowIndex].Cells[3].Value);
-                frmCountryDetails.add = false;
-                frmCountryDetails.ShowDialog();
-                LoadCountries();
-            }
+                try
+                {
+                    // Initialize the country details form
+                    FrmCountryDetails frmCountryDetails = new(wb: package, shtCountry)
+                    {
+                        add = false
+                    };
 
+                    // Populate the form fields from the selected row
+                    var selectedRow = dataGridCountry.Rows[e.RowIndex];
+                    frmCountryDetails.TxtName.Text = selectedRow.Cells[0]?.Value?.ToString() ?? string.Empty;
+                    frmCountryDetails.TxtSName.Text = selectedRow.Cells[1]?.Value?.ToString() ?? string.Empty;
+                    frmCountryDetails.SpnTeamSize.Value = ConvertToDecimalSafe(selectedRow.Cells[2]?.Value);
+                    frmCountryDetails.SpnDrawn.Value = ConvertToDecimalSafe(selectedRow.Cells[3]?.Value);
+
+                    // Show the form modally and refresh countries after closing
+                    frmCountryDetails.ShowDialog();
+                    LoadCountries();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"An error occurred while opening country details: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+        private decimal ConvertToDecimalSafe(object? value)
+        {
+            return decimal.TryParse(value?.ToString(), out decimal result) ? result : 0;
         }
         private void IndividualStandingToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -2289,8 +2331,6 @@ namespace myFirst
                 frmMStanding.Hide();
             }
         }
-
-
         private void TxtNote_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)
@@ -2336,29 +2376,75 @@ namespace myFirst
         }
         private void BtnDeleteCountry_Click(object sender, EventArgs e)
         {
-            DialogResult dr = MessageBox.Show("Are you sure you want to delete this country?",
-                      "Delete Country", MessageBoxButtons.YesNo);
-            switch (dr)
+            if (dataGridCountry.CurrentCell == null || shtCountry == null)
             {
-                case DialogResult.Yes:
-                    if (shtCountry != null)
-                    {
-                        int r = dataGridCountry.CurrentCell.RowIndex;
-                        string name = (string)dataGridCountry.Rows[r].Cells[1].Value;
-                        int k = 2;
-                        do
-                        {
-                            k++;
-                        } while (name != (string)shtCountry.Cells[k, 2].Value);
-                        shtCountry.DeleteRow(k);
-                        SaveWorkbook();
-                        LoadCountries();
-                    }
-                    break;
-                case DialogResult.No:
-                    break;
+                MessageBox.Show("No country selected or the country sheet is unavailable.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
+            try
+            {
+                int rowIndex = dataGridCountry.CurrentCell.RowIndex;
+                string? countryName = dataGridCountry.Rows[rowIndex].Cells[1]?.Value?.ToString();
+
+                if (string.IsNullOrEmpty(countryName))
+                {
+                    MessageBox.Show("Invalid country selected.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                DialogResult dr = MessageBox.Show(
+                    $"Are you sure you want to delete the country: {countryName}?",
+                    "Delete Country",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (dr == DialogResult.Yes)
+                {
+                    int sheetRow = FindCountryRow(countryName);
+
+                    if (sheetRow > 0)
+                    {
+                        shtCountry.DeleteRow(sheetRow); // Delete the row in the sheet
+                        SaveWorkbook(); // Save changes
+                        LoadCountries(); // Refresh the grid
+                        MessageBox.Show($"Country '{countryName}' deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show($"Country '{countryName}' not found in the sheet.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred while deleting the country: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        private int FindCountryRow(string countryName)
+        {
+            if (shtCountry == null)
+            {
+                throw new InvalidOperationException("Country sheet is not initialized.");
+            }
+
+            if (string.IsNullOrEmpty(countryName))
+            {
+                throw new ArgumentException("Country name cannot be null or empty.", nameof(countryName));
+            }
+
+            int row = 2; // Assuming row 2 is the start of data
+            while (shtCountry.Cells[row, 2]?.Value != null)
+            {
+                string? sheetCountryName = shtCountry.Cells[row, 2]?.Value?.ToString();
+                if (string.Equals(sheetCountryName, countryName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return row; // Found the matching row
+                }
+                row++;
+            }
+
+            return -1; // Not found
         }
         private void BtnAddPilot_Click(object sender, EventArgs e)
         {
@@ -2378,28 +2464,69 @@ namespace myFirst
         }
         private void BtnDeletePilot_Click(object sender, EventArgs e)
         {
-            DialogResult dr = MessageBox.Show("Are you sure you want to delete this pilot?",
-                      "Pilot Delete", MessageBoxButtons.YesNo);
-            switch (dr)
+            if (dataGridPilots.CurrentCell == null || shtPilots == null)
             {
-                case DialogResult.Yes:
-                    if (shtPilots != null)
-                    {
-                        int r = dataGridPilots.CurrentCell.RowIndex;
-                        string name = (string)dataGridPilots.Rows[r].Cells[1].Value;
-                        int k = 2;
-                        do
-                        {
-                            k++;
-                        } while (name != (string)shtPilots.Cells[k, Plts.Name].Value);
-                        shtPilots.DeleteRow(k);
-                        SaveWorkbook();
-                        LoadPilots();
-                    }
-                    break;
-                case DialogResult.No:
-                    break;
+                MessageBox.Show("No pilot selected or the pilots sheet is unavailable.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
+
+            try
+            {
+                int rowIndex = dataGridPilots.CurrentCell.RowIndex;
+                string? pilotName = dataGridPilots.Rows[rowIndex].Cells[1]?.Value?.ToString();
+
+                if (string.IsNullOrEmpty(pilotName))
+                {
+                    MessageBox.Show("Invalid pilot selected.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                DialogResult dr = MessageBox.Show(
+                    $"Are you sure you want to delete the pilot: {pilotName}?",
+                    "Delete Pilot",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (dr == DialogResult.Yes)
+                {
+                    int sheetRow = FindPilotRow(pilotName);
+
+                    if (sheetRow > 0)
+                    {
+                        shtPilots.DeleteRow(sheetRow); // Delete the row in the pilots sheet
+                        SaveWorkbook(); // Save changes
+                        LoadPilots(); // Refresh the pilots grid
+                        MessageBox.Show($"Pilot '{pilotName}' deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show($"Pilot '{pilotName}' not found in the sheet.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred while deleting the pilot: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        private int FindPilotRow(string pilotName)
+        {
+            if (shtPilots == null)
+            {
+                throw new InvalidOperationException("Pilots sheet is not initialized.");
+            }
+
+            int row = 2; // Assuming row 2 is the start of data
+            while (shtPilots.Cells[row, Plts.Name]?.Value != null)
+            {
+                string? sheetPilotName = shtPilots.Cells[row, Plts.Name]?.Value?.ToString();
+                if (string.Equals(sheetPilotName, pilotName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return row; // Found the matching row
+                }
+                row++;
+            }
+            return -1; // Not found
         }
         private void BtnAddJudge_Click(object sender, EventArgs e)
         {
@@ -2433,31 +2560,71 @@ namespace myFirst
                 }
             }
         }
-        
         private void BtnDeleteJudge_Click(object sender, EventArgs e)
         {
-            DialogResult dr = MessageBox.Show("Are you sure you want to delete this pilot?",
-                      "Pilot Delete", MessageBoxButtons.YesNo);
-            switch (dr)
+            if (DataGridJudges.CurrentCell == null || shtJudges == null)
             {
-                case DialogResult.Yes:
-                    if (shtJudges != null)
-                    {
-                        int r = DataGridJudges.CurrentCell.RowIndex;
-                        string name = (string)DataGridJudges.Rows[r].Cells[0].Value;
-                        int k = 2;
-                        do
-                        {
-                            k++;
-                        } while (name != (string)shtJudges.Cells[k, Jdgs.Name].Value);
-                        shtJudges.DeleteRow(k);
-                        SaveWorkbook();
-                        LoadJudges();
-                    }
-                    break;
-                case DialogResult.No:
-                    break;
+                MessageBox.Show("No judge selected or the judges sheet is unavailable.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
+
+            try
+            {
+                int rowIndex = DataGridJudges.CurrentCell.RowIndex;
+                string? judgeName = DataGridJudges.Rows[rowIndex].Cells[0]?.Value?.ToString();
+
+                if (string.IsNullOrEmpty(judgeName))
+                {
+                    MessageBox.Show("Invalid judge selected.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                DialogResult dr = MessageBox.Show(
+                    $"Are you sure you want to delete the judge: {judgeName}?",
+                    "Delete Judge",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (dr == DialogResult.Yes)
+                {
+                    int sheetRow = FindJudgeRow(judgeName);
+
+                    if (sheetRow > 0)
+                    {
+                        shtJudges.DeleteRow(sheetRow); // Delete the row in the judges sheet
+                        SaveWorkbook(); // Save changes
+                        LoadJudges(); // Refresh the judges grid
+                        MessageBox.Show($"Judge '{judgeName}' deleted successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show($"Judge '{judgeName}' not found in the sheet.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred while deleting the judge: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        private int FindJudgeRow(string judgeName)
+        {
+            if (shtJudges == null)
+            {
+                throw new InvalidOperationException("Judges sheet is not initialized.");
+            }
+
+            int row = 2; // Assuming row 2 is the start of data
+            while (shtJudges.Cells[row, Jdgs.Name]?.Value != null)
+            {
+                string? sheetJudgeName = shtJudges.Cells[row, Jdgs.Name]?.Value?.ToString();
+                if (string.Equals(sheetJudgeName, judgeName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return row; // Found the matching row
+                }
+                row++;
+            }
+            return -1; // Not found
         }
         private void CheckToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -2465,17 +2632,43 @@ namespace myFirst
         }
         private void DataGridJudges_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if ((package is not null) && (shtJudges is not null))
+            // Ensure the package and judge sheet are initialized
+            if (package == null || shtJudges == null)
             {
-                FrmJudgeDetails frmJudgeDetails = new(wb: package, judgeSheet: shtJudges);
-                frmJudgeDetails.ComboRole.Items.Clear();
-                frmJudgeDetails.TxtJudgeName.Text = DataGridJudges.Rows[e.RowIndex].Cells[0].Value.ToString();
-                frmJudgeDetails.ComboRole.Text = DataGridJudges.Rows[e.RowIndex].Cells[1].Value.ToString();
-                frmJudgeDetails.TxtCIVL.Text = DataGridJudges.Rows[e.RowIndex].Cells[2].Value.ToString();
+                MessageBox.Show("Judges data is not available.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-                frmJudgeDetails.add = false;
+            // Validate the selected row
+            if (e.RowIndex < 0 || e.RowIndex >= DataGridJudges.Rows.Count)
+            {
+                MessageBox.Show("Invalid judge selection.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                // Initialize the Judge Details form
+                FrmJudgeDetails frmJudgeDetails = new(wb: package, judgeSheet: shtJudges)
+                {
+                    add = false // Indicate this is an edit operation
+                };
+
+                // Populate the form fields
+                frmJudgeDetails.ComboRole.Items.Clear();
+                frmJudgeDetails.TxtJudgeName.Text = DataGridJudges.Rows[e.RowIndex].Cells[0]?.Value?.ToString() ?? string.Empty;
+                frmJudgeDetails.ComboRole.Text = DataGridJudges.Rows[e.RowIndex].Cells[1]?.Value?.ToString() ?? string.Empty;
+                frmJudgeDetails.TxtCIVL.Text = DataGridJudges.Rows[e.RowIndex].Cells[2]?.Value?.ToString() ?? string.Empty;
+
+                // Show the form modally
                 frmJudgeDetails.ShowDialog();
+
+                // Reload the judges list
                 LoadJudges();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred while opening judge details: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         private void ExitToolStripMenuItem_Click(object sender, EventArgs e)
@@ -2583,46 +2776,100 @@ namespace myFirst
         #endregion
         private void BtnEndRound_Click(object sender, EventArgs e)
         {
-            //int t = 3;
-            int m = (int)SpnMaxScore.Value;
+            int maxScore = (int)SpnMaxScore.Value;
+            int minTeamSize = (int)SpnNumToScore.Value;
+            int currentRound = (int)theRound.Value;
+
             if (shtTeamStanding != null && shtCountry != null)
             {
-                if ((string)shtTeamStanding.Cells[1, 3 + (int)theRound.Value].Value == "C")
+                // Check if the round is already cleaned
+                if ((string)shtTeamStanding.Cells[1, 3 + currentRound].Value == "C")
                 {
                     MessageBox.Show("This round has already been Cleaned!", "Round Cleaned!", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
-                else
+
+                // Confirm end of round
+                DialogResult dr = MessageBox.Show("Are you sure you want to end the round? The team scores will be edited.",
+                    "End of Round Cleanup", MessageBoxButtons.YesNo);
+
+                if (dr == DialogResult.Yes)
                 {
-                    DialogResult dr = MessageBox.Show("Are you sure you want to end the round? the Team scores will be edited",
-                              "End of Round Cleanup", MessageBoxButtons.YesNo);
-                    if (dr == DialogResult.Yes)
+                    // Process each team
+                    for (int row = 3; shtCountry.Cells[row, Teams.Name]?.Value != null; row++)
                     {
-                        // find teams with less than the min scoring size
-                        int r = 3;
-                        do
+                        int teamSize = Convert.ToInt32(shtCountry.Cells[row, Teams.TSize]?.Value ?? 0);
+
+                        if (teamSize < minTeamSize)
                         {
-                            if (Convert.ToInt32(shtCountry.Cells[r, 4].Value) < (int)SpnNumToScore.Value)
+                            string? teamName = shtCountry.Cells[row, Teams.Name]?.Value as string;
+
+                            if (!string.IsNullOrEmpty(teamName) && !teamName.StartsWith("Indiv"))
                             {
-                                // need to add some max scores
-                                // find the team in the team sheet, but not individual
-                                if ((string)shtCountry.Cells[r, 2].Value != "Individual")
+                                // Locate the team in the standings
+                                int teamRow = FindTeamRow(teamName);
+
+                                if (teamRow > 0)
                                 {
-                                    int t = 3;
-                                    do { t++; } while (shtCountry.Cells[r, 2].Value != shtTeamStanding.Cells[t, 2].Value);
-                                    int s = (Convert.ToInt32(SpnNumToScore.Value) - Convert.ToInt32(shtCountry.Cells[r, 4].Value)) * m;
-                                    shtTeamStanding.Cells[t, 3].Value = Convert.ToInt32(shtTeamStanding.Cells[t, 3].Value) + s;
-                                    shtTeamStanding.Cells[t, 3 + (int)theRound.Value].Value =
-                                        Convert.ToInt32(shtTeamStanding.Cells[t, 3 + (int)theRound.Value].Value) + s;
+                                    // Calculate the additional score needed
+                                    int additionalScore = (minTeamSize - teamSize) * maxScore;
+
+                                    // Update the scores in the standings
+                                    AddMaxScoresToTeam(teamRow, additionalScore, currentRound);
                                 }
                             }
-                            r++;
-                        } while (shtCountry.Cells[r, 2].Value != null);
-                        //mark round as completed
-                        shtTeamStanding.Cells[1, 3 + (int)theRound.Value].Value = "C";
-                        SaveWorkbook();
-                        LoadTeamStanding();
+                        }
                     }
+
+                    // Mark the round as cleaned
+                    shtTeamStanding.Cells[1, 3 + currentRound].Value = "C";
+
+                    // Save changes and reload standings
+                    SaveWorkbook();
+                    LoadTeamStanding();
                 }
+            }
+        }
+        private int FindTeamRow(string teamName)
+        {
+            if (shtTeamStanding == null)
+                return -1; // Sheet is not initialized
+
+            for (int row = 3; shtTeamStanding.Cells[row, TS.Team]?.Value != null; row++)
+            {
+                if (string.Equals(shtTeamStanding.Cells[row, TS.Team]?.Value?.ToString(), teamName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return row; // Found the matching team row
+                }
+            }
+            return -1; // Team not found
+        }
+        private void AddMaxScoresToTeam(int teamRow, int additionalScore, int currentRound)
+        {
+            if (shtTeamStanding == null)
+                throw new InvalidOperationException("The team standings sheet is not initialized.");
+
+            // Ensure the row exists
+            if (shtTeamStanding.Cells[teamRow, 3] == null || shtTeamStanding.Cells[teamRow, 3 + currentRound] == null)
+                throw new ArgumentOutOfRangeException(nameof(teamRow), "Specified team row is invalid or does not exist.");
+
+            try
+            {
+                // Update total score
+                int currentTotal = Convert.ToInt32(shtTeamStanding.Cells[teamRow, TS.Score]?.Value ?? 0);
+                shtTeamStanding.Cells[teamRow, TS.Score].Value = currentTotal + additionalScore;
+
+                // Update round-specific score
+                int currentRoundScore = Convert.ToInt32(shtTeamStanding.Cells[teamRow, 3 + currentRound]?.Value ?? 0);
+                shtTeamStanding.Cells[teamRow, 3 + currentRound].Value = currentRoundScore + additionalScore;
+            }
+            catch (FormatException ex)
+            {
+                throw new InvalidCastException("A cell value is not a valid integer.", ex);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("An unexpected error occurred while updating team scores.", ex);
             }
         }
         private void TxtAMD_TextChanged(object sender, EventArgs e)
