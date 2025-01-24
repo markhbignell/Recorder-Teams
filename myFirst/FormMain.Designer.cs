@@ -60,7 +60,6 @@
             toolsToolStripMenuItem = new ToolStripMenuItem();
             checkToolStripMenuItem = new ToolStripMenuItem();
             flyingOrderToolStripMenuItem = new ToolStripMenuItem();
-            cIVLReportToolStripMenuItem = new ToolStripMenuItem();
             importToolStripMenuItem = new ToolStripMenuItem();
             participantsToolStripMenuItem = new ToolStripMenuItem();
             statusBar = new StatusStrip();
@@ -224,7 +223,7 @@
             // 
             individualStandingToolStripMenuItem.CheckOnClick = true;
             individualStandingToolStripMenuItem.Name = "individualStandingToolStripMenuItem";
-            individualStandingToolStripMenuItem.Size = new Size(220, 26);
+            individualStandingToolStripMenuItem.Size = new Size(224, 26);
             individualStandingToolStripMenuItem.Text = "Individual Standing";
             individualStandingToolStripMenuItem.Click += IndividualStandingToolStripMenuItem_Click;
             // 
@@ -232,7 +231,7 @@
             // 
             femaleStandingToolStripMenuItem.CheckOnClick = true;
             femaleStandingToolStripMenuItem.Name = "femaleStandingToolStripMenuItem";
-            femaleStandingToolStripMenuItem.Size = new Size(220, 26);
+            femaleStandingToolStripMenuItem.Size = new Size(224, 26);
             femaleStandingToolStripMenuItem.Text = "Female Standing";
             femaleStandingToolStripMenuItem.Click += FemaleStandingToolStripMenuItem_Click;
             // 
@@ -240,7 +239,7 @@
             // 
             teamStandingToolStripMenuItem.CheckOnClick = true;
             teamStandingToolStripMenuItem.Name = "teamStandingToolStripMenuItem";
-            teamStandingToolStripMenuItem.Size = new Size(220, 26);
+            teamStandingToolStripMenuItem.Size = new Size(224, 26);
             teamStandingToolStripMenuItem.Text = "Team Standing";
             teamStandingToolStripMenuItem.Click += TeamStandingToolStripMenuItem_Click;
             // 
@@ -248,7 +247,7 @@
             // 
             juniorStandingToolStripMenuItem.CheckOnClick = true;
             juniorStandingToolStripMenuItem.Name = "juniorStandingToolStripMenuItem";
-            juniorStandingToolStripMenuItem.Size = new Size(220, 26);
+            juniorStandingToolStripMenuItem.Size = new Size(224, 26);
             juniorStandingToolStripMenuItem.Text = "Junior Standing";
             juniorStandingToolStripMenuItem.Click += JuniorStandingToolStripMenuItem_Click;
             // 
@@ -256,7 +255,7 @@
             // 
             masterStandingToolStripMenuItem.CheckOnClick = true;
             masterStandingToolStripMenuItem.Name = "masterStandingToolStripMenuItem";
-            masterStandingToolStripMenuItem.Size = new Size(220, 26);
+            masterStandingToolStripMenuItem.Size = new Size(224, 26);
             masterStandingToolStripMenuItem.Text = "Master Standing";
             masterStandingToolStripMenuItem.Click += MasterStandingToolStripMenuItem_Click;
             // 
@@ -265,7 +264,7 @@
             landingDisplayToolStripMenuItem.CheckOnClick = true;
             landingDisplayToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { OnoffToolStripMenuItem, setupToolStripMenuItem, manageLogosToolStripMenuItem });
             landingDisplayToolStripMenuItem.Name = "landingDisplayToolStripMenuItem";
-            landingDisplayToolStripMenuItem.Size = new Size(220, 26);
+            landingDisplayToolStripMenuItem.Size = new Size(224, 26);
             landingDisplayToolStripMenuItem.Text = "Landing Display";
             // 
             // OnoffToolStripMenuItem
@@ -294,7 +293,7 @@
             // 
             judgesDisplayToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { ViewToolStripMenuItem1, setupToolStripMenuItem1 });
             judgesDisplayToolStripMenuItem.Name = "judgesDisplayToolStripMenuItem";
-            judgesDisplayToolStripMenuItem.Size = new Size(220, 26);
+            judgesDisplayToolStripMenuItem.Size = new Size(224, 26);
             judgesDisplayToolStripMenuItem.Text = "Judges Display";
             // 
             // ViewToolStripMenuItem1
@@ -314,7 +313,7 @@
             // 
             // toolsToolStripMenuItem
             // 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { checkToolStripMenuItem, flyingOrderToolStripMenuItem, cIVLReportToolStripMenuItem, importToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { checkToolStripMenuItem, flyingOrderToolStripMenuItem, importToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             toolsToolStripMenuItem.Size = new Size(58, 24);
             toolsToolStripMenuItem.Text = "Tools";
@@ -322,35 +321,28 @@
             // checkToolStripMenuItem
             // 
             checkToolStripMenuItem.Name = "checkToolStripMenuItem";
-            checkToolStripMenuItem.Size = new Size(201, 26);
+            checkToolStripMenuItem.Size = new Size(224, 26);
             checkToolStripMenuItem.Text = "Make Worksheet";
             checkToolStripMenuItem.Click += CheckToolStripMenuItem_Click;
             // 
             // flyingOrderToolStripMenuItem
             // 
             flyingOrderToolStripMenuItem.Name = "flyingOrderToolStripMenuItem";
-            flyingOrderToolStripMenuItem.Size = new Size(201, 26);
+            flyingOrderToolStripMenuItem.Size = new Size(224, 26);
             flyingOrderToolStripMenuItem.Text = "&Flying Order";
             flyingOrderToolStripMenuItem.Click += FlyingOrderToolStripMenuItem_Click;
-            // 
-            // cIVLReportToolStripMenuItem
-            // 
-            cIVLReportToolStripMenuItem.Name = "cIVLReportToolStripMenuItem";
-            cIVLReportToolStripMenuItem.Size = new Size(201, 26);
-            cIVLReportToolStripMenuItem.Text = "CIVL &Report";
-            cIVLReportToolStripMenuItem.Click += CIVLReportToolStripMenuItem_Click;
             // 
             // importToolStripMenuItem
             // 
             importToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { participantsToolStripMenuItem });
             importToolStripMenuItem.Name = "importToolStripMenuItem";
-            importToolStripMenuItem.Size = new Size(201, 26);
+            importToolStripMenuItem.Size = new Size(224, 26);
             importToolStripMenuItem.Text = "Import";
             // 
             // participantsToolStripMenuItem
             // 
             participantsToolStripMenuItem.Name = "participantsToolStripMenuItem";
-            participantsToolStripMenuItem.Size = new Size(168, 26);
+            participantsToolStripMenuItem.Size = new Size(224, 26);
             participantsToolStripMenuItem.Text = "Participants";
             participantsToolStripMenuItem.Click += ParticipantsToolStripMenuItem_Click;
             // 
@@ -1448,7 +1440,6 @@
         private ToolStripMenuItem toolsToolStripMenuItem;
         private ToolStripMenuItem checkToolStripMenuItem;
         private ToolStripMenuItem flyingOrderToolStripMenuItem;
-        private ToolStripMenuItem cIVLReportToolStripMenuItem;
         private StatusStrip statusBar;
         private ToolStripMenuItem viewToolStripMenuItem;
         private ToolStripMenuItem individualStandingToolStripMenuItem;

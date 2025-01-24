@@ -53,7 +53,6 @@ namespace myFirst
         private ExcelWorksheet? shtMStanding;
         private ExcelWorksheet? shtFlyingOrder;
         private ExcelWorksheet? shtScoreHistory;
-        private readonly ExcelWorksheet? shtCIVL;
 
         public FormIndStanding frmStanding = new();
         public FormTeamStanding frmTStanding = new();
@@ -1482,20 +1481,6 @@ namespace myFirst
                 sheet.Column(MS.R10).Width = 5;
                 sheet.Column(MS.R11).Width = 5;
                 sheet.Column(MS.R12).Width = 5;
-                // CIVL Results
-                sheet = package.Workbook.Worksheets.Add("CIVL-IndividualOverall");
-                sheet.Cells["A1"].Value = "Rank";
-                sheet.Column(1).Width = 5;
-                sheet.Cells["B1"].Value = "Number";
-                sheet.Column(1).Width = 5;
-                sheet.Cells["C1"].Value = "First Name";
-                sheet.Cells["D1"].Value = "Last Name";
-                sheet.Cells["E1"].Value = "Team";
-                sheet.Cells["F1"].Value = "Gender";
-                sheet.Cells["G1"].Value = "Glider";
-                sheet.Cells["H1"].Value = "Sponsor";
-                sheet.Cells["I1"].Value = "CIVL ID";
-                sheet.Cells["J1"].Value = "Score";
                 // Individual Report Sheet
                 sheet = package.Workbook.Worksheets.Add("ReportR");
                 sheet.Cells[2, IS.Rank].Value = "Rank";
@@ -2690,90 +2675,6 @@ namespace myFirst
             Properties.Settings.Default.FirstPilot = (int)SpnFirstPilotNumber.Value;
             Properties.Settings.Default.Save();
         }
-        #region CIVL REPORTS
-        private void CIVLReportToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            //load pilots into a list
-            var p = new List<CIVL>();
-            int r = 3;
-            while (shtPilots?.Cells[r, Plts.Name].Value != null)
-            {
-                p.Add(new CIVL
-                {
-                    Number = Convert.ToInt32(shtPilots.Cells[r, Plts.DrawNo].Value),
-                    FName = shtPilots.Cells[r, Plts.FName].Value.ToString(),
-                    LName = shtPilots.Cells[r, Plts.LName].Value.ToString(),
-                    Nation = shtPilots.Cells[r, Plts.Nation].Value.ToString(),
-                    Gender = shtPilots.Cells[r, Plts.Gender].Value.ToString(),
-                    Glider = shtPilots.Cells[r, Plts.ParaManufact].Value.ToString() + " " + shtPilots.Cells[r, Plts.ParaModel].Value.ToString(),
-                    Sponsor = shtPilots.Cells[r, Plts.Sponsor].Value.ToString(),
-                    CIVLId = Convert.ToInt32(shtPilots.Cells[r, Plts.CIVLId].Value),
-                    Score = GetScore(Convert.ToInt32(shtPilots.Cells[r, Plts.DrawNo].Value))
-                });
-                r += 1;
-            }
-
-            var modP = p.OrderBy(p => p.Score);
-            p = [.. modP];
-
-            //copy to the spreadsheet
-            if (shtCIVL is not null)
-            {
-                for (int i = 0; i < p.Count; i++)
-                {
-                    shtCIVL.Cells[i + 2, 1].Value = i + 1;
-                    shtCIVL.Cells[i + 2, 2].Value = p[i].Number;
-                    shtCIVL.Cells[i + 2, 3].Value = p[i].FName;
-                    shtCIVL.Cells[i + 2, 4].Value = p[i].LName;
-                    shtCIVL.Cells[i + 2, 5].Value = p[i].Nation;
-                    shtCIVL.Cells[i + 2, 6].Value = p[i].Gender;
-                    shtCIVL.Cells[i + 2, 7].Value = p[i].Glider;
-                    shtCIVL.Cells[i + 2, 8].Value = p[i].Sponsor;
-                    shtCIVL.Cells[i + 2, 9].Value = p[i].CIVLId;
-                    shtCIVL.Cells[i + 2, 10].Value = p[i].Score;
-                }
-            }
-            //save sheet
-            SaveWorkbook();
-            //copy sheet to a seperate file.
-            SaveCIVLFile();
-        }
-        private void SaveCIVLFile()
-        {
-            string? thePath = Path.GetDirectoryName(TxtDataFile.Text);
-
-            string? fileName = thePath + @"\CIVLRptRnd-" + theRound.Value.ToString() + ".xlsx";
-
-            if (File.Exists(fileName)) { File.Delete(fileName); }
-
-            ExcelPackage package1 = new(fileName);
-            //ExcelWorksheet destinationWorksheet = package1.Workbook.Worksheets.Add("ReportCIVL");
-            ExcelWorksheet? shtCIVL1 = package1.Workbook.Worksheets["ReportCIVL"];
-            int r = 1; int c = 1;
-            if (shtCIVL is not null)
-            {
-                while (shtCIVL.Cells[r, 1].Value is not null)
-                {
-                    while (shtCIVL.Cells[r, c].Value is not null)
-                    {
-                        shtCIVL1.Cells[r, c].Value = shtCIVL.Cells[r, c].Value;
-                        c++;
-                    }
-                    c = 1;
-                    r++;
-                }
-            }
-            package1.Save();
-            package1.Dispose();
-        }
-        private int GetScore(int pilotNo)
-        {
-            int r = 0;
-            while (Convert.ToInt32(frmStanding.DgStanding[0, r].Value) != pilotNo)
-            { r++; }
-            return Convert.ToInt32(frmStanding.DgStanding[4, r].Value);
-        }
-        #endregion
         private void BtnEndRound_Click(object sender, EventArgs e)
         {
             int maxScore = (int)SpnMaxScore.Value;
