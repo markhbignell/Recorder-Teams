@@ -412,7 +412,6 @@ namespace myFirst
             }
 
         }
-
         // Helper Methods
         private List<Pilots> LoadPilots(int startRow)
         {
@@ -1509,6 +1508,7 @@ namespace myFirst
                 sheet.Column(IS.Rank).Width = 7;
                 sheet.Column(IS.PilotID).Width = 7;
                 sheet.Column(IS.Name).Width = 18;
+                sheet.Column(IS.Team).Width = 18;
                 sheet.Column(IS.Nation).Width = 10;
                 sheet.Column(IS.Gender).Width = 7;
                 sheet.Column(IS.Junior).Width = 7;
@@ -1526,7 +1526,6 @@ namespace myFirst
                 sheet.Column(IS.R10).Width = 5;
                 sheet.Column(IS.R11).Width = 5;
                 sheet.Column(IS.R12).Width = 5;
-                sheet.Cells[3, IS.PilotID].Formula = "IndividualStanding!B3";
                 using (var range = sheet.Cells["E:T"])
                 {
                     range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
@@ -1539,10 +1538,16 @@ namespace myFirst
                 {
                     range.Style.WrapText = true;
                 }
-                sheet.Cells[2, IS.PilotID].Formula = "IndividualStanding!B3";
-                sheet.Cells[2, IS.Name].Formula = "IndividualStanding!B3";
+                sheet.Cells[3, IS.PilotID].Formula = @"IF(LEN(IndividualStanding!B3) > 0, IndividualStanding!B3, """")";
+                sheet.Cells[3, IS.Name].Formula = @"IF(LEN(IndividualStanding!C3) > 0, IndividualStanding!C3, """")";
+                sheet.Cells[3, IS.Team].Formula = @"IF(LEN(IndividualStanding!D3) > 0, IndividualStanding!D3, """")";
+                sheet.Cells[3, IS.Nation].Formula = @"IF(LEN(IndividualStanding!E3) > 0, IndividualStanding!E3, """")";
+                sheet.Cells[3, IS.Gender].Formula = @"IF(LEN(IndividualStanding!F3) > 0, IndividualStanding!F3, """")";
+                sheet.Cells[3, IS.Junior].Formula = @"IF(LEN(IndividualStanding!G3) > 0, IndividualStanding!G3, """")";
+                sheet.Cells[3, IS.Master].Formula = @"IF(LEN(IndividualStanding!H3) > 0, IndividualStanding!H3, """")";
+                sheet.Cells[3, IS.Score].Formula = @"IF(LEN(IndividualStanding!I3) > 0, IndividualStanding!I3, """")";
                 // Save to file
-                package.Save();
+                SaveWorkbook();
                 MessageBox.Show("You may want to play with the format and add more sheets.\n" +
                     "DONT Change the columns of the base sheets.\n" +
                     "You can now use the import wizard to get data from the CIVL worksheets.", "Workbook Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
