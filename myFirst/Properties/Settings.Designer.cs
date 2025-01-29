@@ -505,7 +505,7 @@ namespace myFirst.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("Light Yellow")]
+        [global::System.Configuration.DefaultSettingValueAttribute("LightYellow")]
         public string LandingBackColour {
             get {
                 return ((string)(this["LandingBackColour"]));
@@ -956,6 +956,18 @@ namespace myFirst.Properties {
             }
             set {
                 this["CL_Height"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int RoundsDone {
+            get {
+                return ((int)(this["RoundsDone"]));
+            }
+            set {
+                this["RoundsDone"] = value;
             }
         }
     }

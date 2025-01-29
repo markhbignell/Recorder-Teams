@@ -60,9 +60,9 @@
             // 
             // PicLSFlag
             // 
-            PicLSFlag.Location = new Point(55, 355);
+            PicLSFlag.Location = new Point(20, 256);
             PicLSFlag.Name = "PicLSFlag";
-            PicLSFlag.Size = new Size(233, 132);
+            PicLSFlag.Size = new Size(325, 180);
             PicLSFlag.TabIndex = 0;
             PicLSFlag.TabStop = false;
             // 
@@ -102,10 +102,8 @@
             // PadLS
             // 
             PadLS.CenterShadingColor = Color.Red;
-            PadLS.DrawingColor = Color.FromArgb(0, 0, 0, 0);
             PadLS.Location = new Point(1133, 480);
             PadLS.Name = "PadLS";
-            PadLS.ShadingColor = Color.Blue;
             PadLS.Size = new Size(405, 399);
             PadLS.TabIndex = 4;
             // 

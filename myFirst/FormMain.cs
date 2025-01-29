@@ -72,7 +72,7 @@ namespace myFirst
         public bool dcPlaying = false;  // need to wait for amd to clear after dc
         public string AMDBuffer = "";
         public int AMDCode = 0;
-        
+
         public MainForm()
         {
             InitializeComponent();
@@ -347,14 +347,14 @@ namespace myFirst
                     }
                     r++;
                 } while (shtF.Cells[r, FO.Name].Value != null);
-                
-                if(SaveWorkbook() > 0)
+
+                if (SaveWorkbook() > 0)
                 {
                     LoadAllData();
                     MessageBox.Show("Flying order has been completed.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                
-                
+
+
             }
         }
         private void SetFlyingOrderByPilot()
@@ -1547,7 +1547,8 @@ namespace myFirst
                 sheet.Cells[3, IS.Master].Formula = @"IF(LEN(IndividualStanding!H3) > 0, IndividualStanding!H3, """")";
                 sheet.Cells[3, IS.Score].Formula = @"IF(LEN(IndividualStanding!I3) > 0, IndividualStanding!I3, """")";
                 // Save to file
-                SaveWorkbook();
+                package?.Save();
+                //SaveWorkbook();
                 MessageBox.Show("You may want to play with the format and add more sheets.\n" +
                     "DONT Change the columns of the base sheets.\n" +
                     "You can now use the import wizard to get data from the CIVL worksheets.", "Workbook Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1646,7 +1647,7 @@ namespace myFirst
                         while (Convert.ToInt32(frmStanding.DgStanding[1, rowNumber].Value) != Convert.ToInt32(txtPilotNumber.Text))
                         { rowNumber++; }
                         //check if flown
-                        if (frmStanding.DgStanding[9 + Convert.ToInt32(theRound.Value), rowNumber].Value == null)
+                        if (frmStanding.DgStanding[7 + Convert.ToInt32(theRound.Value), rowNumber].Value == null)
                         {
                             if (shtFlyingOrder != null)
                                 GetPilot(shtF: shtFlyingOrder);
@@ -1799,7 +1800,7 @@ namespace myFirst
                 if (flagName == shtF.Cells[r, FO.Nation].Value.ToString())
                 {
                     Image flagImage = Image.FromFile(filePath);
-                    Image thumbnail = CreateThumbnail(flagImage, 186, 127);
+                    Image thumbnail = CreateThumbnail(flagImage, 325, 180);
                     frmLanding.PicLSFlag.Image = thumbnail;
 
                     break;
@@ -2147,6 +2148,7 @@ namespace myFirst
             SpnLastTeamRound.Value = Properties.Settings.Default.LastTeamRound;
             SpnJuniorAge.Value = Properties.Settings.Default.JuniorAge;
             SpnMasterAge.Value = Properties.Settings.Default.MasterAge;
+            SpnRoundsCompleted.Value = Properties.Settings.Default.RoundsDone;
             ChkDrawByPilot.Checked = Properties.Settings.Default.DrawByPilot;
             if (Properties.Settings.Default.PadType)
             {
@@ -2154,7 +2156,7 @@ namespace myFirst
                 RadWeck.Checked = false;
             }
             else
-            { 
+            {
                 RadWeck.Checked = true;
                 RadPat.Checked = false;
             }
@@ -2666,6 +2668,16 @@ namespace myFirst
         {
             Close();
         }
+        private void SpnRoundsCompleted_ValueChanged(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.RoundsDone = (int)SpnRoundsCompleted.Value;
+            Properties.Settings.Default.Save();
+        }
+        private void SpnLastTeamRound_ValueChanged(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.LastTeamRound = (int)SpnLastTeamRound.Value;
+            Properties.Settings.Default.Save();
+        }
         private void SpnMaxWindSpeed_ValueChanged(object sender, EventArgs e)
         {
             Properties.Settings.Default.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
@@ -2732,6 +2744,7 @@ namespace myFirst
                     shtTeamStanding.Cells[1, 3 + currentRound].Value = "C";
 
                     // Save changes and reload standings
+                    SpnRoundsCompleted.Value = currentRound;
                     SaveWorkbook();
                     LoadTeamStanding();
                 }
@@ -3170,6 +3183,7 @@ namespace myFirst
             }
         }
 
+        
     }
 
 }
