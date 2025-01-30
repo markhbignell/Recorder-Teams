@@ -28,6 +28,8 @@ namespace myFirst
         private static readonly MSFormat MS = new();
         private static readonly TSFormat TS = new();
         private static readonly FOFormat FO = new();
+        private static readonly COFormat CO = new();
+        private static readonly RptIFormat RI = new();
         private static readonly Participants Pa = new();
 
         // app folder
@@ -53,6 +55,8 @@ namespace myFirst
         private ExcelWorksheet? shtMStanding;
         private ExcelWorksheet? shtFlyingOrder;
         private ExcelWorksheet? shtScoreHistory;
+        private ExcelWorksheet? shtCIVLO;
+      
 
         public FormIndStanding frmStanding = new();
         public FormTeamStanding frmTStanding = new();
@@ -311,7 +315,7 @@ namespace myFirst
                 do
                 {
                     shtIS.Cells[r, IS.Rank].Value = r - 2;
-                    shtIS.Cells[r, IS.PilotID].Value = shtF.Cells[r, FO.PilotID].Value;
+                    shtIS.Cells[r, IS.Name].Value = shtF.Cells[r, FO.PilotID].Value;
                     shtIS.Cells[r, IS.Name].Value = shtF.Cells[r, FO.Name].Value;
                     shtIS.Cells[r, IS.Nation].Value = shtF.Cells[r, FO.Nation].Value;
                     shtIS.Cells[r, IS.Team].Value = shtF.Cells[r, FO.Team].Value;
@@ -451,7 +455,7 @@ namespace myFirst
                 {
                     // Update the individual standings sheet
                     shtIndStand.Cells[i + StartRow, 1].Value = i + 1; // Ranking
-                    shtIndStand.Cells[i + StartRow, IS.PilotID].Value = i + 1; // Pilot ID
+                    shtIndStand.Cells[i + StartRow, IS.Name].Value = i + 1; // Pilot ID
                     shtIndStand.Cells[i + StartRow, IS.Name].Value = pilots[i].Name; // Name
                     shtIndStand.Cells[i + StartRow, IS.Team].Value = pilots[i].Team; // Team
                     shtIndStand.Cells[i + StartRow, IS.Nation].Value = pilots[i].Nation; // Nation
@@ -1076,19 +1080,13 @@ namespace myFirst
                 shtMStanding = package.Workbook.Worksheets["MasterStanding"];
                 shtFlyingOrder = package.Workbook.Worksheets["Order"];
                 shtScoreHistory = package.Workbook.Worksheets["Scores"];
+                shtCIVLO = package.Workbook.Worksheets["RptOCIVL"];
             }
             else
             {
                 MessageBox.Show("We need to make a datafile, or use an old one, Do you wish to continue?",
                 "Warning - No Datafile", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                //if (mess == System.Windows.Forms.DialogResult.Yes)
-                //{
-                //
-                //}
             }
-
-            //    
-            //}
         }
         private void MakeADataFile()
         {
@@ -1297,7 +1295,7 @@ namespace myFirst
                 sheet = package.Workbook.Worksheets.Add("IndividualStanding");
                 sheet.Cells[2, IS.Rank].Value = "Rank";
                 sheet.Column(1).Width = 5;
-                sheet.Cells[2, IS.PilotID].Value = "Pilot #";
+                sheet.Cells[2, IS.Name].Value = "Pilot #";
                 sheet.Cells[2, IS.Name].Value = "Name";
                 sheet.Cells[2, IS.Nation].Value = "Team";
                 sheet.Cells[2, IS.Gender].Value = "Gender";
@@ -1318,7 +1316,7 @@ namespace myFirst
                 sheet.Cells[2, IS.R12].Value = "R12";
                 sheet.Cells["B2:T2"].AutoFilter = true;
                 sheet.Column(IS.Rank).Width = 7;
-                sheet.Column(IS.PilotID).Width = 7;
+                sheet.Column(IS.Name).Width = 7;
                 sheet.Column(IS.Name).Width = 18;
                 sheet.Column(IS.Nation).Width = 10;
                 sheet.Column(IS.Gender).Width = 7;
@@ -1482,51 +1480,44 @@ namespace myFirst
                 sheet.Column(MS.R11).Width = 5;
                 sheet.Column(MS.R12).Width = 5;
                 // Individual Report Sheet
-                sheet = package.Workbook.Worksheets.Add("ReportR");
-                sheet.Cells[2, IS.Rank].Value = "Rank";
-                sheet.Column(1).Width = 5;
-                sheet.Cells[2, IS.PilotID].Value = "Pilot #";
-                sheet.Cells[2, IS.Name].Value = "Name";
-                sheet.Cells[2, IS.Nation].Value = "Team";
-                sheet.Cells[2, IS.Gender].Value = "Gender";
-                sheet.Cells[2, IS.Junior].Value = "Junior";
-                sheet.Cells[2, IS.Master].Value = "Master";
-                sheet.Cells[2, IS.Score].Value = "Score";
-                sheet.Cells[2, IS.R1].Value = "R1";
-                sheet.Cells[2, IS.R2].Value = "R2";
-                sheet.Cells[2, IS.R3].Value = "R3";
-                sheet.Cells[2, IS.R4].Value = "R4";
-                sheet.Cells[2, IS.R5].Value = "R5";
-                sheet.Cells[2, IS.R6].Value = "R6";
-                sheet.Cells[2, IS.R7].Value = "R7";
-                sheet.Cells[2, IS.R8].Value = "R8";
-                sheet.Cells[2, IS.R9].Value = "R9";
-                sheet.Cells[2, IS.R10].Value = "R10";
-                sheet.Cells[2, IS.R11].Value = "R11";
-                sheet.Cells[2, IS.R12].Value = "R12";
-                sheet.Cells["B2:T2"].AutoFilter = true;
-                sheet.Column(IS.Rank).Width = 7;
-                sheet.Column(IS.PilotID).Width = 7;
-                sheet.Column(IS.Name).Width = 18;
-                sheet.Column(IS.Team).Width = 18;
-                sheet.Column(IS.Nation).Width = 10;
-                sheet.Column(IS.Gender).Width = 7;
-                sheet.Column(IS.Junior).Width = 7;
-                sheet.Column(IS.Master).Width = 7;
-                sheet.Column(IS.Score).Width = 8;
-                sheet.Column(IS.R1).Width = 5;
-                sheet.Column(IS.R2).Width = 5;
-                sheet.Column(IS.R3).Width = 5;
-                sheet.Column(IS.R4).Width = 5;
-                sheet.Column(IS.R5).Width = 5;
-                sheet.Column(IS.R6).Width = 5;
-                sheet.Column(IS.R7).Width = 5;
-                sheet.Column(IS.R8).Width = 5;
-                sheet.Column(IS.R9).Width = 5;
-                sheet.Column(IS.R10).Width = 5;
-                sheet.Column(IS.R11).Width = 5;
-                sheet.Column(IS.R12).Width = 5;
-                using (var range = sheet.Cells["E:T"])
+                sheet = package.Workbook.Worksheets.Add("RptI");
+                sheet.Cells[2, RI.Rank].Value = "Rank";
+                sheet.Cells[2, RI.PilotID].Value = "Pilot #";
+                sheet.Cells[2, RI.Name].Value = "Name";
+                sheet.Cells[2, RI.Nation].Value = "Team";
+                sheet.Cells[2, RI.Score].Value = "Score";
+                sheet.Cells[2, RI.R1].Value = "R1";
+                sheet.Cells[2, RI.R2].Value = "R2";
+                sheet.Cells[2, RI.R3].Value = "R3";
+                sheet.Cells[2, RI.R4].Value = "R4";
+                sheet.Cells[2, RI.R5].Value = "R5";
+                sheet.Cells[2, RI.R6].Value = "R6";
+                sheet.Cells[2, RI.R7].Value = "R7";
+                sheet.Cells[2, RI.R8].Value = "R8";
+                sheet.Cells[2, RI.R9].Value = "R9";
+                sheet.Cells[2, RI.R10].Value = "R10";
+                sheet.Cells[2, RI.R11].Value = "R11";
+                sheet.Cells[2, RI.R12].Value = "R12";
+                sheet.Cells["B2:R2"].AutoFilter = true;
+                sheet.Column(RI.Rank).Width = 6;
+                sheet.Column(RI.PilotID).Width = 6;
+                sheet.Column(RI.Name).Width = 18;
+                sheet.Column(RI.Team).Width = 18;
+                sheet.Column(RI.Nation).Width = 9;
+                sheet.Column(RI.Score).Width = 8;
+                sheet.Column(RI.R1).Width = 5;
+                sheet.Column(RI.R2).Width = 5;
+                sheet.Column(RI.R3).Width = 5;
+                sheet.Column(RI.R4).Width = 5;
+                sheet.Column(RI.R5).Width = 5;
+                sheet.Column(RI.R6).Width = 5;
+                sheet.Column(RI.R7).Width = 5;
+                sheet.Column(RI.R8).Width = 5;
+                sheet.Column(RI.R9).Width = 5;
+                sheet.Column(RI.R10).Width = 5;
+                sheet.Column(RI.R11).Width = 5;
+                sheet.Column(RI.R12).Width = 5;
+                using (var range = sheet.Cells["E:R"])
                 {
                     range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 }
@@ -1534,18 +1525,91 @@ namespace myFirst
                 {
                     range.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 }
-                using (var range = sheet.Cells["A2:T2"])
+                using (var range = sheet.Cells["A2:R2"])
                 {
                     range.Style.WrapText = true;
                 }
-                sheet.Cells[3, IS.PilotID].Formula = @"IF(LEN(IndividualStanding!B3) > 0, IndividualStanding!B3, """")";
-                sheet.Cells[3, IS.Name].Formula = @"IF(LEN(IndividualStanding!C3) > 0, IndividualStanding!C3, """")";
-                sheet.Cells[3, IS.Team].Formula = @"IF(LEN(IndividualStanding!D3) > 0, IndividualStanding!D3, """")";
-                sheet.Cells[3, IS.Nation].Formula = @"IF(LEN(IndividualStanding!E3) > 0, IndividualStanding!E3, """")";
-                sheet.Cells[3, IS.Gender].Formula = @"IF(LEN(IndividualStanding!F3) > 0, IndividualStanding!F3, """")";
-                sheet.Cells[3, IS.Junior].Formula = @"IF(LEN(IndividualStanding!G3) > 0, IndividualStanding!G3, """")";
-                sheet.Cells[3, IS.Master].Formula = @"IF(LEN(IndividualStanding!H3) > 0, IndividualStanding!H3, """")";
-                sheet.Cells[3, IS.Score].Formula = @"IF(LEN(IndividualStanding!I3) > 0, IndividualStanding!I3, """")";
+                sheet.Cells[3, RI.PilotID].Formula = @"IF(LEN(IndividualStanding!B3) > 0, IndividualStanding!B3, """")";
+                sheet.Cells[3, RI.Name].Formula = @"IF(LEN(IndividualStanding!C3) > 0, IndividualStanding!C3, """")";
+                sheet.Cells[3, RI.Team].Formula = @"IF(LEN(IndividualStanding!D3) > 0, IndividualStanding!D3, """")";
+                sheet.Cells[3, RI.Nation].Formula = @"IF(LEN(IndividualStanding!E3) > 0, IndividualStanding!E3, """")";
+                sheet.Cells[3, RI.Score].Formula = @"IF(LEN(IndividualStanding!I3) > 0, IndividualStanding!I3, """")";
+                sheet.Cells[3, RI.R1].Formula = @"IF(LEN(IndividualStanding!J3) > 0, IndividualStanding!J3, """")";
+                sheet.Cells[3, RI.R2].Formula = @"IF(LEN(IndividualStanding!K3) > 0, IndividualStanding!K3, """")";
+                sheet.Cells[3, RI.R3].Formula = @"IF(LEN(IndividualStanding!L3) > 0, IndividualStanding!L3, """")";
+                sheet.Cells[3, RI.R4].Formula = @"IF(LEN(IndividualStanding!M3) > 0, IndividualStanding!M3, """")";
+                sheet.Cells[3, RI.R5].Formula = @"IF(LEN(IndividualStanding!N3) > 0, IndividualStanding!N3, """")";
+                sheet.Cells[3, RI.R6].Formula = @"IF(LEN(IndividualStanding!O3) > 0, IndividualStanding!O3, """")";
+                sheet.Cells[3, RI.R7].Formula = @"IF(LEN(IndividualStanding!P3) > 0, IndividualStanding!P3, """")";
+                sheet.Cells[3, RI.R8].Formula = @"IF(LEN(IndividualStanding!Q3) > 0, IndividualStanding!Q3, """")";
+                sheet.Cells[3, RI.R9].Formula = @"IF(LEN(IndividualStanding!R3) > 0, IndividualStanding!R3, """")";
+                sheet.Cells[3, RI.R10].Formula = @"IF(LEN(IndividualStanding!S3) > 0, IndividualStanding!S3, """")";
+                sheet.Cells[3, RI.R11].Formula = @"IF(LEN(IndividualStanding!T3) > 0, IndividualStanding!T3, """")";
+                sheet.Cells[3, RI.R12].Formula = @"IF(LEN(IndividualStanding!U3) > 0, IndividualStanding!U3, """")";
+                //CIVL Overall Report
+                sheet = package.Workbook.Worksheets.Add("RptOCIVL");
+                sheet.Cells[2, CO.Rank].Value = "Rank";
+                sheet.Cells[2, CO.PilotID].Value = "Pilot #";
+                sheet.Cells[2, CO.FName].Value = "First Name";
+                sheet.Cells[2, CO.LName].Value = "Last Name";
+                sheet.Cells[2, CO.Nation].Value = "Nation";
+                sheet.Cells[2, CO.Gender].Value = "Gender";
+                sheet.Cells[2, CO.Glider].Value = "Glider";
+                sheet.Cells[2, CO.Sponsor].Value = "Sponsor";
+                sheet.Cells[2, CO.Score].Value = "Score";
+                sheet.Cells[2, CO.R1].Value = "R1";
+                sheet.Cells[2, CO.R2].Value = "R2";
+                sheet.Cells[2, CO.R3].Value = "R3";
+                sheet.Cells[2, CO.R4].Value = "R4";
+                sheet.Cells[2, CO.R5].Value = "R5";
+                sheet.Cells[2, CO.R6].Value = "R6";
+                sheet.Cells[2, CO.R7].Value = "R7";
+                sheet.Cells[2, CO.R8].Value = "R8";
+                sheet.Cells[2, CO.R9].Value = "R9";
+                sheet.Cells[2, CO.R10].Value = "R10";
+                sheet.Cells[2, CO.R11].Value = "R11";
+                sheet.Cells[2, CO.R12].Value = "R12";
+                sheet.Column(CO.Rank).Width = 5;
+                sheet.Column(CO.PilotID).Width = 7;
+                sheet.Column(CO.FName).Width = 18;
+                sheet.Column(CO.LName).Width = 18;
+                sheet.Column(CO.Nation).Width = 7;
+                sheet.Column(CO.Gender).Width = 7;
+                sheet.Column(CO.Glider).Width = 12;
+                sheet.Column(CO.Sponsor).Width = 18;
+                sheet.Column(CO.Score).Width = 8;
+                sheet.Column(CO.R1).Width = 5;
+                sheet.Column(CO.R2).Width = 5;
+                sheet.Column(CO.R3).Width = 5;
+                sheet.Column(CO.R4).Width = 5;
+                sheet.Column(CO.R5).Width = 5;
+                sheet.Column(CO.R6).Width = 5;
+                sheet.Column(CO.R7).Width = 5;
+                sheet.Column(CO.R8).Width = 5;
+                sheet.Column(CO.R9).Width = 5;
+                sheet.Column(CO.R10).Width = 5;
+                sheet.Column(CO.R11).Width = 5;
+                sheet.Column(CO.R12).Width = 5;
+                //CIVL Report
+                sheet = package.Workbook.Worksheets.Add("RptRCIVL");
+                sheet.Cells[2, CO.Rank].Value = "Rank";
+                sheet.Cells[2, CO.PilotID].Value = "Pilot #";
+                sheet.Cells[2, CO.FName].Value = "First Name";
+                sheet.Cells[2, CO.LName].Value = "Last Name";
+                sheet.Cells[2, CO.Nation].Value = "Nation";
+                sheet.Cells[2, CO.Gender].Value = "Gender";
+                sheet.Cells[2, CO.Glider].Value = "Glider";
+                sheet.Cells[2, CO.Sponsor].Value = "Sponsor";
+                sheet.Cells[2, CO.Score].Value = "Score";
+                sheet.Column(CO.Rank).Width = 5;
+                sheet.Column(CO.PilotID).Width = 7;
+                sheet.Column(CO.FName).Width = 18;
+                sheet.Column(CO.LName).Width = 18;
+                sheet.Column(CO.Nation).Width = 7;
+                sheet.Column(CO.Gender).Width = 7;
+                sheet.Column(CO.Glider).Width = 12;
+                sheet.Column(CO.Sponsor).Width = 18;
+                sheet.Column(CO.Score).Width = 8;
                 // Save to file
                 package?.Save();
                 //SaveWorkbook();
@@ -1837,9 +1901,9 @@ namespace myFirst
             //update the individual sheet
             //find the pilot
             int r = 3;
-            while (shtIndStand?.Cells[r, IS.PilotID].Value != null)
+            while (shtIndStand?.Cells[r, IS.Name].Value != null)
             {
-                if (Convert.ToInt32(shtIndStand.Cells[r, IS.PilotID].Value) == Convert.ToInt32(txtPilotNumber.Text))
+                if (Convert.ToInt32(shtIndStand.Cells[r, IS.Name].Value) == Convert.ToInt32(txtPilotNumber.Text))
                 {
                     shtIndStand.Cells[r, IS.Score + Convert.ToInt32(theRound.Value)].Value = Convert.ToInt32(txtScore.Text);
                     shtIndStand.Cells[r, IS.Score].Value = calculatedScore;
@@ -3045,10 +3109,6 @@ namespace myFirst
             }
             return -1;
         }
-        private void BtnSponsor_Click(object sender, EventArgs e)
-        {
-            frmManageLogo.ShowDialog();
-        }
         private void OnoffToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (OnoffToolStripMenuItem.Checked == true)
@@ -3182,8 +3242,142 @@ namespace myFirst
                 frmJudgeDisplay.Hide();
             }
         }
+        #region CIVL Reports
+        private void MakeCIVLReports()
+        {
+            if (shtIndStand == null || shtCIVLO == null)
+            {
+                MessageBox.Show("Error: Required sheets are missing.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-        
+            List<PilotRecord> pilotRecords = [];
+            int r = 3;
+
+            // Step 1: Extract data into a list
+            while (shtIndStand.Cells[r, IS.PilotID]?.Value != null)
+            {
+                var cellValue = shtIndStand.Cells[r, IS.Name]?.Value?.ToString();
+                int p = (!string.IsNullOrEmpty(cellValue)) ? FindPilotRow(cellValue) : -1;
+
+                // Safe conversion for PilotID
+                int? pilotId = null;
+                if (shtIndStand.Cells[r, IS.PilotID]?.Value != null && int.TryParse(shtIndStand.Cells[r, IS.PilotID]?.Value.ToString(), out int parsedPilotID))
+                {
+                    pilotId = parsedPilotID;
+                }
+
+                // Safe conversion for Score
+                double? score = null;
+                if (shtIndStand.Cells[r, IS.Score]?.Value != null && double.TryParse(shtIndStand.Cells[r, IS.Score]?.Value.ToString(), out double parsedScore))
+                {
+                    score = parsedScore;
+                }
+
+                // Extract Rounds using a loop for cleaner code
+                object?[] rounds = new object?[12];
+                for (int i = 0; i < rounds.Length; i++)
+                {
+                    rounds[i] = shtIndStand.Cells[r, IS.R1 + i]?.Value;
+                }
+
+                // Safe conversion for CIVLId
+                int? civlId = null;
+                if (shtPilots?.Cells[p, Plts.CIVLId]?.Value != null && int.TryParse(shtPilots.Cells[p, Plts.CIVLId]?.Value.ToString(), out int parsedCIVLId))
+                {
+                    civlId = parsedCIVLId;
+                }
+
+                pilotRecords.Add(new PilotRecord
+                {
+                    PilotID = pilotId,
+                    Score = score,
+                    Rounds = rounds,
+                    FirstName = shtPilots?.Cells[p, Plts.FName]?.Value?.ToString(),
+                    LastName = shtPilots?.Cells[p, Plts.LName]?.Value?.ToString(),
+                    Nation = shtPilots?.Cells[p, Plts.Nation]?.Value?.ToString(),
+                    Gender = shtPilots?.Cells[p, Plts.Gender]?.Value?.ToString(),
+                    Glider = shtPilots?.Cells[p, Plts.ParaModel]?.Value?.ToString(),
+                    Sponsor = shtPilots?.Cells[p, Plts.Sponsor]?.Value?.ToString(),
+                    CIVLId = civlId
+                });
+
+                r++;
+            }
+
+            // Step 2: Sort by increasing Score (nulls go last)
+            pilotRecords = [.. pilotRecords.OrderBy(p => p.Score ?? double.MaxValue)];
+
+            // Step 3: Assign Ranks
+            int rank = 1;
+            double? prevScore = null;
+            int displayedRank = 1;
+
+            // Step 4: Write sorted data back to shtCIVLO
+            r = 2; // Start writing from row 2
+            foreach (var pilot in pilotRecords)
+            {
+                // Assign rank: If the score is the same as the previous, keep the same rank
+                if (prevScore != null && pilot.Score == prevScore)
+                {
+                    // Same rank as before
+                }
+                else
+                {
+                    displayedRank = rank; // New rank for different score
+                }
+
+                shtCIVLO.Cells[r, 1].Value = displayedRank; // Column A (Rank)
+
+                shtCIVLO.Cells[r, CO.PilotID].Value = pilot.PilotID;
+                shtCIVLO.Cells[r, CO.Score].Value = pilot.Score;
+
+                for (int i = 0; i < pilot.Rounds.Length; i++)
+                {
+                    shtCIVLO.Cells[r, CO.R1 + i].Value = pilot.Rounds[i];
+                }
+
+                shtCIVLO.Cells[r, CO.FName].Value = pilot.FirstName;
+                shtCIVLO.Cells[r, CO.LName].Value = pilot.LastName;
+                shtCIVLO.Cells[r, CO.Nation].Value = pilot.Nation;
+                shtCIVLO.Cells[r, CO.Gender].Value = pilot.Gender;
+                shtCIVLO.Cells[r, CO.Glider].Value = pilot.Glider;
+                shtCIVLO.Cells[r, CO.Sponsor].Value = pilot.Sponsor;
+                shtCIVLO.Cells[r, CO.CIVLId].Value = pilot.CIVLId;
+
+                // Update previous score and move to next rank
+                prevScore = pilot.Score;
+                rank++; // Always increment rank count
+                r++;
+            }
+
+            SaveWorkbook();
+            MessageBox.Show("CIVL Report Created with Rankings.", "CIVL Report", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // Class to store pilot data
+        class PilotRecord
+        {
+            public int? PilotID { get; set; }
+            public double? Score { get; set; }
+            public object?[] Rounds { get; set; } = new object?[12];
+            public string? FirstName { get; set; }
+            public string? LastName { get; set; }
+            public string? Nation { get; set; }
+            public string? Gender { get; set; }
+            public string? Glider { get; set; }
+            public string? Sponsor { get; set; }
+            public int? CIVLId { get; set; }
+        }
+
+        private void MakeCIVLReportToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MakeCIVLReports();
+        }
+
+        #endregion
+
+
     }
 
 }

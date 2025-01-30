@@ -16,7 +16,7 @@ namespace myFirst
         private PictureBox? hoveredPictureBox = null; // Tracks the currently hovered PictureBox
         private bool isResizing = false;
         private Point lastCursorPosition;
-        private List<Panel> resizeHandles = new();
+        private readonly List<Panel> resizeHandles = [];
         private bool isDragging = false;
         private Point startPoint = new(0, 0);
         private bool isCtrlPressed = false;

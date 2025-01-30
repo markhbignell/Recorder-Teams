@@ -29,18 +29,18 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle25 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle26 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle27 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle28 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle29 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle30 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle31 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle32 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle33 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle34 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle35 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle36 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle11 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle12 = new DataGridViewCellStyle();
             menuStrip1 = new MenuStrip();
             fileToolStripMenuItem = new ToolStripMenuItem();
             exitToolStripMenuItem = new ToolStripMenuItem();
@@ -62,6 +62,7 @@
             flyingOrderToolStripMenuItem = new ToolStripMenuItem();
             importToolStripMenuItem = new ToolStripMenuItem();
             participantsToolStripMenuItem = new ToolStripMenuItem();
+            makeCIVLReportToolStripMenuItem = new ToolStripMenuItem();
             statusBar = new StatusStrip();
             timer1 = new System.Windows.Forms.Timer(components);
             Judges = new TabPage();
@@ -313,7 +314,7 @@
             // 
             // toolsToolStripMenuItem
             // 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { checkToolStripMenuItem, flyingOrderToolStripMenuItem, importToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { checkToolStripMenuItem, flyingOrderToolStripMenuItem, importToolStripMenuItem, makeCIVLReportToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             toolsToolStripMenuItem.Size = new Size(58, 24);
             toolsToolStripMenuItem.Text = "Tools";
@@ -321,14 +322,14 @@
             // checkToolStripMenuItem
             // 
             checkToolStripMenuItem.Name = "checkToolStripMenuItem";
-            checkToolStripMenuItem.Size = new Size(201, 26);
+            checkToolStripMenuItem.Size = new Size(224, 26);
             checkToolStripMenuItem.Text = "Make Worksheet";
             checkToolStripMenuItem.Click += CheckToolStripMenuItem_Click;
             // 
             // flyingOrderToolStripMenuItem
             // 
             flyingOrderToolStripMenuItem.Name = "flyingOrderToolStripMenuItem";
-            flyingOrderToolStripMenuItem.Size = new Size(201, 26);
+            flyingOrderToolStripMenuItem.Size = new Size(224, 26);
             flyingOrderToolStripMenuItem.Text = "&Flying Order";
             flyingOrderToolStripMenuItem.Click += FlyingOrderToolStripMenuItem_Click;
             // 
@@ -336,7 +337,7 @@
             // 
             importToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { participantsToolStripMenuItem });
             importToolStripMenuItem.Name = "importToolStripMenuItem";
-            importToolStripMenuItem.Size = new Size(201, 26);
+            importToolStripMenuItem.Size = new Size(224, 26);
             importToolStripMenuItem.Text = "Import";
             // 
             // participantsToolStripMenuItem
@@ -345,6 +346,13 @@
             participantsToolStripMenuItem.Size = new Size(168, 26);
             participantsToolStripMenuItem.Text = "Participants";
             participantsToolStripMenuItem.Click += ParticipantsToolStripMenuItem_Click;
+            // 
+            // makeCIVLReportToolStripMenuItem
+            // 
+            makeCIVLReportToolStripMenuItem.Name = "makeCIVLReportToolStripMenuItem";
+            makeCIVLReportToolStripMenuItem.Size = new Size(224, 26);
+            makeCIVLReportToolStripMenuItem.Text = "Make CIVL Report";
+            makeCIVLReportToolStripMenuItem.Click += MakeCIVLReportToolStripMenuItem_Click;
             // 
             // statusBar
             // 
@@ -405,8 +413,8 @@
             // 
             // JName
             // 
-            dataGridViewCellStyle25.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            JName.DefaultCellStyle = dataGridViewCellStyle25;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            JName.DefaultCellStyle = dataGridViewCellStyle1;
             JName.HeaderText = "Name";
             JName.MinimumWidth = 6;
             JName.Name = "JName";
@@ -415,8 +423,8 @@
             // 
             // Role
             // 
-            dataGridViewCellStyle26.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            Role.DefaultCellStyle = dataGridViewCellStyle26;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            Role.DefaultCellStyle = dataGridViewCellStyle2;
             Role.HeaderText = "Role";
             Role.MinimumWidth = 6;
             Role.Name = "Role";
@@ -425,8 +433,8 @@
             // 
             // CIVL
             // 
-            dataGridViewCellStyle27.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            CIVL.DefaultCellStyle = dataGridViewCellStyle27;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            CIVL.DefaultCellStyle = dataGridViewCellStyle3;
             CIVL.HeaderText = "CIVL ID";
             CIVL.MinimumWidth = 6;
             CIVL.Name = "CIVL";
@@ -483,8 +491,8 @@
             // PilotNumber
             // 
             PilotNumber.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewCellStyle28.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            PilotNumber.DefaultCellStyle = dataGridViewCellStyle28;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            PilotNumber.DefaultCellStyle = dataGridViewCellStyle4;
             PilotNumber.HeaderText = "Pilot Number";
             PilotNumber.MinimumWidth = 6;
             PilotNumber.Name = "PilotNumber";
@@ -495,8 +503,8 @@
             // 
             // PilotName
             // 
-            dataGridViewCellStyle29.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            PilotName.DefaultCellStyle = dataGridViewCellStyle29;
+            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            PilotName.DefaultCellStyle = dataGridViewCellStyle5;
             PilotName.HeaderText = "Name";
             PilotName.MinimumWidth = 6;
             PilotName.Name = "PilotName";
@@ -505,8 +513,8 @@
             // 
             // Gender
             // 
-            dataGridViewCellStyle30.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            Gender.DefaultCellStyle = dataGridViewCellStyle30;
+            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            Gender.DefaultCellStyle = dataGridViewCellStyle6;
             Gender.HeaderText = "Gender";
             Gender.MinimumWidth = 6;
             Gender.Name = "Gender";
@@ -515,8 +523,8 @@
             // 
             // Team
             // 
-            dataGridViewCellStyle31.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            Team.DefaultCellStyle = dataGridViewCellStyle31;
+            dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            Team.DefaultCellStyle = dataGridViewCellStyle7;
             Team.HeaderText = "Team";
             Team.MinimumWidth = 6;
             Team.Name = "Team";
@@ -525,8 +533,8 @@
             // 
             // TeamPosition
             // 
-            dataGridViewCellStyle32.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            TeamPosition.DefaultCellStyle = dataGridViewCellStyle32;
+            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            TeamPosition.DefaultCellStyle = dataGridViewCellStyle8;
             TeamPosition.HeaderText = "Team Position";
             TeamPosition.MinimumWidth = 6;
             TeamPosition.Name = "TeamPosition";
@@ -598,8 +606,8 @@
             // 
             // CName
             // 
-            dataGridViewCellStyle33.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            CName.DefaultCellStyle = dataGridViewCellStyle33;
+            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            CName.DefaultCellStyle = dataGridViewCellStyle9;
             CName.HeaderText = "Team";
             CName.MinimumWidth = 6;
             CName.Name = "CName";
@@ -608,9 +616,9 @@
             // 
             // ShrtCode
             // 
-            dataGridViewCellStyle34.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle34.NullValue = null;
-            ShrtCode.DefaultCellStyle = dataGridViewCellStyle34;
+            dataGridViewCellStyle10.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle10.NullValue = null;
+            ShrtCode.DefaultCellStyle = dataGridViewCellStyle10;
             ShrtCode.HeaderText = "Nation";
             ShrtCode.MinimumWidth = 6;
             ShrtCode.Name = "ShrtCode";
@@ -619,10 +627,10 @@
             // 
             // TeamSize
             // 
-            dataGridViewCellStyle35.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle35.Format = "N0";
-            dataGridViewCellStyle35.NullValue = null;
-            TeamSize.DefaultCellStyle = dataGridViewCellStyle35;
+            dataGridViewCellStyle11.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle11.Format = "N0";
+            dataGridViewCellStyle11.NullValue = null;
+            TeamSize.DefaultCellStyle = dataGridViewCellStyle11;
             TeamSize.HeaderText = "Team Size";
             TeamSize.MinimumWidth = 6;
             TeamSize.Name = "TeamSize";
@@ -631,10 +639,10 @@
             // 
             // Drawn
             // 
-            dataGridViewCellStyle36.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle36.Format = "N0";
-            dataGridViewCellStyle36.NullValue = null;
-            Drawn.DefaultCellStyle = dataGridViewCellStyle36;
+            dataGridViewCellStyle12.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle12.Format = "N0";
+            dataGridViewCellStyle12.NullValue = null;
+            Drawn.DefaultCellStyle = dataGridViewCellStyle12;
             Drawn.HeaderText = "Drawn";
             Drawn.MinimumWidth = 6;
             Drawn.Name = "Drawn";
@@ -1555,5 +1563,6 @@
         private DataGridViewTextBoxColumn ShrtCode;
         private DataGridViewTextBoxColumn TeamSize;
         private DataGridViewTextBoxColumn Drawn;
+        private ToolStripMenuItem makeCIVLReportToolStripMenuItem;
     }
 }
