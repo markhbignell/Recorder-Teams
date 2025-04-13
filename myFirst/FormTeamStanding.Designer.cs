@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormTeamStanding));
             dgTeamStanding = new DataGridView();
             rank = new DataGridViewTextBoxColumn();
             Country = new DataGridViewTextBoxColumn();
@@ -171,6 +172,7 @@
             ClientSize = new Size(978, 450);
             ControlBox = false;
             Controls.Add(dgTeamStanding);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormTeamStanding";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Team Standing";

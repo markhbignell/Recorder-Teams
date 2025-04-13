@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormLandingSetup));
             ComboBackColors = new ComboBox();
             label1 = new Label();
             BtnApplyToBackground = new Button();
@@ -135,6 +136,7 @@
             Controls.Add(label2);
             Controls.Add(label4);
             Controls.Add(label3);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormLandingSetup";
             StartPosition = FormStartPosition.CenterParent;
             Text = "FormLandingSetup";

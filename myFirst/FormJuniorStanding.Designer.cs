@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormJuniorStanding));
             dgJStanding = new DataGridView();
             rank = new DataGridViewTextBoxColumn();
             PilotNum = new DataGridViewTextBoxColumn();
@@ -186,6 +187,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1239, 420);
             Controls.Add(dgJStanding);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormJuniorStanding";
             StartPosition = FormStartPosition.Manual;
             Text = "FormJuniorStanding";

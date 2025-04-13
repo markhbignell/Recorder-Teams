@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormLanding));
             PicLSFlag = new PictureBox();
             TxtLSPilot = new TextBox();
             TxtLSNation = new TextBox();
@@ -271,6 +272,7 @@
             Controls.Add(Label2);
             Controls.Add(PadLS);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormLanding";
             StartPosition = FormStartPosition.Manual;
             Text = "Landing";

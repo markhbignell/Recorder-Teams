@@ -1,4 +1,4 @@
-using CsvHelper;
+﻿using CsvHelper;
 using CsvHelper.Configuration;
 using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.Logging;
@@ -8,6 +8,7 @@ using System;
 using System.Drawing.Text;
 using System.Globalization;
 using System.IO.Ports;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using static OfficeOpenXml.ExcelErrorValue;
@@ -37,10 +38,12 @@ namespace myFirst
         public string flagsDirectory = "";
 
         private readonly SerialPort p1 = new();
+        private readonly SerialPort AnePort = new();
         private readonly SerialPort beaconPort = new();
         public System.Threading.Timer? timer;
         //public System.Threading.Timer dcTimer;
         public System.Threading.Timer? amdTimer;
+        //public System.Threading.Timer? aneTimer;
         public System.Timers.Timer? tmr;
         //public ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
         public ExcelPackage? package;
@@ -56,7 +59,7 @@ namespace myFirst
         private ExcelWorksheet? shtFlyingOrder;
         private ExcelWorksheet? shtScoreHistory;
         private ExcelWorksheet? shtCIVLO;
-      
+
 
         public FormIndStanding frmStanding = new();
         public FormTeamStanding frmTStanding = new();
@@ -152,9 +155,18 @@ namespace myFirst
                 Interval = 7000,
                 AutoReset = false
             };
-
+            
+            //aneTimer = new System.Threading.Timer(ProcessAnemometerSerial, null, Timeout.Infinite, Timeout.Infinite);
+            
+            //aneTimer = new System.Threading.Timer(
+            //        e => ProcessAnemometerSerial(),
+            //        null,
+            //        TimeSpan.Zero,
+            //        TimeSpan.FromSeconds(1));
+            //aneTimer.Change(Timeout.Infinite, Timeout.Infinite);
 
         }
+
 
         private void WriteWindHistory()
         {
@@ -455,7 +467,7 @@ namespace myFirst
                 {
                     // Update the individual standings sheet
                     shtIndStand.Cells[i + StartRow, 1].Value = i + 1; // Ranking
-                    shtIndStand.Cells[i + StartRow, IS.Name].Value = i + 1; // Pilot ID
+                    shtIndStand.Cells[i + StartRow, IS.PilotID].Value = i + 1; // Pilot ID
                     shtIndStand.Cells[i + StartRow, IS.Name].Value = pilots[i].Name; // Name
                     shtIndStand.Cells[i + StartRow, IS.Team].Value = pilots[i].Team; // Team
                     shtIndStand.Cells[i + StartRow, IS.Nation].Value = pilots[i].Nation; // Nation
@@ -614,7 +626,7 @@ namespace myFirst
                 catch
                 {
                     MessageBox.Show("Couldnt get bytes to read, AMD COM Lost", "COM Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    chkAMD.Checked = false;
+                    ChkAMD.Checked = false;
 
                 }
             } while (a < 18);
@@ -628,7 +640,7 @@ namespace myFirst
             catch
             {
                 MessageBox.Show("Couldnt Read, AMD COM Lost", "COM Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                chkAMD.Checked = false;
+                ChkAMD.Checked = false;
 
             }
 
@@ -1626,11 +1638,11 @@ namespace myFirst
         #region AMD
         private void ChkAMD_CheckedChanged(object sender, EventArgs e)
         {
-            if (chkAMD.Checked)
+            if (ChkAMD.Checked)
             {
                 try
                 {
-                    p1.PortName = txtAMDPort.Text;
+                    p1.PortName = TxtAMDPort.Text;
                     p1.BaudRate = 9600;
                     p1.Parity = Parity.None;
                     p1.StopBits = StopBits.One;
@@ -1645,12 +1657,12 @@ namespace myFirst
                 }
                 catch
                 {
-                    chkAMD.Checked = false;
+                    ChkAMD.Checked = false;
                     MessageBox.Show("AMD Port not found, Use Device Manager to find correct port", "AMD Port Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
 
-            if (chkAMD.Checked == false)
+            if (ChkAMD.Checked == false)
             {
                 //p1.DataReceived -= p1_got_data;
                 //p1.DiscardInBuffer();
@@ -1903,7 +1915,7 @@ namespace myFirst
             int r = 3;
             while (shtIndStand?.Cells[r, IS.Name].Value != null)
             {
-                if (Convert.ToInt32(shtIndStand.Cells[r, IS.Name].Value) == Convert.ToInt32(txtPilotNumber.Text))
+                if (Convert.ToInt32(shtIndStand.Cells[r, IS.PilotID].Value) == Convert.ToInt32(txtPilotNumber.Text))
                 {
                     shtIndStand.Cells[r, IS.Score + Convert.ToInt32(theRound.Value)].Value = Convert.ToInt32(txtScore.Text);
                     shtIndStand.Cells[r, IS.Score].Value = calculatedScore;
@@ -1954,7 +1966,7 @@ namespace myFirst
                 shtScoreHistory.Cells[Row, 6].Value = theRound.Value;
                 shtScoreHistory.Cells[Row, 7].Value = Convert.ToInt32(txtScore.Text);
 
-                if (chkAMD.Checked)
+                if (ChkAMD.Checked)
                 {
                     shtScoreHistory.Cells[Row, 8].Value = Convert.ToSingle(txtWindSpeed.Text);
                     shtScoreHistory.Cells[Row, 9].Value = Convert.ToInt32(txtWindDirection.Text);
@@ -2204,7 +2216,7 @@ namespace myFirst
             SpnMaxScore.Value = Properties.Settings.Default.MaxScore;
             TxtCompName.Text = Properties.Settings.Default.CompName;
             SpnMaxWindSpeed.Value = Properties.Settings.Default.MaxWindSpeed;
-            txtAMDPort.Text = Properties.Settings.Default.AMDPort;
+            TxtAMDPort.Text = Properties.Settings.Default.AMDPort;
             SpnWindHistory.Value = Properties.Settings.Default.WindHistory;
             SpnFirstPilotNumber.Value = Properties.Settings.Default.FirstPilot;
             TxtScrBrdFolder.Text = Properties.Settings.Default.ScrBrdFolder;
@@ -2289,7 +2301,7 @@ namespace myFirst
         }
         private void TxtAMDPort_TextChanged(object sender, EventArgs e)
         {
-            Properties.Settings.Default.AMDPort = txtAMDPort.Text;
+            Properties.Settings.Default.AMDPort = TxtAMDPort.Text;
             Properties.Settings.Default.Save();
         }
         private void SpnJuniorAge_ValueChanged(object sender, EventArgs e)
@@ -3377,7 +3389,131 @@ namespace myFirst
 
         #endregion
 
+        private void ChkCompType_CheckedChanged(object sender, EventArgs e)
+        {
+            if (ChkCompType.Checked)
+            {
+                ChkCompType.Text = "Cat1";
 
+            }
+            else
+            {
+                ChkCompType.Text = "Cat2";
+            }
+        }
+
+        private void Setup_Click(object sender, EventArgs e)
+        {
+
+        }
+        #region Texair Anemometer
+        
+        private CancellationTokenSource? aneTokenSource;
+        private List<byte> aneBuffer = new List<byte>();
+        private async void StartAnemometerPolling()
+        {
+            aneTokenSource = new CancellationTokenSource();
+
+            try
+            {
+                while (!aneTokenSource.Token.IsCancellationRequested)
+                {
+                    int bytesAvailable = AnePort.BytesToRead;
+
+                    if (bytesAvailable > 0)
+                    {
+                        byte[] tempBuffer = new byte[bytesAvailable];
+                        AnePort.Read(tempBuffer, 0, bytesAvailable);
+                        aneBuffer.AddRange(tempBuffer);
+
+                        while (aneBuffer.Count >= 10)
+                        {
+                            int startIndex = aneBuffer.IndexOf(0x02);
+                            if (startIndex == -1)
+                            {
+                                aneBuffer.Clear();
+                                break;
+                            }
+
+                            if (aneBuffer.Count - startIndex < 10)
+                                break;
+
+                            if (aneBuffer[startIndex + 9] != 0x03)
+                            {
+                                aneBuffer.RemoveAt(startIndex); // invalid packet
+                                continue;
+                            }
+
+                            // Extract speed and direction from known positions
+                            string windSpeedStr = System.Text.Encoding.ASCII.GetString(aneBuffer.Skip(startIndex + 3).Take(3).ToArray());
+                            string windDirStr = System.Text.Encoding.ASCII.GetString(aneBuffer.Skip(startIndex + 6).Take(3).ToArray());
+
+                            aneBuffer.RemoveRange(0, startIndex + 10);
+
+                            if (int.TryParse(windSpeedStr, out int windSpeedTenths) &&
+                                int.TryParse(windDirStr, out int windDir))
+                            {
+                                double windSpeed = windSpeedTenths / 10.0;
+
+                                this.Invoke(new Action(() =>
+                                {
+                                    TxtWSpeed.Text = windSpeed.ToString("0.0") + " m/s";
+                                    TxtWDirection.Text = windDir.ToString() + "°";
+                                }));
+                            }
+                        }
+                    }
+
+                    await Task.Delay(1000, aneTokenSource.Token);
+                }
+            }
+            catch (TaskCanceledException) { /* expected */ }
+            catch (Exception ex)
+            {
+                this.Invoke(new Action(() =>
+                {
+                    MessageBox.Show("Polling error: " + ex.Message);
+                }));
+            }
+        }
+        private void StopAnemometerPolling()
+        {
+            aneTokenSource?.Cancel();
+        }
+        private void ChkWind_CheckedChanged(object sender, EventArgs e)
+        {
+            if (ChkWind.Checked)
+            {
+                try
+                {
+                    AnePort.PortName = TxtAMDPort.Text;
+                    AnePort.BaudRate = 9600;
+                    AnePort.Parity = Parity.None;
+                    AnePort.StopBits = StopBits.One;
+                    AnePort.DataBits = 8;
+                    AnePort.Handshake = Handshake.None;
+
+                    AnePort.Open();
+                    AnePort.DiscardInBuffer();
+                    aneBuffer.Clear(); // Clear any leftover data
+                    StartAnemometerPolling();
+                }
+                catch
+                {
+                    ChkWind.Checked = false;
+                    MessageBox.Show("Anemometer Port not found. Use Device Manager to find correct port.", "AMD Port Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            else
+            {
+                StopAnemometerPolling();
+                Thread.Sleep(300);
+                if (AnePort.IsOpen)
+                    AnePort.Close();
+            }
+        }
+
+        #endregion
     }
 
 }

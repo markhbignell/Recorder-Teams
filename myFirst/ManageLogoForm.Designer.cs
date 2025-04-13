@@ -28,10 +28,12 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ManageLogoForm));
             listView1 = new ListView();
             BtnAddLogo = new Button();
             tabControl1 = new TabControl();
             tabPage5 = new TabPage();
+            BtnRemLogoCL = new Button();
             label25 = new Label();
             panel9 = new Panel();
             SpnCLSH = new NumericUpDown();
@@ -40,6 +42,7 @@
             label28 = new Label();
             CL = new PictureBox();
             tabPage1 = new TabPage();
+            BtnRemLogo1 = new Button();
             label15 = new Label();
             panel2 = new Panel();
             SpnL1SH = new NumericUpDown();
@@ -48,6 +51,7 @@
             label3 = new Label();
             PL1 = new PictureBox();
             tabPage2 = new TabPage();
+            BtnRemLogo2 = new Button();
             label4 = new Label();
             panel3 = new Panel();
             SpnL2SH = new NumericUpDown();
@@ -56,6 +60,7 @@
             label7 = new Label();
             PL2 = new PictureBox();
             tabPage3 = new TabPage();
+            BtnRemLogo3 = new Button();
             label10 = new Label();
             panel5 = new Panel();
             SpnL3SH = new NumericUpDown();
@@ -64,6 +69,7 @@
             label16 = new Label();
             PL3 = new PictureBox();
             tabPage4 = new TabPage();
+            BtnRemLogo4 = new Button();
             label19 = new Label();
             panel7 = new Panel();
             SpnL4SH = new NumericUpDown();
@@ -72,6 +78,7 @@
             label22 = new Label();
             PL4 = new PictureBox();
             tabPage6 = new TabPage();
+            BtnRemLogo5 = new Button();
             label1 = new Label();
             panel1 = new Panel();
             SpnL5SH = new NumericUpDown();
@@ -80,6 +87,7 @@
             label5 = new Label();
             PL5 = new PictureBox();
             tabPage7 = new TabPage();
+            BtnRemLogo6 = new Button();
             label8 = new Label();
             panel4 = new Panel();
             SpnL6SH = new NumericUpDown();
@@ -88,6 +96,7 @@
             label11 = new Label();
             PL6 = new PictureBox();
             tabPage8 = new TabPage();
+            BtnRemLogo7 = new Button();
             label14 = new Label();
             panel6 = new Panel();
             SpnL7SH = new NumericUpDown();
@@ -104,14 +113,6 @@
             label23 = new Label();
             label24 = new Label();
             PL8 = new PictureBox();
-            BtnRemLogo7 = new Button();
-            BtnRemLogo6 = new Button();
-            BtnRemLogo5 = new Button();
-            BtnRemLogo4 = new Button();
-            BtnRemLogo3 = new Button();
-            BtnRemLogo2 = new Button();
-            BtnRemLogo1 = new Button();
-            BtnRemLogoCL = new Button();
             tabControl1.SuspendLayout();
             tabPage5.SuspendLayout();
             panel9.SuspendLayout();
@@ -210,6 +211,16 @@
             tabPage5.Text = "Comp";
             tabPage5.UseVisualStyleBackColor = true;
             // 
+            // BtnRemLogoCL
+            // 
+            BtnRemLogoCL.Location = new Point(12, 138);
+            BtnRemLogoCL.Name = "BtnRemLogoCL";
+            BtnRemLogoCL.Size = new Size(135, 29);
+            BtnRemLogoCL.TabIndex = 22;
+            BtnRemLogoCL.Text = "Remove Logo";
+            BtnRemLogoCL.UseVisualStyleBackColor = true;
+            BtnRemLogoCL.Click += BtnRemLogo8_Click;
+            // 
             // label25
             // 
             label25.AutoSize = true;
@@ -289,6 +300,16 @@
             tabPage1.TabIndex = 0;
             tabPage1.Text = "Logo1";
             tabPage1.UseVisualStyleBackColor = true;
+            // 
+            // BtnRemLogo1
+            // 
+            BtnRemLogo1.Location = new Point(11, 140);
+            BtnRemLogo1.Name = "BtnRemLogo1";
+            BtnRemLogo1.Size = new Size(135, 29);
+            BtnRemLogo1.TabIndex = 22;
+            BtnRemLogo1.Text = "Remove Logo";
+            BtnRemLogo1.UseVisualStyleBackColor = true;
+            BtnRemLogo1.Click += BtnRemLogo8_Click;
             // 
             // label15
             // 
@@ -370,6 +391,16 @@
             tabPage2.Text = "Logo2";
             tabPage2.UseVisualStyleBackColor = true;
             // 
+            // BtnRemLogo2
+            // 
+            BtnRemLogo2.Location = new Point(12, 139);
+            BtnRemLogo2.Name = "BtnRemLogo2";
+            BtnRemLogo2.Size = new Size(135, 29);
+            BtnRemLogo2.TabIndex = 22;
+            BtnRemLogo2.Text = "Remove Logo";
+            BtnRemLogo2.UseVisualStyleBackColor = true;
+            BtnRemLogo2.Click += BtnRemLogo8_Click;
+            // 
             // label4
             // 
             label4.AutoSize = true;
@@ -447,6 +478,16 @@
             tabPage3.TabIndex = 2;
             tabPage3.Text = "Logo3";
             tabPage3.UseVisualStyleBackColor = true;
+            // 
+            // BtnRemLogo3
+            // 
+            BtnRemLogo3.Location = new Point(9, 139);
+            BtnRemLogo3.Name = "BtnRemLogo3";
+            BtnRemLogo3.Size = new Size(135, 29);
+            BtnRemLogo3.TabIndex = 22;
+            BtnRemLogo3.Text = "Remove Logo";
+            BtnRemLogo3.UseVisualStyleBackColor = true;
+            BtnRemLogo3.Click += BtnRemLogo8_Click;
             // 
             // label10
             // 
@@ -526,6 +567,16 @@
             tabPage4.Text = "Logo4";
             tabPage4.UseVisualStyleBackColor = true;
             // 
+            // BtnRemLogo4
+            // 
+            BtnRemLogo4.Location = new Point(11, 138);
+            BtnRemLogo4.Name = "BtnRemLogo4";
+            BtnRemLogo4.Size = new Size(135, 29);
+            BtnRemLogo4.TabIndex = 22;
+            BtnRemLogo4.Text = "Remove Logo";
+            BtnRemLogo4.UseVisualStyleBackColor = true;
+            BtnRemLogo4.Click += BtnRemLogo8_Click;
+            // 
             // label19
             // 
             label19.AutoSize = true;
@@ -602,6 +653,16 @@
             tabPage6.TabIndex = 5;
             tabPage6.Text = "Logo5";
             tabPage6.UseVisualStyleBackColor = true;
+            // 
+            // BtnRemLogo5
+            // 
+            BtnRemLogo5.Location = new Point(13, 140);
+            BtnRemLogo5.Name = "BtnRemLogo5";
+            BtnRemLogo5.Size = new Size(135, 29);
+            BtnRemLogo5.TabIndex = 22;
+            BtnRemLogo5.Text = "Remove Logo";
+            BtnRemLogo5.UseVisualStyleBackColor = true;
+            BtnRemLogo5.Click += BtnRemLogo8_Click;
             // 
             // label1
             // 
@@ -682,6 +743,16 @@
             tabPage7.Text = "Logo6";
             tabPage7.UseVisualStyleBackColor = true;
             // 
+            // BtnRemLogo6
+            // 
+            BtnRemLogo6.Location = new Point(10, 138);
+            BtnRemLogo6.Name = "BtnRemLogo6";
+            BtnRemLogo6.Size = new Size(135, 29);
+            BtnRemLogo6.TabIndex = 22;
+            BtnRemLogo6.Text = "Remove Logo";
+            BtnRemLogo6.UseVisualStyleBackColor = true;
+            BtnRemLogo6.Click += BtnRemLogo8_Click;
+            // 
             // label8
             // 
             label8.AutoSize = true;
@@ -760,6 +831,16 @@
             tabPage8.TabIndex = 7;
             tabPage8.Text = "Logo7";
             tabPage8.UseVisualStyleBackColor = true;
+            // 
+            // BtnRemLogo7
+            // 
+            BtnRemLogo7.Location = new Point(12, 140);
+            BtnRemLogo7.Name = "BtnRemLogo7";
+            BtnRemLogo7.Size = new Size(135, 29);
+            BtnRemLogo7.TabIndex = 22;
+            BtnRemLogo7.Text = "Remove Logo";
+            BtnRemLogo7.UseVisualStyleBackColor = true;
+            BtnRemLogo7.Click += BtnRemLogo8_Click;
             // 
             // label14
             // 
@@ -916,86 +997,6 @@
             PL8.TabIndex = 18;
             PL8.TabStop = false;
             // 
-            // BtnRemLogo7
-            // 
-            BtnRemLogo7.Location = new Point(12, 140);
-            BtnRemLogo7.Name = "BtnRemLogo7";
-            BtnRemLogo7.Size = new Size(135, 29);
-            BtnRemLogo7.TabIndex = 22;
-            BtnRemLogo7.Text = "Remove Logo";
-            BtnRemLogo7.UseVisualStyleBackColor = true;
-            BtnRemLogo7.Click += BtnRemLogo8_Click;
-            // 
-            // BtnRemLogo6
-            // 
-            BtnRemLogo6.Location = new Point(10, 138);
-            BtnRemLogo6.Name = "BtnRemLogo6";
-            BtnRemLogo6.Size = new Size(135, 29);
-            BtnRemLogo6.TabIndex = 22;
-            BtnRemLogo6.Text = "Remove Logo";
-            BtnRemLogo6.UseVisualStyleBackColor = true;
-            BtnRemLogo6.Click += BtnRemLogo8_Click;
-            // 
-            // BtnRemLogo5
-            // 
-            BtnRemLogo5.Location = new Point(13, 140);
-            BtnRemLogo5.Name = "BtnRemLogo5";
-            BtnRemLogo5.Size = new Size(135, 29);
-            BtnRemLogo5.TabIndex = 22;
-            BtnRemLogo5.Text = "Remove Logo";
-            BtnRemLogo5.UseVisualStyleBackColor = true;
-            BtnRemLogo5.Click += BtnRemLogo8_Click;
-            // 
-            // BtnRemLogo4
-            // 
-            BtnRemLogo4.Location = new Point(11, 138);
-            BtnRemLogo4.Name = "BtnRemLogo4";
-            BtnRemLogo4.Size = new Size(135, 29);
-            BtnRemLogo4.TabIndex = 22;
-            BtnRemLogo4.Text = "Remove Logo";
-            BtnRemLogo4.UseVisualStyleBackColor = true;
-            BtnRemLogo4.Click += BtnRemLogo8_Click;
-            // 
-            // BtnRemLogo3
-            // 
-            BtnRemLogo3.Location = new Point(9, 139);
-            BtnRemLogo3.Name = "BtnRemLogo3";
-            BtnRemLogo3.Size = new Size(135, 29);
-            BtnRemLogo3.TabIndex = 22;
-            BtnRemLogo3.Text = "Remove Logo";
-            BtnRemLogo3.UseVisualStyleBackColor = true;
-            BtnRemLogo3.Click += BtnRemLogo8_Click;
-            // 
-            // BtnRemLogo2
-            // 
-            BtnRemLogo2.Location = new Point(12, 139);
-            BtnRemLogo2.Name = "BtnRemLogo2";
-            BtnRemLogo2.Size = new Size(135, 29);
-            BtnRemLogo2.TabIndex = 22;
-            BtnRemLogo2.Text = "Remove Logo";
-            BtnRemLogo2.UseVisualStyleBackColor = true;
-            BtnRemLogo2.Click += BtnRemLogo8_Click;
-            // 
-            // BtnRemLogo1
-            // 
-            BtnRemLogo1.Location = new Point(11, 140);
-            BtnRemLogo1.Name = "BtnRemLogo1";
-            BtnRemLogo1.Size = new Size(135, 29);
-            BtnRemLogo1.TabIndex = 22;
-            BtnRemLogo1.Text = "Remove Logo";
-            BtnRemLogo1.UseVisualStyleBackColor = true;
-            BtnRemLogo1.Click += BtnRemLogo8_Click;
-            // 
-            // BtnRemLogoCL
-            // 
-            BtnRemLogoCL.Location = new Point(12, 138);
-            BtnRemLogoCL.Name = "BtnRemLogoCL";
-            BtnRemLogoCL.Size = new Size(135, 29);
-            BtnRemLogoCL.TabIndex = 22;
-            BtnRemLogoCL.Text = "Remove Logo";
-            BtnRemLogoCL.UseVisualStyleBackColor = true;
-            BtnRemLogoCL.Click += BtnRemLogo8_Click;
-            // 
             // ManageLogoForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -1004,6 +1005,7 @@
             Controls.Add(tabControl1);
             Controls.Add(BtnAddLogo);
             Controls.Add(listView1);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "ManageLogoForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Manage Sponsor Logos";

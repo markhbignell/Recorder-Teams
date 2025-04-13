@@ -41,6 +41,7 @@
             DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle11 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle12 = new DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             menuStrip1 = new MenuStrip();
             fileToolStripMenuItem = new ToolStripMenuItem();
             exitToolStripMenuItem = new ToolStripMenuItem();
@@ -60,9 +61,9 @@
             toolsToolStripMenuItem = new ToolStripMenuItem();
             checkToolStripMenuItem = new ToolStripMenuItem();
             flyingOrderToolStripMenuItem = new ToolStripMenuItem();
+            makeCIVLReportToolStripMenuItem = new ToolStripMenuItem();
             importToolStripMenuItem = new ToolStripMenuItem();
             participantsToolStripMenuItem = new ToolStripMenuItem();
-            makeCIVLReportToolStripMenuItem = new ToolStripMenuItem();
             statusBar = new StatusStrip();
             timer1 = new System.Windows.Forms.Timer(components);
             Judges = new TabPage();
@@ -116,6 +117,12 @@
             SpnNumToScore = new NumericUpDown();
             SpnMaxTeamSize = new NumericUpDown();
             Setup = new TabPage();
+            TxtWDirection = new TextBox();
+            TxtWSpeed = new TextBox();
+            label14 = new Label();
+            TxtWPort = new TextBox();
+            ChkWind = new CheckBox();
+            ChkCompType = new CheckBox();
             ChkDrawByPilot = new CheckBox();
             BtnFlags = new Button();
             groupBox1 = new GroupBox();
@@ -127,10 +134,10 @@
             label26 = new Label();
             TxtScrBrdFolder = new TextBox();
             TxtDataFile = new TextBox();
-            txtAMDPort = new TextBox();
+            TxtAMDPort = new TextBox();
             label23 = new Label();
             label3 = new Label();
-            chkAMD = new CheckBox();
+            ChkAMD = new CheckBox();
             Scoring = new TabPage();
             PicNation = new PictureBox();
             ChkMaster = new CheckBox();
@@ -314,7 +321,7 @@
             // 
             // toolsToolStripMenuItem
             // 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { checkToolStripMenuItem, flyingOrderToolStripMenuItem, importToolStripMenuItem, makeCIVLReportToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { checkToolStripMenuItem, flyingOrderToolStripMenuItem, makeCIVLReportToolStripMenuItem, importToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             toolsToolStripMenuItem.Size = new Size(58, 24);
             toolsToolStripMenuItem.Text = "Tools";
@@ -322,22 +329,29 @@
             // checkToolStripMenuItem
             // 
             checkToolStripMenuItem.Name = "checkToolStripMenuItem";
-            checkToolStripMenuItem.Size = new Size(224, 26);
+            checkToolStripMenuItem.Size = new Size(210, 26);
             checkToolStripMenuItem.Text = "Make Worksheet";
             checkToolStripMenuItem.Click += CheckToolStripMenuItem_Click;
             // 
             // flyingOrderToolStripMenuItem
             // 
             flyingOrderToolStripMenuItem.Name = "flyingOrderToolStripMenuItem";
-            flyingOrderToolStripMenuItem.Size = new Size(224, 26);
+            flyingOrderToolStripMenuItem.Size = new Size(210, 26);
             flyingOrderToolStripMenuItem.Text = "&Flying Order";
             flyingOrderToolStripMenuItem.Click += FlyingOrderToolStripMenuItem_Click;
+            // 
+            // makeCIVLReportToolStripMenuItem
+            // 
+            makeCIVLReportToolStripMenuItem.Name = "makeCIVLReportToolStripMenuItem";
+            makeCIVLReportToolStripMenuItem.Size = new Size(210, 26);
+            makeCIVLReportToolStripMenuItem.Text = "Make CIVL Report";
+            makeCIVLReportToolStripMenuItem.Click += MakeCIVLReportToolStripMenuItem_Click;
             // 
             // importToolStripMenuItem
             // 
             importToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { participantsToolStripMenuItem });
             importToolStripMenuItem.Name = "importToolStripMenuItem";
-            importToolStripMenuItem.Size = new Size(224, 26);
+            importToolStripMenuItem.Size = new Size(210, 26);
             importToolStripMenuItem.Text = "Import";
             // 
             // participantsToolStripMenuItem
@@ -346,13 +360,6 @@
             participantsToolStripMenuItem.Size = new Size(168, 26);
             participantsToolStripMenuItem.Text = "Participants";
             participantsToolStripMenuItem.Click += ParticipantsToolStripMenuItem_Click;
-            // 
-            // makeCIVLReportToolStripMenuItem
-            // 
-            makeCIVLReportToolStripMenuItem.Name = "makeCIVLReportToolStripMenuItem";
-            makeCIVLReportToolStripMenuItem.Size = new Size(224, 26);
-            makeCIVLReportToolStripMenuItem.Text = "Make CIVL Report";
-            makeCIVLReportToolStripMenuItem.Click += MakeCIVLReportToolStripMenuItem_Click;
             // 
             // statusBar
             // 
@@ -854,7 +861,7 @@
             // 
             SpnMaxScore.Increment = new decimal(new int[] { 10, 0, 0, 0 });
             SpnMaxScore.Location = new Point(176, 218);
-            SpnMaxScore.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
+            SpnMaxScore.Maximum = new decimal(new int[] { 30000, 0, 0, 0 });
             SpnMaxScore.Name = "SpnMaxScore";
             SpnMaxScore.Size = new Size(111, 27);
             SpnMaxScore.TabIndex = 6;
@@ -901,6 +908,12 @@
             // 
             // Setup
             // 
+            Setup.Controls.Add(TxtWDirection);
+            Setup.Controls.Add(TxtWSpeed);
+            Setup.Controls.Add(label14);
+            Setup.Controls.Add(TxtWPort);
+            Setup.Controls.Add(ChkWind);
+            Setup.Controls.Add(ChkCompType);
             Setup.Controls.Add(ChkDrawByPilot);
             Setup.Controls.Add(BtnFlags);
             Setup.Controls.Add(groupBox1);
@@ -910,10 +923,10 @@
             Setup.Controls.Add(label26);
             Setup.Controls.Add(TxtScrBrdFolder);
             Setup.Controls.Add(TxtDataFile);
-            Setup.Controls.Add(txtAMDPort);
+            Setup.Controls.Add(TxtAMDPort);
             Setup.Controls.Add(label23);
             Setup.Controls.Add(label3);
-            Setup.Controls.Add(chkAMD);
+            Setup.Controls.Add(ChkAMD);
             Setup.Location = new Point(4, 29);
             Setup.Name = "Setup";
             Setup.Padding = new Padding(3);
@@ -921,11 +934,65 @@
             Setup.TabIndex = 1;
             Setup.Text = "Setup";
             Setup.UseVisualStyleBackColor = true;
+            Setup.Click += Setup_Click;
+            // 
+            // TxtWDirection
+            // 
+            TxtWDirection.Location = new Point(415, 100);
+            TxtWDirection.Name = "TxtWDirection";
+            TxtWDirection.Size = new Size(65, 27);
+            TxtWDirection.TabIndex = 32;
+            // 
+            // TxtWSpeed
+            // 
+            TxtWSpeed.Location = new Point(344, 100);
+            TxtWSpeed.Name = "TxtWSpeed";
+            TxtWSpeed.Size = new Size(65, 27);
+            TxtWSpeed.TabIndex = 31;
+            // 
+            // label14
+            // 
+            label14.AutoSize = true;
+            label14.Location = new Point(343, 47);
+            label14.Name = "label14";
+            label14.Size = new Size(126, 20);
+            label14.TabIndex = 29;
+            label14.Text = "Anemometer Port";
+            // 
+            // TxtWPort
+            // 
+            TxtWPort.Location = new Point(344, 67);
+            TxtWPort.Name = "TxtWPort";
+            TxtWPort.Size = new Size(77, 27);
+            TxtWPort.TabIndex = 28;
+            TxtWPort.Text = "COM5";
+            // 
+            // ChkWind
+            // 
+            ChkWind.AutoSize = true;
+            ChkWind.Location = new Point(344, 23);
+            ChkWind.Name = "ChkWind";
+            ChkWind.Size = new Size(85, 24);
+            ChkWind.TabIndex = 27;
+            ChkWind.Text = "Connect";
+            ChkWind.UseVisualStyleBackColor = true;
+            ChkWind.CheckedChanged += ChkWind_CheckedChanged;
+            // 
+            // ChkCompType
+            // 
+            ChkCompType.AutoSize = true;
+            ChkCompType.Location = new Point(621, 13);
+            ChkCompType.Name = "ChkCompType";
+            ChkCompType.Size = new Size(61, 24);
+            ChkCompType.TabIndex = 26;
+            ChkCompType.Text = "Cat2";
+            ChkCompType.UseVisualStyleBackColor = true;
+            ChkCompType.CheckedChanged += ChkCompType_CheckedChanged;
             // 
             // ChkDrawByPilot
             // 
             ChkDrawByPilot.AutoSize = true;
-            ChkDrawByPilot.Location = new Point(312, 27);
+            ChkDrawByPilot.Location = new Point(621, 40);
             ChkDrawByPilot.Name = "ChkDrawByPilot";
             ChkDrawByPilot.Size = new Size(126, 24);
             ChkDrawByPilot.TabIndex = 24;
@@ -935,7 +1002,7 @@
             // 
             // BtnFlags
             // 
-            BtnFlags.Location = new Point(599, 26);
+            BtnFlags.Location = new Point(672, 162);
             BtnFlags.Name = "BtnFlags";
             BtnFlags.Size = new Size(75, 28);
             BtnFlags.TabIndex = 22;
@@ -947,7 +1014,7 @@
             // 
             groupBox1.Controls.Add(RadPat);
             groupBox1.Controls.Add(RadWeck);
-            groupBox1.Location = new Point(145, 17);
+            groupBox1.Location = new Point(145, 13);
             groupBox1.Name = "groupBox1";
             groupBox1.Size = new Size(125, 95);
             groupBox1.TabIndex = 21;
@@ -1038,14 +1105,14 @@
             TxtDataFile.Text = "C:\\\\C-Projects\\\\myFirst\\\\myFirst\\\\7thEuroChamp.xlsx";
             TxtDataFile.MouseDoubleClick += TxtDataFile_MouseDoubleClick;
             // 
-            // txtAMDPort
+            // TxtAMDPort
             // 
-            txtAMDPort.Location = new Point(16, 67);
-            txtAMDPort.Name = "txtAMDPort";
-            txtAMDPort.Size = new Size(71, 27);
-            txtAMDPort.TabIndex = 3;
-            txtAMDPort.Text = "COM3";
-            txtAMDPort.TextChanged += TxtAMDPort_TextChanged;
+            TxtAMDPort.Location = new Point(16, 67);
+            TxtAMDPort.Name = "TxtAMDPort";
+            TxtAMDPort.Size = new Size(71, 27);
+            TxtAMDPort.TabIndex = 3;
+            TxtAMDPort.Text = "COM3";
+            TxtAMDPort.TextChanged += TxtAMDPort_TextChanged;
             // 
             // label23
             // 
@@ -1065,16 +1132,16 @@
             label3.TabIndex = 4;
             label3.Text = "AMD Port";
             // 
-            // chkAMD
+            // ChkAMD
             // 
-            chkAMD.AutoSize = true;
-            chkAMD.Location = new Point(16, 17);
-            chkAMD.Name = "chkAMD";
-            chkAMD.Size = new Size(123, 24);
-            chkAMD.TabIndex = 2;
-            chkAMD.Text = "Connect AMD";
-            chkAMD.UseVisualStyleBackColor = true;
-            chkAMD.CheckedChanged += ChkAMD_CheckedChanged;
+            ChkAMD.AutoSize = true;
+            ChkAMD.Location = new Point(16, 17);
+            ChkAMD.Name = "ChkAMD";
+            ChkAMD.Size = new Size(123, 24);
+            ChkAMD.TabIndex = 2;
+            ChkAMD.Text = "Connect AMD";
+            ChkAMD.UseVisualStyleBackColor = true;
+            ChkAMD.CheckedChanged += ChkAMD_CheckedChanged;
             // 
             // Scoring
             // 
@@ -1403,6 +1470,7 @@
             Controls.Add(menuStrip1);
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedDialog;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MainMenuStrip = menuStrip1;
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
@@ -1490,10 +1558,10 @@
         private Label label26;
         private TextBox TxtScrBrdFolder;
         private TextBox TxtDataFile;
-        private TextBox txtAMDPort;
+        private TextBox TxtAMDPort;
         private Label label23;
         private Label label3;
-        private CheckBox chkAMD;
+        private CheckBox ChkAMD;
         private TabPage Scoring;
         private Button BtnEndRound;
         private TextBox txtAMD;
@@ -1564,5 +1632,11 @@
         private DataGridViewTextBoxColumn TeamSize;
         private DataGridViewTextBoxColumn Drawn;
         private ToolStripMenuItem makeCIVLReportToolStripMenuItem;
+        private CheckBox ChkCompType;
+        private Label label14;
+        private TextBox TxtWPort;
+        private CheckBox ChkWind;
+        private TextBox TxtWDirection;
+        private TextBox TxtWSpeed;
     }
 }

@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormMasterStanding));
             dgMStanding = new DataGridView();
             rank = new DataGridViewTextBoxColumn();
             PilotNum = new DataGridViewTextBoxColumn();
@@ -186,6 +187,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1236, 423);
             Controls.Add(dgMStanding);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormMasterStanding";
             StartPosition = FormStartPosition.Manual;
             Text = "Master Standing";

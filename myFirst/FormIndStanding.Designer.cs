@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormIndStanding));
             DgStanding = new DataGridView();
             rank = new DataGridViewTextBoxColumn();
             PilotNum = new DataGridViewTextBoxColumn();
@@ -215,6 +216,7 @@
             ClientSize = new Size(1171, 451);
             ControlBox = false;
             Controls.Add(DgStanding);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormIndStanding";
             StartPosition = FormStartPosition.Manual;
             Text = "Individual Standing";

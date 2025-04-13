@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmCountryDetails));
             label2 = new Label();
             TxtName = new TextBox();
             label4 = new Label();
@@ -147,6 +148,7 @@
             Controls.Add(label4);
             Controls.Add(label2);
             Controls.Add(TxtName);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FrmCountryDetails";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Country Details";
