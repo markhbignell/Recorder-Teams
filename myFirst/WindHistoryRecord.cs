@@ -6,5 +6,6 @@
         public string? Time { get; set; }
         public string? Wind { get; set; }
         public string? WindDirection { get; set; }
+        public string? OverLimit { get; set; }
     }
 }

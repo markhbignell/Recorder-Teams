@@ -43,8 +43,8 @@ namespace myFirst
         public System.Threading.Timer? timer;
         //public System.Threading.Timer dcTimer;
         public System.Threading.Timer? amdTimer;
-        //public System.Threading.Timer? aneTimer;
         public System.Timers.Timer? tmr;
+        //public System.Threading.Timer? aneTimer;
         //public ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
         public ExcelPackage? package;
 
@@ -134,15 +134,6 @@ namespace myFirst
             txtPilotNumber.Focus();
             comboStatus.Text = "Normal";
 
-            //setup wind history timer
-            timer = new System.Threading.Timer(
-                    e => WriteWindHistory(),
-                    null,
-                    TimeSpan.Zero,
-                    TimeSpan.FromSeconds(5));
-            //for now turn off the timer
-            timer.Change(Timeout.Infinite, Timeout.Infinite);
-
             amdTimer = new System.Threading.Timer(
                     e => ProcessSerial(),
                     null,
@@ -152,70 +143,17 @@ namespace myFirst
 
             tmr = new System.Timers.Timer
             {
+
                 Interval = 7000,
                 AutoReset = false
             };
-            
-            //aneTimer = new System.Threading.Timer(ProcessAnemometerSerial, null, Timeout.Infinite, Timeout.Infinite);
-            
-            //aneTimer = new System.Threading.Timer(
-            //        e => ProcessAnemometerSerial(),
-            //        null,
-            //        TimeSpan.Zero,
-            //        TimeSpan.FromSeconds(1));
-            //aneTimer.Change(Timeout.Infinite, Timeout.Infinite);
-
+            Compass.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
         }
 
 
-        private void WriteWindHistory()
-        {
-            //write to the CSV file
-            string fileName = "";
-            string name = "WindHistory-" + DateTime.Now.ToString("yyyyMMdd") + ".CSV";
-            string? dname = Path.GetDirectoryName(TxtDataFile.Text);
-            if (dname is not null)
-                fileName = Path.Combine(dname, name);
+        
 
-            //string fileName = Path.Combine(TxtFolder.Text, name);
-            //fileName = fileName.Replace(@"\", @"\\");
-            var records = new List<WindHistoryRecord>
-                {
-                    new() { Date = DateTime.Now.ToString("dd/MM/yyyy"),
-                        Time = DateTime.Now.ToString("HH:mm:ss"),
-                        Wind = txtWindSpeed.Text,
-                        WindDirection = txtWindDirection.Text },
-                };
-            //if the file does not exist write the headers then append
-            if (File.Exists(fileName))
-            {
-                //append data
-                var config = new CsvConfiguration(CultureInfo.InvariantCulture)
-                {
-                    // Don't write the header again.
-                    HasHeaderRecord = false,
-                };
-                // Write to a file.
-                using var stream = File.Open(fileName, FileMode.Append);
-                using var writer = new StreamWriter(stream);
-                using var csv = new CsvWriter(writer, config);
-                csv.WriteRecords(records);
 
-            }
-            else
-            {
-                // file does not exist
-
-                // Write to a file.
-                using var writer = new StreamWriter(fileName);
-                using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
-                csv.WriteRecords(records);
-            }
-            //if (txtWindSpeed.Text.Length > 0)
-            //{
-            //    WindBeaconSet(Convert.ToSingle(txtWindSpeed.Text));
-            //}
-        }
         #region set flying order
         private void FlyingOrderToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -2217,6 +2155,7 @@ namespace myFirst
             TxtCompName.Text = Properties.Settings.Default.CompName;
             SpnMaxWindSpeed.Value = Properties.Settings.Default.MaxWindSpeed;
             TxtAMDPort.Text = Properties.Settings.Default.AMDPort;
+            TxtWPort.Text = Properties.Settings.Default.WindPort;
             SpnWindHistory.Value = Properties.Settings.Default.WindHistory;
             SpnFirstPilotNumber.Value = Properties.Settings.Default.FirstPilot;
             TxtScrBrdFolder.Text = Properties.Settings.Default.ScrBrdFolder;
@@ -2758,6 +2697,7 @@ namespace myFirst
         {
             Properties.Settings.Default.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
             Properties.Settings.Default.Save();
+            Compass.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
         }
         private void SpnWindHistory_ValueChanged(object sender, EventArgs e)
         {
@@ -3407,7 +3347,7 @@ namespace myFirst
 
         }
         #region Texair Anemometer
-        
+
         private CancellationTokenSource? aneTokenSource;
         private List<byte> aneBuffer = new List<byte>();
         private async void StartAnemometerPolling()
@@ -3459,6 +3399,12 @@ namespace myFirst
                                 {
                                     TxtWSpeed.Text = windSpeed.ToString("0.0") + " m/s";
                                     TxtWDirection.Text = windDir.ToString() + "°";
+                                    Compass.WindDirection = windDir;
+                                    Compass.WindSpeed = windSpeed;
+                                    if (ChkLogWindHistory.Checked)
+                                    {
+                                        WriteWindHistory(windSpeed, windDir); // 🔔 Call your logger here
+                                    }
                                 }));
                             }
                         }
@@ -3514,6 +3460,79 @@ namespace myFirst
         }
 
         #endregion
+
+        private void TxtWPort_TextChanged(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.WindPort = TxtWPort.Text;
+            Properties.Settings.Default.Save();
+        }
+        private StreamWriter? windWriter;
+        private CsvWriter? windCsv;
+        private string? currentWindLogFile;
+        private void ChkLogWindHistory_CheckedChanged(object sender, EventArgs e)
+        {
+            if (ChkLogWindHistory.Checked)
+            {
+                StartWindLogging();
+            }
+            else
+            {
+                StopWindLogging();
+            }
+        }
+        private void WriteWindHistory(double windSpeed, int windDir)
+        {
+            if (windCsv == null || windWriter == null)
+                return; // Writer not ready
+                        
+            // Parse max wind speed from UI
+            double maxWind = 0;
+            double.TryParse(SpnMaxWindSpeed.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out maxWind);
+
+            var record = new WindHistoryRecord
+            {
+                Date = DateTime.Now.ToString("dd/MM/yyyy"),
+                Time = DateTime.Now.ToString("HH:mm:ss"),
+                Wind = windSpeed.ToString("F1", CultureInfo.InvariantCulture),
+                WindDirection = windDir.ToString(),
+                OverLimit = windSpeed >= maxWind ? "1" : "0"
+            };
+            
+            windCsv.WriteRecord(record);
+            windCsv.NextRecord();
+
+            // Optional flush to ensure it hits disk (you can skip for better performance)
+            windWriter.Flush();
+        }
+        private void StartWindLogging()
+        {
+            string name = "WindHistory-" + DateTime.Now.ToString("yyyyMMdd") + ".CSV";
+            string? dname = Path.GetDirectoryName(TxtDataFile.Text);
+            if (dname == null) return;
+
+            currentWindLogFile = Path.Combine(dname, name);
+            bool fileExists = File.Exists(currentWindLogFile);
+
+            windWriter = new StreamWriter(currentWindLogFile, append: true);
+            windCsv = new CsvWriter(windWriter, CultureInfo.InvariantCulture);
+
+            if (!fileExists)
+            {
+                windCsv.WriteHeader<WindHistoryRecord>();
+                windCsv.NextRecord();
+            }
+        }
+        private void StopWindLogging()
+        {
+            windCsv?.Flush();
+            windWriter?.Flush();
+
+            windCsv = null;
+
+            windWriter?.Close();
+            windWriter = null;
+        }
+
     }
 
 }

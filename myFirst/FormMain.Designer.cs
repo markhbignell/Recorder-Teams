@@ -117,6 +117,8 @@
             SpnNumToScore = new NumericUpDown();
             SpnMaxTeamSize = new NumericUpDown();
             Setup = new TabPage();
+            Compass = new CompassControl();
+            ChkLogWindHistory = new CheckBox();
             TxtWDirection = new TextBox();
             TxtWSpeed = new TextBox();
             label14 = new Label();
@@ -908,6 +910,8 @@
             // 
             // Setup
             // 
+            Setup.Controls.Add(Compass);
+            Setup.Controls.Add(ChkLogWindHistory);
             Setup.Controls.Add(TxtWDirection);
             Setup.Controls.Add(TxtWSpeed);
             Setup.Controls.Add(label14);
@@ -935,6 +939,27 @@
             Setup.Text = "Setup";
             Setup.UseVisualStyleBackColor = true;
             Setup.Click += Setup_Click;
+            // 
+            // Compass
+            // 
+            Compass.Location = new Point(499, 6);
+            Compass.MaxWindSpeed = 100D;
+            Compass.Name = "Compass";
+            Compass.Size = new Size(123, 136);
+            Compass.TabIndex = 34;
+            Compass.WindDirection = 0;
+            Compass.WindSpeed = 0D;
+            // 
+            // ChkLogWindHistory
+            // 
+            ChkLogWindHistory.AutoSize = true;
+            ChkLogWindHistory.Location = new Point(437, 22);
+            ChkLogWindHistory.Name = "ChkLogWindHistory";
+            ChkLogWindHistory.Size = new Size(56, 24);
+            ChkLogWindHistory.TabIndex = 33;
+            ChkLogWindHistory.Text = "Log";
+            ChkLogWindHistory.UseVisualStyleBackColor = true;
+            ChkLogWindHistory.CheckedChanged += ChkLogWindHistory_CheckedChanged;
             // 
             // TxtWDirection
             // 
@@ -966,6 +991,7 @@
             TxtWPort.Size = new Size(77, 27);
             TxtWPort.TabIndex = 28;
             TxtWPort.Text = "COM5";
+            TxtWPort.TextChanged += TxtWPort_TextChanged;
             // 
             // ChkWind
             // 
@@ -981,7 +1007,7 @@
             // ChkCompType
             // 
             ChkCompType.AutoSize = true;
-            ChkCompType.Location = new Point(621, 13);
+            ChkCompType.Location = new Point(624, 139);
             ChkCompType.Name = "ChkCompType";
             ChkCompType.Size = new Size(61, 24);
             ChkCompType.TabIndex = 26;
@@ -992,7 +1018,7 @@
             // ChkDrawByPilot
             // 
             ChkDrawByPilot.AutoSize = true;
-            ChkDrawByPilot.Location = new Point(621, 40);
+            ChkDrawByPilot.Location = new Point(624, 166);
             ChkDrawByPilot.Name = "ChkDrawByPilot";
             ChkDrawByPilot.Size = new Size(126, 24);
             ChkDrawByPilot.TabIndex = 24;
@@ -1002,7 +1028,7 @@
             // 
             // BtnFlags
             // 
-            BtnFlags.Location = new Point(672, 162);
+            BtnFlags.Location = new Point(663, 36);
             BtnFlags.Name = "BtnFlags";
             BtnFlags.Size = new Size(75, 28);
             BtnFlags.TabIndex = 22;
@@ -1638,5 +1664,7 @@
         private CheckBox ChkWind;
         private TextBox TxtWDirection;
         private TextBox TxtWSpeed;
+        private CheckBox ChkLogWindHistory;
+        private CompassControl Compass;
     }
 }
