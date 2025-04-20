@@ -20,6 +20,10 @@ namespace myFirst
         private double currentWindSpeed = 0;  // Current wind speed
         private double maxWindSpeed = 100;    // Default max limit
 
+        [Browsable(true)]
+        [Category("Behavior")]
+        [Description("Direction of the wind (0 = North, in degrees).")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int WindDirection
         {
             get => (int)targetAngle;
@@ -30,6 +34,11 @@ namespace myFirst
             }
         }
 
+
+        [Browsable(true)]
+        [Category("Behavior")]
+        [Description("Current wind speed.")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public double WindSpeed
         {
             get => currentWindSpeed;
@@ -43,6 +52,10 @@ namespace myFirst
             }
         }
 
+        [Browsable(true)]
+        [Category("Behavior")]
+        [Description("Maximum safe wind speed.")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public double MaxWindSpeed
         {
             get => maxWindSpeed;

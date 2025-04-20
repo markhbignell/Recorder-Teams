@@ -79,6 +79,7 @@ namespace myFirst
         public bool dcPlaying = false;  // need to wait for amd to clear after dc
         public string AMDBuffer = "";
         public int AMDCode = 0;
+        private readonly WindPlotForm windPlotForm = new();
 
         public MainForm()
         {
@@ -148,10 +149,12 @@ namespace myFirst
                 AutoReset = false
             };
             Compass.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
+            
+
         }
 
 
-        
+
 
 
         #region set flying order
@@ -3459,7 +3462,7 @@ namespace myFirst
             }
         }
 
-        #endregion
+
 
         private void TxtWPort_TextChanged(object sender, EventArgs e)
         {
@@ -3484,7 +3487,7 @@ namespace myFirst
         {
             if (windCsv == null || windWriter == null)
                 return; // Writer not ready
-                        
+
             // Parse max wind speed from UI
             double maxWind = 0;
             double.TryParse(SpnMaxWindSpeed.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out maxWind);
@@ -3497,12 +3500,17 @@ namespace myFirst
                 WindDirection = windDir.ToString(),
                 OverLimit = windSpeed >= maxWind ? "1" : "0"
             };
-            
+
             windCsv.WriteRecord(record);
             windCsv.NextRecord();
-
+            // Update live wind plot (if showing)
+            if (ChkPlotWind.Checked && windPlotForm.Visible)
+            {
+                windPlotForm.AddDataPoint(DateTime.Now, windSpeed);
+            }
             // Optional flush to ensure it hits disk (you can skip for better performance)
             windWriter.Flush();
+
         }
         private void StartWindLogging()
         {
@@ -3513,6 +3521,11 @@ namespace myFirst
             currentWindLogFile = Path.Combine(dname, name);
             bool fileExists = File.Exists(currentWindLogFile);
 
+            // ✅ Load existing data BEFORE opening writer
+            if (windPlotForm != null && fileExists)
+                LoadWindHistoryForToday(currentWindLogFile);
+
+            // Now safe to open file for writing
             windWriter = new StreamWriter(currentWindLogFile, append: true);
             windCsv = new CsvWriter(windWriter, CultureInfo.InvariantCulture);
 
@@ -3521,7 +3534,9 @@ namespace myFirst
                 windCsv.WriteHeader<WindHistoryRecord>();
                 windCsv.NextRecord();
             }
+            
         }
+
         private void StopWindLogging()
         {
             windCsv?.Flush();
@@ -3533,6 +3548,53 @@ namespace myFirst
             windWriter = null;
         }
 
-    }
+        private void ChkPlotWind_CheckedChanged(object sender, EventArgs e)
+        {
 
+            if (ChkPlotWind.Checked)
+            {
+                windPlotForm.Show();
+                ChkPlotWind.Text = "Plot";  // This label implies unchecking it will stop plotting
+                double.TryParse(SpnMaxWindSpeed.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double maxWind);
+                windPlotForm.SetMaxWindThreshold(maxWind);
+            }
+            else
+            {
+                windPlotForm.Hide();
+                ChkPlotWind.Text = "Dont Plot";  // Suggests clicking it will resume plotting
+            }
+        }
+        private void LoadWindHistoryForToday(string filePath)
+        {
+            if (!File.Exists(filePath))
+                return;
+
+            try
+            {
+                using var reader = new StreamReader(filePath);
+                using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
+
+                var records = csv.GetRecords<WindHistoryRecord>();
+                foreach (var record in records)
+                {
+                    if (DateTime.TryParseExact(record.Date + " " + record.Time, "dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture,
+                            DateTimeStyles.None, out DateTime timestamp))
+                    {
+                        if (timestamp.Date == DateTime.Today &&
+                            double.TryParse(record.Wind, NumberStyles.Float, CultureInfo.InvariantCulture, out double speed))
+                        {
+                            windPlotForm?.AddDataPoint(timestamp, speed);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading wind history:\n" + ex.Message, "Load Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+
+    }
+    #endregion
 }

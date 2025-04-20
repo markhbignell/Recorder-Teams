@@ -170,6 +170,7 @@
             label1 = new Label();
             theRound = new NumericUpDown();
             tabControl1 = new TabControl();
+            ChkPlotWind = new CheckBox();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -910,6 +911,7 @@
             // 
             // Setup
             // 
+            Setup.Controls.Add(ChkPlotWind);
             Setup.Controls.Add(Compass);
             Setup.Controls.Add(ChkLogWindHistory);
             Setup.Controls.Add(TxtWDirection);
@@ -1486,6 +1488,17 @@
             tabControl1.Size = new Size(779, 364);
             tabControl1.TabIndex = 1;
             // 
+            // ChkPlotWind
+            // 
+            ChkPlotWind.AutoSize = true;
+            ChkPlotWind.Location = new Point(346, 136);
+            ChkPlotWind.Name = "ChkPlotWind";
+            ChkPlotWind.Size = new Size(97, 24);
+            ChkPlotWind.TabIndex = 35;
+            ChkPlotWind.Text = "Don't Plot";
+            ChkPlotWind.UseVisualStyleBackColor = true;
+            ChkPlotWind.CheckedChanged += ChkPlotWind_CheckedChanged;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -1666,5 +1679,6 @@
         private TextBox TxtWSpeed;
         private CheckBox ChkLogWindHistory;
         private CompassControl Compass;
+        private CheckBox ChkPlotWind;
     }
 }
