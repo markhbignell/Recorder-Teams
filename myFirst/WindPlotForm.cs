@@ -16,11 +16,13 @@ namespace myFirst
         private readonly LineSeries windSeries;
         private readonly List<DataPoint> dataPoints = new();
         private LineAnnotation? thresholdLine;
+        private bool autoScaleEnabled = false;
 
         public WindPlotForm()
         {
             this.ShowInTaskbar = false;
-            this.FormBorderStyle = FormBorderStyle.SizableToolWindow;
+            this.FormBorderStyle = FormBorderStyle.Sizable;
+            this.ControlBox = false; // <--- This removes the "X"
             Text = "Wind Speed Plot";
             Width = 800;
             Height = 450;
@@ -90,6 +92,17 @@ namespace myFirst
             windSeries.Points.Clear();
             windSeries.Points.AddRange(dataPoints);
 
+            // If auto-scaling is enabled, let Y-axis scale dynamically
+            if (autoScaleEnabled)
+            {
+                var yAxis = plotView.Model.Axes.OfType<LinearAxis>().FirstOrDefault(a => a.Position == AxisPosition.Left);
+                if (yAxis != null)
+                {
+                    yAxis.Minimum = Double.NaN;
+                    yAxis.Maximum = Double.NaN;
+                }
+            }
+
             plotView.Model.InvalidatePlot(true);
         }
         public void SetMaxWindThreshold(double maxSpeed)
@@ -97,14 +110,52 @@ namespace myFirst
             if (thresholdLine != null)
             {
                 thresholdLine.Y = maxSpeed;
+
+                var yAxis = plotView.Model.Axes.OfType<LinearAxis>().FirstOrDefault(a => a.Position == AxisPosition.Left);
+                if (yAxis != null)
+                {
+                    yAxis.Minimum = 0;
+                    yAxis.Maximum = maxSpeed + 1;
+                }
+
+                autoScaleEnabled = true; // enable auto-scaling on future updates
                 plotView.Model.InvalidatePlot(false);
             }
         }
-
+        public void FreezeXAxis()
+        {
+            var xAxis = plotView.Model.Axes.OfType<DateTimeAxis>().FirstOrDefault();
+            if (xAxis != null && dataPoints.Count > 0)
+            {
+                xAxis.Minimum = dataPoints.First().X;
+                xAxis.Maximum = dataPoints.Last().X;
+                plotView.Model.InvalidatePlot(false);
+            }
+        }
+        public void ResumeXAxis()
+        {
+            var xAxis = plotView.Model.Axes.OfType<DateTimeAxis>().FirstOrDefault();
+            if (xAxis != null)
+            {
+                xAxis.Minimum = Double.NaN;
+                xAxis.Maximum = Double.NaN;
+                plotView.Model.InvalidatePlot(false);
+            }
+        }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             e.Cancel = true;
             this.Hide(); // Hide instead of closing
+        }
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                const int CP_NOCLOSE_BUTTON = 0x200;
+                CreateParams cp = base.CreateParams;
+                cp.ClassStyle |= CP_NOCLOSE_BUTTON;
+                return cp;
+            }
         }
     }
 }

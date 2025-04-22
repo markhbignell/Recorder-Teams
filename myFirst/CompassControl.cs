@@ -67,7 +67,7 @@ namespace myFirst
         {
         
         }
-        private int windDirection = 0; // In degrees (0 = North)
+        //private int windDirection = 0; // In degrees (0 = North)
 
 
         private void StartAnimation()
@@ -99,12 +99,12 @@ namespace myFirst
 
             Invalidate(); // trigger redraw
         }
-        private float GetShortestAngleDiff(float from, float to)
+        private static float GetShortestAngleDiff(float from, float to)
         {
             float diff = (to - from + 540f) % 360f - 180f;
             return diff;
         }
-        private float NormalizeAngle(float angle)
+        private static float NormalizeAngle(float angle)
         {
             angle %= 360f;
             if (angle < 0) angle += 360f;
@@ -123,7 +123,7 @@ namespace myFirst
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
             int size = Math.Min(Width, Height);
-            Point center = new Point(Width / 2, Height / 2);
+            Point center = new(Width / 2, Height / 2);
             int radius = (int)(size * 0.25);
 
             // Draw compass circle
@@ -165,23 +165,23 @@ namespace myFirst
 
             Point needleBase = center;
 
-            Point shaftEnd = new Point(
+            Point shaftEnd = new(
                 center.X + (int)(shaftLength * cos),
                 center.Y + (int)(shaftLength * sin));
 
-            Point arrowTip = new Point(
+            Point arrowTip = new(
                 center.X + (int)((shaftLength + arrowOffset + arrowLength) * cos),
                 center.Y + (int)((shaftLength + arrowOffset + arrowLength) * sin));
 
-            Point arrowBaseCenter = new Point(
+            Point arrowBaseCenter = new(
                 center.X + (int)((shaftLength + arrowOffset) * cos),
                 center.Y + (int)((shaftLength + arrowOffset) * sin));
 
-            Point arrowBaseLeft = new Point(
+            Point arrowBaseLeft = new(
                 arrowBaseCenter.X + (int)(arrowWidth / 2.0 * -sin),
                 arrowBaseCenter.Y + (int)(arrowWidth / 2.0 * cos));
 
-            Point arrowBaseRight = new Point(
+            Point arrowBaseRight = new(
                 arrowBaseCenter.X + (int)(arrowWidth / 2.0 * sin),
                 arrowBaseCenter.Y + (int)(arrowWidth / 2.0 * -cos));
 
@@ -193,7 +193,7 @@ namespace myFirst
             using var needleBrush = new SolidBrush(needleColor);
 
             g.DrawLine(needlePen, needleBase, shaftEnd);
-            g.FillPolygon(needleBrush, new[] { arrowTip, arrowBaseLeft, arrowBaseRight });
+            g.FillPolygon(needleBrush, [arrowTip, arrowBaseLeft, arrowBaseRight]);
 
             // Optional: Draw center dot
             int centerDotSize = Math.Max(4, radius / 10);

@@ -25,5 +25,9 @@ namespace myFirst
         public int R10 = 19;
         public int R11 = 20;
         public int R12 = 21;
+        public List<int> Rounds =>
+        [
+            R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12
+        ];
     }
 }

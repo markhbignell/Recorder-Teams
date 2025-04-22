@@ -13,5 +13,6 @@ namespace myFirst
         public int Nation = 2;
         public int TSize = 3;
         public int Drawn = 4;
+        
     }
 }
