@@ -1,0 +1,66 @@
+﻿using System;
+using System.Drawing;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace myFirst
+{
+    public static class ToastManager
+    {
+        public static async void Show(Form owner, string message, int durationMs = 2500, string? iconText = null)
+        {
+            Form toast = new()
+            {
+                FormBorderStyle = FormBorderStyle.None,
+                ShowInTaskbar = false,
+                StartPosition = FormStartPosition.Manual,
+                TopMost = true,
+                Size = new Size(300, 50),
+                BackColor = Color.FromArgb(60, 60, 60),
+                Opacity = 0,
+            };
+
+            Label label = new()
+            {
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Padding = new Padding(12, 10, 12, 10),
+                BackColor = Color.Transparent,
+                AutoSize = false,
+                Text = string.IsNullOrWhiteSpace(iconText) ? message : $"{iconText}  {message}"
+            };
+
+            toast.Controls.Add(label);
+
+            // Position bottom-right of parent form
+            Point location = new(
+                owner.Location.X + owner.Width - toast.Width - 20,
+                owner.Location.Y + owner.Height - toast.Height - 40);
+            toast.Location = location;
+
+            owner.Invoke(() => toast.Show());
+
+            while (toast.Opacity < 1)
+            {
+                toast.Opacity += 0.1;
+                await Task.Delay(30);
+            }
+
+            await Task.Delay(durationMs);
+
+            while (toast.Opacity > 0)
+            {
+                toast.Opacity -= 0.1;
+                await Task.Delay(30);
+            }
+
+            owner.Invoke(() =>
+            {
+                toast.Close();
+                toast.Dispose();
+            });
+        }
+    }
+}

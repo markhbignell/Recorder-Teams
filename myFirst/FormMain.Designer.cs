@@ -117,6 +117,7 @@
             SpnNumToScore = new NumericUpDown();
             SpnMaxTeamSize = new NumericUpDown();
             Setup = new TabPage();
+            ChkPlotWind = new CheckBox();
             Compass = new CompassControl();
             ChkLogWindHistory = new CheckBox();
             TxtWDirection = new TextBox();
@@ -148,8 +149,8 @@
             txtNote = new TextBox();
             txtScore = new TextBox();
             txtPilotNumber = new TextBox();
-            txtWindDirection = new TextBox();
-            txtWindSpeed = new TextBox();
+            TxtWindDirection = new TextBox();
+            TxtWindSpeed = new TextBox();
             txtCountry = new TextBox();
             txtPilotName = new TextBox();
             label22 = new Label();
@@ -170,7 +171,6 @@
             label1 = new Label();
             theRound = new NumericUpDown();
             tabControl1 = new TabControl();
-            ChkPlotWind = new CheckBox();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -942,15 +942,23 @@
             Setup.UseVisualStyleBackColor = true;
             Setup.Click += Setup_Click;
             // 
+            // ChkPlotWind
+            // 
+            ChkPlotWind.AutoSize = true;
+            ChkPlotWind.Location = new Point(346, 136);
+            ChkPlotWind.Name = "ChkPlotWind";
+            ChkPlotWind.Size = new Size(97, 24);
+            ChkPlotWind.TabIndex = 35;
+            ChkPlotWind.Text = "Don't Plot";
+            ChkPlotWind.UseVisualStyleBackColor = true;
+            ChkPlotWind.CheckedChanged += ChkPlotWind_CheckedChanged;
+            // 
             // Compass
             // 
             Compass.Location = new Point(499, 6);
-            Compass.MaxWindSpeed = 100D;
             Compass.Name = "Compass";
             Compass.Size = new Size(123, 136);
             Compass.TabIndex = 34;
-            Compass.WindDirection = 0;
-            Compass.WindSpeed = 0D;
             // 
             // ChkLogWindHistory
             // 
@@ -1022,9 +1030,9 @@
             ChkDrawByPilot.AutoSize = true;
             ChkDrawByPilot.Location = new Point(624, 166);
             ChkDrawByPilot.Name = "ChkDrawByPilot";
-            ChkDrawByPilot.Size = new Size(126, 24);
+            ChkDrawByPilot.Size = new Size(120, 24);
             ChkDrawByPilot.TabIndex = 24;
-            ChkDrawByPilot.Text = "Draw By Team";
+            ChkDrawByPilot.Text = "Draw By Pilot";
             ChkDrawByPilot.UseVisualStyleBackColor = true;
             ChkDrawByPilot.CheckedChanged += ChkDrawByPilot_CheckedChanged;
             // 
@@ -1180,8 +1188,8 @@
             Scoring.Controls.Add(txtNote);
             Scoring.Controls.Add(txtScore);
             Scoring.Controls.Add(txtPilotNumber);
-            Scoring.Controls.Add(txtWindDirection);
-            Scoring.Controls.Add(txtWindSpeed);
+            Scoring.Controls.Add(TxtWindDirection);
+            Scoring.Controls.Add(TxtWindSpeed);
             Scoring.Controls.Add(txtCountry);
             Scoring.Controls.Add(txtPilotName);
             Scoring.Controls.Add(label22);
@@ -1276,23 +1284,23 @@
             txtPilotNumber.KeyPress += PNum_KeyPress_1;
             txtPilotNumber.PreviewKeyDown += PNum_PreviewKeyDown;
             // 
-            // txtWindDirection
+            // TxtWindDirection
             // 
-            txtWindDirection.Location = new Point(578, 208);
-            txtWindDirection.Name = "txtWindDirection";
-            txtWindDirection.ReadOnly = true;
-            txtWindDirection.RightToLeft = RightToLeft.Yes;
-            txtWindDirection.Size = new Size(59, 27);
-            txtWindDirection.TabIndex = 25;
+            TxtWindDirection.Location = new Point(578, 208);
+            TxtWindDirection.Name = "TxtWindDirection";
+            TxtWindDirection.ReadOnly = true;
+            TxtWindDirection.RightToLeft = RightToLeft.Yes;
+            TxtWindDirection.Size = new Size(59, 27);
+            TxtWindDirection.TabIndex = 25;
             // 
-            // txtWindSpeed
+            // TxtWindSpeed
             // 
-            txtWindSpeed.Location = new Point(578, 154);
-            txtWindSpeed.Name = "txtWindSpeed";
-            txtWindSpeed.ReadOnly = true;
-            txtWindSpeed.RightToLeft = RightToLeft.Yes;
-            txtWindSpeed.Size = new Size(59, 27);
-            txtWindSpeed.TabIndex = 20;
+            TxtWindSpeed.Location = new Point(578, 154);
+            TxtWindSpeed.Name = "TxtWindSpeed";
+            TxtWindSpeed.ReadOnly = true;
+            TxtWindSpeed.RightToLeft = RightToLeft.Yes;
+            TxtWindSpeed.Size = new Size(59, 27);
+            TxtWindSpeed.TabIndex = 20;
             // 
             // txtCountry
             // 
@@ -1488,17 +1496,6 @@
             tabControl1.Size = new Size(779, 364);
             tabControl1.TabIndex = 1;
             // 
-            // ChkPlotWind
-            // 
-            ChkPlotWind.AutoSize = true;
-            ChkPlotWind.Location = new Point(346, 136);
-            ChkPlotWind.Name = "ChkPlotWind";
-            ChkPlotWind.Size = new Size(97, 24);
-            ChkPlotWind.TabIndex = 35;
-            ChkPlotWind.Text = "Don't Plot";
-            ChkPlotWind.UseVisualStyleBackColor = true;
-            ChkPlotWind.CheckedChanged += ChkPlotWind_CheckedChanged;
-            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -1514,6 +1511,7 @@
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Paragliding Accuracy Competition Recorder Teams";
+            FormClosing += MainForm_FormClosing;
             Load += Form1_Load;
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
@@ -1607,8 +1605,8 @@
         private TextBox txtNote;
         private TextBox txtScore;
         private TextBox txtPilotNumber;
-        private TextBox txtWindDirection;
-        private TextBox txtWindSpeed;
+        private TextBox TxtWindDirection;
+        private TextBox TxtWindSpeed;
         private TextBox txtCountry;
         private TextBox txtPilotName;
         private Label label22;
