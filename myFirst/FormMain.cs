@@ -18,7 +18,10 @@ using static OfficeOpenXml.ExcelErrorValue;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static System.Windows.Forms.DataFormats;
 using System.Diagnostics;
-
+using Windows.ApplicationModel.Calls;
+using System.Text;
+using System.Timers;
+using Timer = System.Timers.Timer;
 
 namespace myFirst
 {
@@ -43,15 +46,16 @@ namespace myFirst
         public string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
         public string flagsDirectory = "";
 
-        private SerialPort? p1 = new();
+        private readonly SerialPort? AmdPort = new();
         private readonly SerialPort AnePort = new();
         private readonly SerialPort beaconPort = new();
         public System.Threading.Timer? timer;
-        //public System.Threading.Timer dcTimer;
-        public System.Threading.Timer? amdTimer;
+        //private Timer amdTimer;
         public System.Timers.Timer? tmr;
-        //public System.Threading.Timer? aneTimer;
-        //public ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+        private AmdPoller? patpadPoller;
+        private AmdPoller? texairPoller;
+        //private readonly AmdManager? amdManager;
+
         public ExcelPackage? package;
 
         private ExcelWorksheet? shtPilots;
@@ -126,13 +130,6 @@ namespace myFirst
             txtPilotNumber.Focus();
             comboStatus.Text = "Normal";
 
-            amdTimer = new System.Threading.Timer(
-                    e => ProcessSerial(GetP1()),
-                    null,
-                    TimeSpan.Zero,
-                    TimeSpan.FromSeconds(1));
-            amdTimer.Change(Timeout.Infinite, Timeout.Infinite);
-
             tmr = new System.Timers.Timer
             {
 
@@ -153,18 +150,18 @@ namespace myFirst
                 aneTokenSource?.Dispose();
                 aneTokenSource = null;
                 // Stop timers
-                amdTimer?.Change(Timeout.Infinite, Timeout.Infinite);
-                timer?.Change(Timeout.Infinite, Timeout.Infinite);
+                //amdTimer?.Change(Timeout.Infinite, Timeout.Infinite);
+                //timer?.Change(Timeout.Infinite, Timeout.Infinite);
 
                 // Close serial port safely
-                if (p1?.IsOpen == true)
+                if (AmdPort?.IsOpen == true)
                 {
                     // Optionally unsubscribe events
                     // p1.DataReceived -= p1_got_data;
-                    p1.Close();
+                    AmdPort.Close();
                 }
-                p1?.Dispose();
-                p1 = null;
+                AmdPort?.Dispose();
+                //AmdPort = null;
             }
             catch (Exception ex)
             {
@@ -319,95 +316,212 @@ namespace myFirst
                 r++;
             }
         }
+        #region AMD
+        public enum AmdType
+        {
+            Texair,
+            Patpad
+        }
+
+        private AmdType GetSelectedAmdType()
+        {
+            return RadWeck.Checked ? AmdType.Texair : AmdType.Patpad;
+        }
+        private async void ChkAMD_CheckedChanged(object sender, EventArgs e)
+        {
+            if (ChkAMD.Checked)
+            {
+                try
+                {
+                    if (AmdPort != null && !AmdPort.IsOpen)
+                    {
+                        AmdPort.PortName = TxtAMDPort.Text;
+                        AmdPort.BaudRate = 9600;
+                        AmdPort.Parity = Parity.None;
+                        AmdPort.StopBits = StopBits.One;
+                        AmdPort.DataBits = 8;
+                        AmdPort.Handshake = Handshake.None;
+
+                        AmdPort.Open();
+                        AmdPort.DiscardInBuffer();
+
+                        // ✅ Determine device type
+                        var selectedType = GetSelectedAmdType();
+
+                        if (selectedType == AmdType.Patpad)
+                        {
+                            StartPatpad(); // ✅ Call it here
+                        }
+                        else if (selectedType == AmdType.Texair)
+                        {
+                            StartTexair(); // Optional future handler
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ChkAMD.Checked = false;
+                    MessageBox.Show($"AMD Port not found.\n{ex.Message}", "AMD Port Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            else
+            {
+                StopAmd();
+                await Task.Delay(300);
+
+                if (AmdPort?.IsOpen == true)
+                    AmdPort.Close();
+            }
+        }
+
+        private void StopAmd()
+        {
+            switch (GetSelectedAmdType())
+            {
+                case AmdType.Patpad:
+                    StopPatpad();
+                    break;
+
+                case AmdType.Texair:
+                    StopTexair();
+                    break;
+
+                default:
+                    // Optionally handle unknown types
+                    break;
+            }
+        }
+
 
         private SerialPort? GetP1()
         {
-            return p1;
+            return AmdPort;
         }
-
-        private void ProcessSerial(SerialPort? port)
+        
+        
+        private void ProcessTexairBuffer(byte[] buffer)
         {
-            if (port == null || !port.IsOpen)
+            const int PacketSize = 18;
+            if (buffer.Length < PacketSize)
+            {
+                ShowComError("Incomplete Texair packet.");
                 return;
-
-            const int bufSize = 18;
-            byte[] buf = new byte[bufSize];
-            char[] tbuff = new char[8];
+            }
 
             try
             {
-                // Wait for a full packet to be available
-                int available = 0;
-                do
+                string dataStr = Encoding.ASCII.GetString(buffer, 1, 8);
+                if (dataStr.Length < 8)
                 {
-                    try
-                    {
-                        available = port.BytesToRead;
-                    }
-                    catch
-                    {
-                        ShowComError("Couldn't get bytes to read, AMD COM lost.");
-                        return;
-                    }
-
-                    Thread.Sleep(10); // brief pause to avoid tight loop
-                } while (available < bufSize);
-
-                // Try to read packet
-                int bytesRead;
-                try
-                {
-                    bytesRead = port.Read(buf, 0, bufSize);
-                    System.Diagnostics.Debug.Print(bytesRead.ToString());
-                }
-                catch
-                {
-                    ShowComError("Couldn't read, AMD COM lost.");
+                    ShowComError("Malformed Texair packet.");
                     return;
                 }
 
-                // Convert to string
-                for (int i = 1; i < 9; i++)
-                    tbuff[i - 1] = Convert.ToChar(buf[i]);
+                string scoreRaw = dataStr[..2];
+                string windRaw = dataStr.Substring(2, 3);
+                string dirRaw = dataStr.Substring(5, 3);
 
-                string b = new(tbuff);
-                string score = b[..2];
-                string wind = b.Substring(2, 3);
-                string wDir = b.Substring(5, 3);
-
-                // Parse score logic
-                if (b[0] == '-')
+                string score = scoreRaw;
+                if (dataStr[0] == '-')
                 {
-                    score = b[..2];
+                    score = dataStr[..2];
                     SafeInvoke(() => dcPlaying = false);
                 }
-                else if (b[0] == 'F')
+                else if (dataStr[0] == 'F' && dataStr.Length > 1)
                 {
-                    score = b.Substring(1, 1);
+                    score = dataStr.Substring(1, 1);
                 }
 
-                // Parse wind speed safely
-                if (!float.TryParse(wind, out float fWind))
-                    fWind = 0;
-                else
-                    fWind /= 10;
+                float windSpeed = 0;
+                if (float.TryParse(windRaw, out float windParsed))
+                    windSpeed = windParsed / 10f;
 
-                // Update UI in one invoke block
                 SafeInvoke(() =>
                 {
                     txtAMD.Text = score;
-                    TxtWindSpeed.Text = fWind.ToString("0.0");
-                    TxtWindDirection.Text = wDir;
+                    TxtWindSpeed.Text = windSpeed.ToString("0.0");
+                    TxtWindDirection.Text = dirRaw;
                 });
-
-                // Clear buffer if needed
-                if (port.BytesToRead > 17)
-                    port.DiscardInBuffer();
             }
             catch (Exception ex)
             {
-                ShowComError("Unexpected error: " + ex.Message);
+                ShowComError("Texair processing error: " + ex.Message);
             }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            logWriter?.Close();
+            logWriter = null;
+
+            base.OnFormClosing(e);
+        }
+
+        private void StartPatpad()
+        {
+            InitPatpadLog();
+
+            patpadPoller = new AmdPoller(AmdPort!, AmdType.Patpad, buffer =>
+            {
+                uint zone = BitConverter.ToUInt32(buffer, 0); // Bytes 0–3 = raw zone (0–24)
+                byte score = buffer[4];                      // Byte 4 = mapped score (0–15)
+                byte sensorIndex = buffer[5];                // Optional
+
+                LogPatpadPacket(buffer, score, zone, sensorIndex);
+
+                Invoke(() =>
+                {
+                    txtScore.Text = score.ToString(); // ✅ actual score
+                    frmJudgeDisplay.TxtJScore.Text = score.ToString();
+                    frmJudgeDisplay.CtrlJudgePad.ClearAllShades();
+                    frmJudgeDisplay.CtrlJudgePad.ShadeArea((int)zone); // ✅ shade raw zone
+                });
+            });
+
+            patpadPoller.Start();
+        }
+
+
+
+        private void StopPatpad()
+        {
+            patpadPoller?.Stop();
+        }
+
+        private int MapZoneToScore(byte zone)
+        {
+            if (zone == 0) return 0;
+            if (zone >= 1 && zone <= 4) return 1;
+            if (zone >= 5 && zone <= 8) return 2;
+            if (zone >= 9 && zone <= 12) return 3;
+            return zone - 9 + 4; // zones 13–24 → scores 4–15
+        }
+
+        private StreamWriter? logWriter;
+
+        private void InitPatpadLog()
+        {
+            if (logWriter != null) return;
+
+            string? dname = Path.GetDirectoryName(TxtDataFile.Text);
+            if (string.IsNullOrWhiteSpace(dname)) return;
+
+            string logFile = Path.Combine(dname, $"patpad_log_{DateTime.Now:yyyyMMdd_HHmmss}.txt");
+
+            logWriter = new StreamWriter(logFile, append: false)
+            {
+                AutoFlush = true
+            };
+
+            Debug.WriteLine($"Patpad log written to: {logFile}");
+        }
+
+        private void LogPatpadPacket(byte[] buffer, byte score, uint zone, byte sensorIndex)
+        {
+            string timestamp = DateTime.Now.ToString("HH:mm:ss");
+            string raw = BitConverter.ToString(buffer).Replace("-", " ");
+            string logLine = $"{timestamp} | Score: {score} | Zone: {zone} | Sensor: {sensorIndex} | Raw: {raw}";
+            logWriter?.WriteLine(logLine);
         }
         private void ShowComError(string message)
         {
@@ -417,8 +531,25 @@ namespace myFirst
                 ChkAMD.Checked = false;
             });
         }
+        private void StartTexair()
+        {
+            texairPoller = new AmdPoller(AmdPort!, AmdType.Texair, buffer =>
+            {
+                // Ensure we only process complete packets
+                if (buffer.Length >= 18)
+                {
+                    ProcessTexairBuffer(buffer);
+                }
+            });
 
-        
+            texairPoller.Start();
+        }
+        private void StopTexair()
+        {
+            texairPoller?.Stop();
+            texairPoller = null;
+        }
+        #endregion
 
         #region load data
         private void LoadAllData()
@@ -805,44 +936,7 @@ namespace myFirst
             Application.Restart();
         }
         #region AMD
-        private void ChkAMD_CheckedChanged(object sender, EventArgs e)
-        {
-            if (ChkAMD.Checked)
-            {
-                try
-                {
-                    if (p1 != null && !p1.IsOpen)
-                    {
-                        p1.PortName = TxtAMDPort.Text;
-                        p1.BaudRate = 9600;
-                        p1.Parity = Parity.None;
-                        p1.StopBits = StopBits.One;
-                        p1.DataBits = 8;
-                        p1.Handshake = Handshake.None;
-
-                        p1.Open();
-                        // p1.DataReceived += p1_got_data;
-                        amdTimer?.Change(TimeSpan.Zero, TimeSpan.FromSeconds(1));
-                        timer?.Change(TimeSpan.Zero, TimeSpan.FromSeconds(5));
-                        p1.DiscardInBuffer();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ChkAMD.Checked = false;
-                    MessageBox.Show($"AMD Port not found.\n{ex.Message}", "AMD Port Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-            else
-            {
-                // p1.DataReceived -= p1_got_data;
-                amdTimer?.Change(Timeout.Infinite, Timeout.Infinite);
-                timer?.Change(Timeout.Infinite, Timeout.Infinite);
-                Thread.Sleep(300);  // Consider async alternative
-                if (p1?.IsOpen == true)
-                    p1.Close();
-            }
-        }
+        
 
         #endregion
         private void PNum_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
@@ -1639,7 +1733,6 @@ namespace myFirst
 
             try
             {
-                // Prevent accidental multiple opens
                 if (Application.OpenForms.OfType<FrmCountryDetails>().Any())
                     return;
 
@@ -1650,25 +1743,29 @@ namespace myFirst
                 decimal teamSize = ConvertToDecimalSafe(selectedRow.Cells[2]?.Value);
                 decimal drawn = ConvertToDecimalSafe(selectedRow.Cells[3]?.Value);
 
-                FrmCountryDetails frmCountryDetails = new(wb: package, shtCountry)
+                using FrmCountryDetails form = new(package, shtCountry)
                 {
-                    add = false
+                    Mode = CountryEditMode.Edit
                 };
 
-                frmCountryDetails.TxtName.Text = countryName;
-                frmCountryDetails.TxtSName.Text = shortName;
-                frmCountryDetails.SpnTeamSize.Value = teamSize;
-                frmCountryDetails.SpnDrawn.Value = drawn;
+                form.TxtName.Text = countryName;
+                form.TxtSName.Text = shortName;
+                form.SpnTeamSize.Value = teamSize;
+                form.SpnDrawn.Value = drawn;
 
-                frmCountryDetails.ShowDialog();
+                form.ShowDialog();
                 LoadCountries();
+
+                ToastManager.Show(this, "Country updated", 2000, "🌍");
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"An error occurred while opening country details:\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-        
+
+
+
         private static decimal ConvertToDecimalSafe(object? value)
         {
             return decimal.TryParse(value?.ToString(), out decimal result) ? result : 0;
@@ -1747,35 +1844,30 @@ namespace myFirst
             if (shtCountry == null || package == null)
                 return;
 
-            // Safer row counting using Excel range (if reliable), fallback to formula
+            // Count countries safely (optional if unused)
             shtCountry.Cells["B1"].Formula = "COUNTA(A3:A100)";
             package.Workbook.Calculate();
 
-            if (!int.TryParse(shtCountry.Cells["B1"].Value?.ToString(), out int currentCount))
+            if (!int.TryParse(shtCountry.Cells["B1"].Value?.ToString(), out int _))
             {
                 MessageBox.Show("Could not determine number of existing countries.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int newRow = currentCount + 3;
-
-            using FrmCountryDetails frmCountryDetails = new(wb: package, countrySheet: shtCountry)
+            using FrmCountryDetails frmCountryDetails = new(package, shtCountry)
             {
-                add = true
+                Mode = CountryEditMode.Add // ✅ enum-based mode selection
             };
 
-            var result = frmCountryDetails.ShowDialog();
-            if (result == DialogResult.OK)
+            if (frmCountryDetails.ShowDialog() == DialogResult.OK)
             {
-                shtCountry.Cells[newRow, Teams.Name].Value = frmCountryDetails.TxtName.Text;
-                shtCountry.Cells[newRow, Teams.Nation].Value = frmCountryDetails.TxtSName.Text;
-                shtCountry.Cells[newRow, Teams.TSize].Value = (int)frmCountryDetails.SpnTeamSize.Value;
-                shtCountry.Cells[newRow, Teams.Drawn].Value = (int)frmCountryDetails.SpnDrawn.Value;
-
                 SaveWorkbook();
                 LoadCountries();
+                ToastManager.Show(this, "✅ New country added", 2500);
             }
         }
+
+
 
         private void BtnDeleteCountry_Click(object sender, EventArgs e)
         {
@@ -1812,7 +1904,8 @@ namespace myFirst
                     shtCountry.DeleteRow(sheetRow);
                     SaveWorkbook();
                     LoadCountries();
-                    ShowInfo($"Country '{countryName}' deleted successfully.");
+
+                    ToastManager.Show(this, $"🗑️ Country '{countryName}' deleted", 2500);
                 }
                 else
                 {
@@ -1824,13 +1917,11 @@ namespace myFirst
                 ShowError($"An error occurred while deleting the country:\n{ex.Message}");
             }
 
-            // Local helper functions for cleaner messaging
-            void ShowError(string msg) =>
+            // Local helpers
+            static void ShowError(string msg) =>
                 MessageBox.Show(msg, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-            void ShowInfo(string msg) =>
-                MessageBox.Show(msg, "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
+
 
         private int FindCountryRow(string countryName)
         {
@@ -2218,14 +2309,18 @@ namespace myFirst
                 }
             }
 
-            // Mark the round as cleaned
+            // ✅ Mark the round as cleaned
             shtTeamStanding.Cells[1, 3 + currentRound].Value = "C";
 
-            // Persist and refresh
+            // ✅ Save and refresh
             SpnRoundsCompleted.Value = currentRound;
             SaveWorkbook();
             LoadTeamStanding();
+
+            // ✅ Optional Toast for UX
+            ToastManager.Show(this, $"Round {currentRound} ended and scores updated.", 3000, "🏁");
         }
+
 
         private int FindTeamRow(string teamName)
         {

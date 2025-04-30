@@ -6,89 +6,96 @@ using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static myFirst.FormJudgesDisplay;
+using static myFirst.MainForm;
 
 namespace myFirst
 {
     public partial class FormJudgesDisplay : Form
     {
+        
         public FormJudgesDisplay()
         {
             InitializeComponent();
-            // Enable KeyPreview to capture key presses
-            //KeyPreview = true;
-            //KeyDown += FormJudgesDisplay_KeyDown;
-            //KeyUp += FormJudgesDisplay_KeyUp;
-
-            LoadFormLocation();
+            
+        LoadFormLocation();
             CtrlJudgePad.CenterShadingColor = Color.FromName(Properties.Settings.Default.PadDC);
         }
 
         private void FormJudgesDisplay_Load(object sender, EventArgs e)
         {
+            patpad = new PatpadDeviceHandler(this);
+            patpad.Open();
+            patpad.Start(); // Optionally start on load
+        }
+        private PatpadDeviceHandler? patpad;
 
+        private void FormJudgesDisplay_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            patpad!.Stop();
+            patpad!.Close();
         }
         #region Form moving code
-        // Constants for moving the form
-        public const int WM_NCLBUTTONDOWN = 0xA1;
-        public const int HTCAPTION = 0x2;
-
-        [DllImport("user32.dll")]
-        public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
-
-        [DllImport("user32.dll")]
-        public static extern bool ReleaseCapture();
-        protected override void OnMouseDown(MouseEventArgs e)
+        public class WindowSettings
         {
-            base.OnMouseDown(e);
+            public int X { get; set; }
+            public int Y { get; set; }
+        }
+        //using System.Text.Json;
 
-            // Enable dragging the form
-            if (e.Button == MouseButtons.Left)
+        public static class WindowSettingsManager
+        {
+            private static readonly string SettingsPath = "windowSettings.json";
+
+            public static WindowSettings Load()
             {
-                ReleaseCapture();
-                SendMessage(Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+                if (File.Exists(SettingsPath))
+                {
+                    try
+                    {
+                        var json = File.ReadAllText(SettingsPath);
+                        return JsonSerializer.Deserialize<WindowSettings>(json) ?? new WindowSettings();
+                    }
+                    catch { }
+                }
+                return new WindowSettings(); // fallback
+            }
+
+            public static void Save(WindowSettings settings)
+            {
+                var json = JsonSerializer.Serialize(settings);
+                File.WriteAllText(SettingsPath, json);
             }
         }
-
-
         private void LoadFormLocation()
         {
-            // Get the saved location
-            int x = Properties.Settings.Default.JPX;
-            int y = Properties.Settings.Default.JPY;
+            var settings = WindowSettingsManager.Load();
+            var point = new Point(settings.X, settings.Y);
 
-            // Validate if the saved location is within any screen's bounds
-            var screen = Screen.FromPoint(new System.Drawing.Point(x, y));
-            if (screen != null && screen.Bounds.Contains(new System.Drawing.Point(x, y)))
+            if (Screen.AllScreens.Any(s => s.Bounds.Contains(point)))
             {
-                this.StartPosition = FormStartPosition.Manual;
-                this.Location = new System.Drawing.Point(x, y);
+                StartPosition = FormStartPosition.Manual;
+                Location = point;
             }
             else
             {
-                // Fallback to the default center screen position
-                this.StartPosition = FormStartPosition.CenterScreen;
+                StartPosition = FormStartPosition.CenterScreen;
             }
         }
 
-        private void JDisplay_FormClosing(object sender, FormClosingEventArgs e)
+        protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            // Save the current location of the form
-            Properties.Settings.Default.JPX = this.Location.X;
-            Properties.Settings.Default.JPY = this.Location.Y;
-            Properties.Settings.Default.Save();
+            base.OnFormClosing(e);
+            WindowSettingsManager.Save(new WindowSettings
+            {
+                X = this.Location.X,
+                Y = this.Location.Y
+            });
         }
 
-        protected override void OnMove(EventArgs e)
-        {
-            base.OnMove(e);
-
-            // Save the location of the form
-            Properties.Settings.Default.JPX = this.Location.X;
-            Properties.Settings.Default.JPY = this.Location.Y;
-            Properties.Settings.Default.Save();
-        }
         #endregion
     }
 }

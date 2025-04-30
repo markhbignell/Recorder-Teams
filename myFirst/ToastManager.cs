@@ -56,11 +56,28 @@ namespace myFirst
                 await Task.Delay(30);
             }
 
-            owner.Invoke(() =>
+            try
             {
-                toast.Close();
+                if (owner is Form form && form.IsHandleCreated && !form.IsDisposed)
+                {
+                    form.Invoke(() =>
+                    {
+                        toast.Close();
+                        toast.Dispose();
+                    });
+                }
+                else
+                {
+                    // If the form is gone, just close without invoke
+                    toast.Close();
+                    toast.Dispose();
+                }
+            }
+            catch
+            {
+                // If all else fails, safely dispose without crashing
                 toast.Dispose();
-            });
+            }
         }
     }
 }
