@@ -25,6 +25,7 @@ using Timer = System.Timers.Timer;
 
 namespace myFirst
 {
+    
     public partial class MainForm : Form
     {
         // Spreadsheet format classes
@@ -41,7 +42,7 @@ namespace myFirst
         private static readonly RptIFormat RI = new();
         private static readonly Participants Pa = new();
 
-
+        
         // app folder
         public string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
         public string flagsDirectory = "";
@@ -91,6 +92,8 @@ namespace myFirst
         public int AMDCode = 0;
         private readonly WindPlotForm windPlotForm = new();
         private readonly ToolTip toolTip1 = new();
+        
+
 
         public MainForm()
         {
@@ -111,6 +114,7 @@ namespace myFirst
             frmJStanding = new FormJuniorStanding();
             frmLanding = new FormLanding();
             frmJudgeDisplay = new FormJudgesDisplay();
+
             frmGetText = new GetText();
 
             LoadSettings();
@@ -488,7 +492,7 @@ namespace myFirst
             patpadPoller?.Stop();
         }
 
-        private int MapZoneToScore(byte zone)
+        private static int MapZoneToScore(byte zone)
         {
             if (zone == 0) return 0;
             if (zone >= 1 && zone <= 4) return 1;
@@ -3046,8 +3050,6 @@ namespace myFirst
             }
         }
 
-
-
         private void TxtWPort_TextChanged(object sender, EventArgs e)
         {
             Properties.Settings.Default.WindPort = TxtWPort.Text;
@@ -3086,15 +3088,23 @@ namespace myFirst
 
             windCsv.WriteRecord(record);
             windCsv.NextRecord();
-            // Update live wind plot (if showing)
-            if (ChkPlotWind.Checked && windPlotForm.Visible)
-            {
-                windPlotForm.AddDataPoint(DateTime.Now, windSpeed);
-            }
-            // Optional flush to ensure it hits disk (you can skip for better performance)
-            windWriter.Flush();
 
+            DateTime now = DateTime.Now;
+
+            // Update live wind plot
+            if (ChkPlotWind.Checked && windPlotForm?.Visible == true)
+            {
+                windPlotForm.AddDataPoint(now, windSpeed);
+            }
+
+            // Update judges display (if open)
+            frmJudgeDisplay?.AddWindDataPoint(now, windSpeed);
+            frmJudgeDisplay?.SetJudgesWindThreshold(maxWind);
+
+            // Flush to disk
+            windWriter.Flush();
         }
+
         private void StartWindLogging()
         {
             string name = "WindHistory-" + DateTime.Now.ToString("yyyyMMdd") + ".CSV";
@@ -3157,7 +3167,7 @@ namespace myFirst
             {
                 using var reader = new StreamReader(filePath);
                 using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
-
+                double.TryParse(SpnMaxWindSpeed.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double maxWind);
                 var records = csv.GetRecords<WindHistoryRecord>();
                 foreach (var record in records)
                 {
@@ -3168,6 +3178,8 @@ namespace myFirst
                             double.TryParse(record.Wind, NumberStyles.Float, CultureInfo.InvariantCulture, out double speed))
                         {
                             windPlotForm?.AddDataPoint(timestamp, speed);
+                            frmJudgeDisplay?.AddWindDataPoint(timestamp, speed);
+                            frmJudgeDisplay?.SetJudgesWindThreshold(maxWind);
                         }
                     }
                 }

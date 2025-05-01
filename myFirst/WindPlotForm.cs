@@ -14,8 +14,8 @@ namespace myFirst
     {
         private readonly PlotView plotView;
         private readonly LineSeries windSeries;
-        private readonly List<DataPoint> dataPoints = new();
-        private LineAnnotation? thresholdLine;
+        private readonly List<DataPoint> dataPoints = [];
+        private readonly LineAnnotation? thresholdLine;
         private bool autoScaleEnabled = false;
 
         public WindPlotForm()
@@ -30,7 +30,7 @@ namespace myFirst
             plotView = new PlotView
             {
                 Dock = DockStyle.Fill,
-                Model = new PlotModel { Title = "Wind Speed (m/s)" }
+                Model = new PlotModel { Title = "Wind Speed" }
             };
 
             // Set up X axis (time)

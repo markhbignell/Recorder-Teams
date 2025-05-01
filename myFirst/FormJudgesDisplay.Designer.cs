@@ -28,9 +28,11 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormJudgesDisplay));
             TxtJScore = new TextBox();
             CtrlJudgePad = new PatPadCntrl();
             label1 = new Label();
+            PanelJGraph = new Panel();
             SuspendLayout();
             // 
             // TxtJScore
@@ -48,11 +50,9 @@
             // CtrlJudgePad
             // 
             CtrlJudgePad.CenterShadingColor = Color.Red;
-            CtrlJudgePad.DrawingColor = Color.FromArgb(0, 0, 0, 0);
-            CtrlJudgePad.Location = new Point(690, 30);
+            CtrlJudgePad.Location = new Point(740, 12);
             CtrlJudgePad.Name = "CtrlJudgePad";
-            CtrlJudgePad.ShadingColor = Color.Blue;
-            CtrlJudgePad.Size = new Size(609, 470);
+            CtrlJudgePad.Size = new Size(488, 351);
             CtrlJudgePad.TabIndex = 1;
             // 
             // label1
@@ -65,14 +65,23 @@
             label1.TabIndex = 2;
             label1.Text = "Pad Score";
             // 
+            // PanelJGraph
+            // 
+            PanelJGraph.Location = new Point(657, 369);
+            PanelJGraph.Name = "PanelJGraph";
+            PanelJGraph.Size = new Size(652, 319);
+            PanelJGraph.TabIndex = 3;
+            // 
             // FormJudgesDisplay
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1331, 717);
+            Controls.Add(PanelJGraph);
             Controls.Add(label1);
             Controls.Add(CtrlJudgePad);
             Controls.Add(TxtJScore);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormJudgesDisplay";
             StartPosition = FormStartPosition.Manual;
             Text = "Judges Display";
@@ -86,5 +95,6 @@
         public TextBox TxtJScore;
         public PatPadCntrl CtrlJudgePad;
         private Label label1;
+        private Panel PanelJGraph;
     }
 }
