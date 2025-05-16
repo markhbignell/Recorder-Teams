@@ -7,7 +7,7 @@ namespace myFirst
 {
     public static class ToastManager
     {
-        public static async void Show(Form owner, string message, int durationMs = 2500, string? iconText = null)
+        public static async Task Show(Form owner, string message, int durationMs = 2500, string? iconText = null)
         {
             Form toast = new()
             {

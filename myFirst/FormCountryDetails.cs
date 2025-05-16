@@ -113,7 +113,7 @@ namespace myFirst
 
             if (SaveWorkbook())
             {
-                ToastManager.Show(this, "✅ Country details saved", 2500);
+                _ = ToastManager.Show(this, "✅ Country details saved", 2500);
             }
         }
 

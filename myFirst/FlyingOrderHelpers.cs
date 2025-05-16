@@ -27,6 +27,7 @@ namespace myFirst
                 countries.Add(new Country
                 {
                     Name = sheet.Cells[r, Teams.Name].GetValue<string>() ?? "",
+                    Nation = sheet.Cells[r, Teams.Nation].GetValue<string>() ?? "",
                     Draw = sheet.Cells[r, Teams.Drawn].GetValue<int>(),
                     TeamSize = sheet.Cells[r, Teams.TSize].GetValue<int>()
                 });
@@ -35,80 +36,101 @@ namespace myFirst
             return countries;
         }
 
-        public static List<Pilots> LoadPilots(ExcelWorksheet sheet)
+        public static List<Pilots> LoadPilots(ExcelWorksheet sheet, bool includeDrawn)
         {
             var pilots = new List<Pilots>();
             int r = 3;
+
             while (sheet.Cells[r, Plts.PilotID].Value != null)
             {
-                pilots.Add(new Pilots
+                var pilot = new Pilots
                 {
                     Name = sheet.Cells[r, Plts.Name].GetValue<string>(),
                     Team = sheet.Cells[r, Plts.Team].GetValue<string>(),
-                    Drawn = sheet.Cells[r, Plts.DrawNo].Value.ToString(),
                     Nation = sheet.Cells[r, Plts.Nation].GetValue<string>(),
                     TeamPos = sheet.Cells[r, Plts.TPos].GetValue<int>(),
                     Gender = sheet.Cells[r, Plts.Gender].GetValue<string>(),
                     Junior = sheet.Cells[r, Plts.Junior].GetValue<string>(),
                     Master = sheet.Cells[r, Plts.Master].GetValue<string>()
-                });
+                };
+
+                if (!includeDrawn)
+                {
+                    pilot.Drawn = sheet.Cells[r, Plts.DrawNo].Value?.ToString() ?? "";
+                }
+
+                pilots.Add(pilot);
                 r++;
             }
+
             return pilots;
         }
 
-        public static List<Pilots> GenerateFlyingOrderByCountry(List<Country> countries, List<Pilots> pilots, int maxTeamSize)
+
+        public static List<Pilots> GenerateFlyingOrderByCountry(
+    List<Country> countries,
+    List<Pilots> pilots,
+    int maxTeamSize)
         {
             var result = new List<Pilots>();
-            for (int i = 0; i < maxTeamSize; i++)
-            {
-                foreach (var country in countries)
-                {
-                    if (i < country.TeamSize)
-                    {
-                        var matchingPilots = pilots
-                            .Where(p => p.Team == country.Name)
-                            .OrderBy(p => p.TeamPos)
-                            .ToList();
 
-                        if (i < matchingPilots.Count)
+            // Order countries by draw number
+            var orderedCountries = countries.OrderBy(c => c.Draw).ToList();
+
+            int drawIndex = 1;
+
+            for (int pos = 1; pos <= maxTeamSize; pos++)
+            {
+                foreach (var country in orderedCountries)
+                {
+                    if (country.TeamSize >= pos)
+                    {
+                        var pilot = pilots.FirstOrDefault(p =>
+                            p.Team == country.Nation &&
+                            p.TeamPos == pos);
+
+                        if (pilot != null)
                         {
-                            result.Add(matchingPilots[i]);
+                            // ✅ Assign numeric Drawn ID as string (e.g., "1", "2", ...)
+                            pilot.Drawn = drawIndex.ToString();
+                            result.Add(pilot);
+                            drawIndex++;
                         }
                     }
                 }
             }
+
             return result;
         }
-        //private List<Pilots> LoadPilots(int startRow)
-        //{
-        //    var pilots = new List<Pilots>();
-        //    int r = startRow;
-        //
-        //    while (shtPilots?.Cells[r, Plts.Name]?.Value != null)
-        //    {
-        //        pilots.Add(new Pilots
-        //        {
-        //            Name = shtPilots.Cells[r, Plts.Name].Value.ToString(),
-        //            Team = shtPilots.Cells[r, Plts.Team].Value.ToString(),
-       //             Drawn = shtPilots.Cells[r, Plts.DrawNo].Value.ToString(),
-       //             Gender = shtPilots.Cells[r, Plts.Gender].Value.ToString(),
-       //             Junior = shtPilots.Cells[r, Plts.Junior].Value.ToString(),
-       //             Master = shtPilots.Cells[r, Plts.Master].Value.ToString(),
-       //             Nation = shtPilots.Cells[r, Plts.Nation].Value.ToString(),
-       //             TeamPos = Convert.ToInt32(shtPilots.Cells[r, Plts.TPos]?.Value ?? 0)
-       //         });
-       //         r++;
-       //     }
-       //     return pilots;
-        //}
-        public static void UpdateFlyingOrderSheet(List<Pilots> pilots, ExcelWorksheet shtFlyingOrder)
+
+        public static void UpdateFlyingOrderSheet(List<Pilots> pilots, ExcelWorksheet shtFlyingOrder, ExcelWorksheet shtPilots)
         {
             for (int i = 0; i < pilots.Count; i++)
             {
-                UpdateSheet(i + 3, pilots[i], i + 1, shtFlyingOrder);
+                int row = i + 3;
+                var pilot = pilots[i];
+
+                // Update the flying order sheet
+                UpdateSheet(row, pilot, i + 1, shtFlyingOrder);
+
+                // 🔍 Find the original row in the Pilots sheet using Name and Team
+                for (int r = 3; shtPilots.Cells[r, Plts.Name].Value != null; r++)
+                {
+                    string name = shtPilots.Cells[r, Plts.Name].Value?.ToString()?.Trim() ?? "";
+                    string team = shtPilots.Cells[r, Plts.Team].Value?.ToString()?.Trim() ?? "";
+
+                    if (name == pilot.Name?.Trim() && team == pilot.Team?.Trim())
+                    {
+                        // ✅ Write the Drawn ID back into the original Pilot row
+                        shtPilots.Cells[r, Plts.PilotID].Value = pilot.Drawn;
+                        break;
+                    }
+                }
             }
         }
+
+
+
         public static bool ConfirmFlyingOrderRecalculation(string mode)
         {
             var result = MessageBox.Show(
@@ -135,7 +157,7 @@ namespace myFirst
         }
 
 
-        public static void UpdateIndividualStandings(List<Pilots> pilots, ExcelWorksheet shtIndStand)
+        public static void UpdateIndividualStandings(List<Pilots> pilots, ExcelWorksheet shtIndStand, bool cat1)
         {
             if (shtIndStand == null) return;
 
@@ -143,7 +165,14 @@ namespace myFirst
             for (int i = 0; i < pilots.Count; i++)
             {
                 shtIndStand.Cells[i + StartRow, 1].Value = i + 1; // Ranking
-                shtIndStand.Cells[i + StartRow, IS.PilotID].Value = pilots[i].Drawn;
+                if (cat1)
+                {
+                    shtIndStand.Cells[i + StartRow, IS.PilotID].Value = i + 1;
+                }
+                else
+                {
+                    shtIndStand.Cells[i + StartRow, IS.PilotID].Value = pilots[i].Drawn ?? (i + 1).ToString();
+                }
                 shtIndStand.Cells[i + StartRow, IS.Name].Value = pilots[i].Name;
                 shtIndStand.Cells[i + StartRow, IS.Team].Value = pilots[i].Team;
                 shtIndStand.Cells[i + StartRow, IS.Nation].Value = pilots[i].Nation;
@@ -158,7 +187,7 @@ namespace myFirst
             if (shtFlyingOrder == null) return; // Ensure the sheet is not null
 
             // Update the cells in the sheet for the given row
-            shtFlyingOrder.Cells[row, FO.PilotID].Value = index; // Pilot ID
+            shtFlyingOrder.Cells[row, FO.PilotID].Value = pilot.Drawn ?? index.ToString(); // Pilot ID
             shtFlyingOrder.Cells[row, FO.Name].Value = pilot.Name; // Pilot Name
             shtFlyingOrder.Cells[row, FO.Team].Value = pilot.Team; // Pilot Team
             shtFlyingOrder.Cells[row, FO.Nation].Value = pilot.Nation; // Nation
@@ -201,7 +230,7 @@ namespace myFirst
                 if (pilots[i].Gender == gender)
                 {
                     shtFStanding.Cells[row, 1].Value = row - 2; // Sequential number
-                    shtFStanding.Cells[row, FS.PilotID].Value = i + 1; // Index as Pilot ID
+                    shtFStanding.Cells[row, FS.PilotID].Value = pilots[i].Drawn ?? (i + 1).ToString(); // Index as Pilot ID
                     shtFStanding.Cells[row, FS.Name].Value = pilots[i].Name;
                     shtFStanding.Cells[row, FS.Team].Value = pilots[i].Team;
                     row++;
@@ -216,7 +245,7 @@ namespace myFirst
             foreach (var pilot in pilots.Where(p => p.Junior == "Y"))
             {
                 shtJStanding.Cells[row, 1].Value = row - 2; // Sequential number
-                shtJStanding.Cells[row, JS.PilotID].Value = pilots.IndexOf(pilot) + 1; // Index as Pilot ID
+                shtJStanding.Cells[row, JS.PilotID].Value = pilot.Drawn ?? (pilots.IndexOf(pilot) + 1).ToString(); // Index as Pilot ID
                 shtJStanding.Cells[row, JS.Name].Value = pilot.Name;
                 shtJStanding.Cells[row, JS.Team].Value = pilot.Team;
                 row++;
@@ -230,7 +259,7 @@ namespace myFirst
             foreach (var pilot in pilots.Where(p => p.Master == "Y"))
             {
                 shtMStanding.Cells[row, 1].Value = row - 2; // Sequential number
-                shtMStanding.Cells[row, MS.PilotID].Value = pilots.IndexOf(pilot) + 1; // Index as Pilot ID
+                shtMStanding.Cells[row, MS.PilotID].Value = pilot.Drawn ?? (pilots.IndexOf(pilot) + 1).ToString(); // Index as Pilot ID
                 shtMStanding.Cells[row, MS.Name].Value = pilot.Name;
                 shtMStanding.Cells[row, MS.Team].Value = pilot.Team;
                 row++;

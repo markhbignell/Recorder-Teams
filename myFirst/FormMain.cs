@@ -25,7 +25,7 @@ using Timer = System.Timers.Timer;
 
 namespace myFirst
 {
-    
+
     public partial class MainForm : Form
     {
         // Spreadsheet format classes
@@ -42,7 +42,7 @@ namespace myFirst
         private static readonly RptIFormat RI = new();
         private static readonly Participants Pa = new();
 
-        
+
         // app folder
         public string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
         public string flagsDirectory = "";
@@ -92,7 +92,7 @@ namespace myFirst
         public int AMDCode = 0;
         private readonly WindPlotForm windPlotForm = new();
         private readonly ToolTip toolTip1 = new();
-        
+        private KnockoutSettings _settings = null!;
 
 
         public MainForm()
@@ -102,6 +102,14 @@ namespace myFirst
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            _settings = SettingsManager.Load();
+            ChkKnockout.Checked = _settings.KnockoutEnabled;
+            SpnFirstKO.Value = _settings.CutoffFirstKO;
+            SpnCut1.Value = _settings.CutoffR7R8;
+            SpnCut2.Value = _settings.CutoffR9R10;
+            SpnCut3.Value = _settings.CutoffR11R12;
+            ToggleKOControls(ChkKnockout.Checked);
+
             flagsDirectory = Path.Combine(appDirectory, "Flags");
             if (!Directory.Exists(flagsDirectory))
             {
@@ -217,18 +225,19 @@ namespace myFirst
             if (!FlyingOrderHelpers.ConfirmFlyingOrderRecalculation("by country")) return;
 
             var countries = FlyingOrderHelpers.LoadCountries(shtCountry!).OrderBy(c => c.Draw).ToList();
-            var pilots = FlyingOrderHelpers.LoadPilots(shtPilots!).OrderBy(p => p.Team).ThenBy(p => p.TeamPos).ToList();
+            var pilots = FlyingOrderHelpers.LoadPilots(shtPilots!,ChkDrawByPilot.Checked).OrderBy(p => p.Team).ThenBy(p => p.TeamPos).ToList();
 
             var orderedPilots = FlyingOrderHelpers.GenerateFlyingOrderByCountry(countries, pilots, (int)SpnMaxTeamSize.Value);
 
             // Write to the flying order sheet
-            FlyingOrderHelpers.UpdateFlyingOrderSheet(orderedPilots, shtFlyingOrder!);
+            FlyingOrderHelpers.UpdateFlyingOrderSheet(orderedPilots, shtFlyingOrder!, shtPilots!);
+
 
             // Update the team standings
             FlyingOrderHelpers.UpdateTeamStanding(countries, shtTeamStanding!);
 
             // Update individual & special standings
-            FlyingOrderHelpers.UpdateIndividualStandings(orderedPilots, shtIndStand!);
+            FlyingOrderHelpers.UpdateIndividualStandings(orderedPilots, shtIndStand!, ChkDrawByPilot.Checked);
             FlyingOrderHelpers.UpdateSpecialStandings(orderedPilots, shtFStanding!, shtJStanding!, shtMStanding!);
 
             // Save and reload
@@ -249,7 +258,7 @@ namespace myFirst
 
             try
             {
-                var allPilots = FlyingOrderHelpers.LoadPilots(shtPilots);
+                var allPilots = FlyingOrderHelpers.LoadPilots(shtPilots, ChkDrawByPilot.Checked);
 
                 var pilots = allPilots
                     .Where(p => !string.IsNullOrEmpty(p.Drawn) && int.TryParse(p.Drawn, out _))
@@ -264,8 +273,8 @@ namespace myFirst
                     return;
                 }
 
-                FlyingOrderHelpers.UpdateFlyingOrderSheet(pilots, shtFlyingOrder!);
-                FlyingOrderHelpers.UpdateIndividualStandings(pilots, shtIndStand!);
+                FlyingOrderHelpers.UpdateFlyingOrderSheet(pilots, shtFlyingOrder!, shtPilots!);
+                FlyingOrderHelpers.UpdateIndividualStandings(pilots, shtIndStand!, ChkDrawByPilot.Checked);
                 FlyingOrderHelpers.UpdateSpecialStandings(pilots, shtFStanding!, shtJStanding!, shtMStanding!);
                 FlyingOrderHelpers.UpdateTeamSheet(StartRow, shtCountry!, shtTeamStanding!);
 
@@ -278,11 +287,10 @@ namespace myFirst
         }
         private void FinalizeFlyingOrder()
         {
-            if (SaveWorkbook() > 0)
-            {
-                LoadAllData();
-                MessageBox.Show("Flying order has been completed.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+            SaveWorkbook();
+            LoadAllData();
+            _ = ToastManager.Show(this, "Flying order has been completed.", 3000, "🛫");
+
         }
         #endregion
         private void GetPilot(ExcelWorksheet shtF)
@@ -401,8 +409,8 @@ namespace myFirst
         {
             return AmdPort;
         }
-        
-        
+
+
         private void ProcessTexairBuffer(byte[] buffer)
         {
             const int PacketSize = 18;
@@ -940,7 +948,7 @@ namespace myFirst
             Application.Restart();
         }
         #region AMD
-        
+
 
         #endregion
         private void PNum_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
@@ -1275,33 +1283,45 @@ namespace myFirst
 
 
 
-        public int SaveWorkbook()
+        public void SaveWorkbook()
         {
-            if (IsFileLocked(TxtDataFile.Text))
+            string filePath = TxtDataFile.Text;
+
+            if (string.IsNullOrWhiteSpace(filePath))
             {
-                MessageBox.Show("The workbook is open in another program. Please close it and try again.");
-                return 0;
+                MessageBox.Show("No file path set.", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-            else
+
+            if (IsFileLocked(filePath))
             {
-                package?.Save();
-                return 1;
+                MessageBox.Show("The file is open in another program. Please close it and try again.", "File Locked", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                package?.Save(); // assuming EPPlus
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to save workbook:\n{ex.Message}", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private static bool IsFileLocked(string filePath)
         {
             try
             {
-                using var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
-                // If we can open the file with FileAccess.ReadWrite, it's not locked.
+                using FileStream stream = File.Open(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
                 return false;
             }
             catch (IOException)
             {
-                // File is locked
                 return true;
             }
         }
+
         #endregion
         #region Scoredatabase
         private void UpdateScoreDatabase()
@@ -1490,8 +1510,32 @@ namespace myFirst
 
         private void UpdateTeamScore()
         {
+            if (shtIndStand == null || shtFStanding == null || shtJStanding == null ||
+                shtTeamStanding == null || shtFlyingOrder == null || shtPilots == null ||
+                shtCountry == null || theRound == null)
+            {
+                MessageBox.Show("Required data sheets or controls are not loaded.");
+                return;
+            }
+            var processor = new KnockoutProcessor(
+                shtIndStand, shtFStanding, shtJStanding,
+                shtTeamStanding, shtFlyingOrder, shtPilots, shtCountry
+            );
             try
             {
+                // 🛡️ Knockout check
+                if (ChkKnockout.Checked && theRound.Value > 6)
+                {
+                    var top6Teams = processor.GetTop6Teams();
+                    string teamName = txtCountry.Text.Trim();
+
+                    if (!top6Teams.Contains(teamName))
+                    {
+                        // 🔒 Team has been knocked out — do not update
+                        return;
+                    }
+                }
+
                 int calculatedScore = CalculateTeamScore();
                 int dgPos = UpdateTeamStanding(calculatedScore);
                 UpdateSpreadsheet(calculatedScore, dgPos);
@@ -1501,6 +1545,7 @@ namespace myFirst
                 MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private int CalculateTeamScore()
         {
             int round = Convert.ToInt32(theRound.Value);
@@ -1760,7 +1805,7 @@ namespace myFirst
                 form.ShowDialog();
                 LoadCountries();
 
-                ToastManager.Show(this, "Country updated", 2000, "🌍");
+                _ = ToastManager.Show(this, "Country updated", 2000, "🌍");
             }
             catch (Exception ex)
             {
@@ -1867,7 +1912,7 @@ namespace myFirst
             {
                 SaveWorkbook();
                 LoadCountries();
-                ToastManager.Show(this, "✅ New country added", 2500);
+                _ = ToastManager.Show(this, "✅ New country added", 2500);
             }
         }
 
@@ -1909,7 +1954,7 @@ namespace myFirst
                     SaveWorkbook();
                     LoadCountries();
 
-                    ToastManager.Show(this, $"🗑️ Country '{countryName}' deleted", 2500);
+                    _ = ToastManager.Show(this, $"🗑️ Country '{countryName}' deleted", 2500);
                 }
                 else
                 {
@@ -2322,7 +2367,7 @@ namespace myFirst
             LoadTeamStanding();
 
             // ✅ Optional Toast for UX
-            ToastManager.Show(this, $"Round {currentRound} ended and scores updated.", 3000, "🏁");
+            _ = ToastManager.Show(this, $"Round {currentRound} ended and scores updated.", 3000, "🏁");
         }
 
 
@@ -2507,13 +2552,13 @@ namespace myFirst
                 cFile.Save();
 
                 // Optional: show toast and restart
-                ToastManager.Show(this, "Pilot data imported! Restarting...", 3500, "✅");
+                _ = ToastManager.Show(this, "Pilot data imported! Restarting...", 3500, "✅");
                 await Task.Delay(3500);
                 Application.Restart();
             }
             catch (Exception ex)
             {
-                ToastManager.Show(this, "❌ Import failed: " + ex.Message, 4000);
+                _ = ToastManager.Show(this, "❌ Import failed: " + ex.Message, 4000);
                 // Optional fallback for long messages:
                 MessageBox.Show($"Import failed:\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -2710,14 +2755,14 @@ namespace myFirst
                 frmLanding.PadLS.ForeColor = foreColor;
 
                 // ✅ Toast: Landing screen enabled
-                ToastManager.Show(this, "Landing screen enabled", 3000, "🖥️");
+                _ = ToastManager.Show(this, "Landing screen enabled", 3000, "🖥️");
             }
             else
             {
                 frmLanding.Hide();
 
                 // ✅ Toast: Landing screen hidden
-                ToastManager.Show(this, "Landing screen hidden", 3000, "🙈");
+                _ = ToastManager.Show(this, "Landing screen hidden", 3000, "🙈");
             }
         }
 
@@ -3189,8 +3234,96 @@ namespace myFirst
                 MessageBox.Show("Error loading wind history:\n" + ex.Message, "Load Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
+        #region Knockout
+        private void ChkKnockout_CheckedChanged(object sender, EventArgs e)
+        {
+            bool enabled = ChkKnockout.Checked;
 
-        
+            ChkKnockout.Text = enabled ? "Knockout" : "No Knockout";
+
+            // Enable/disable knockout-related controls
+            SpnFirstKO.Enabled = enabled;
+            SpnCut1.Enabled = enabled;
+            SpnCut2.Enabled = enabled;
+            SpnCut3.Enabled = enabled;
+            BtnApplyKnockout.Enabled = enabled; // ✅ Disable the button when unchecked
+
+            _settings.KnockoutEnabled = enabled;
+            SettingsManager.Save(_settings);
+        }
+
+        private void ToggleKOControls(bool enabled)
+        {
+            SpnFirstKO.Enabled = enabled;
+            SpnCut1.Enabled = enabled;
+            SpnCut2.Enabled = enabled;
+            SpnCut3.Enabled = enabled;
+        }
+
+        private void SpnFirstKO_ValueChanged(object sender, EventArgs e)
+        {
+            _settings.CutoffFirstKO = (int)SpnFirstKO.Value;
+            SettingsManager.Save(_settings);
+        }
+
+        private void SpnCut1_ValueChanged(object sender, EventArgs e)
+        {
+            _settings.CutoffR7R8 = (int)SpnCut1.Value;
+            SettingsManager.Save(_settings);
+        }
+
+        private void SpnCut2_ValueChanged(object sender, EventArgs e)
+        {
+            _settings.CutoffR9R10 = (int)SpnCut2.Value;
+            SettingsManager.Save(_settings);
+        }
+
+        private void SpnCut3_ValueChanged(object sender, EventArgs e)
+        {
+            _settings.CutoffR11R12 = (int)SpnCut3.Value;
+            SettingsManager.Save(_settings);
+        }
+
+        private async void BtnApplyKnockout_Click(object sender, EventArgs e)
+        {
+            if (shtIndStand == null || shtFStanding == null || shtJStanding == null ||
+                shtTeamStanding == null || shtFlyingOrder == null || shtPilots == null ||
+                shtCountry == null)
+            {
+                _ = ToastManager.Show(this, "One or more sheets are not loaded.", 3000, "⚠");
+                return;
+            }
+            var processor = new KnockoutProcessor(
+                            shtIndStand, shtFStanding, shtJStanding,
+                            shtTeamStanding, shtFlyingOrder, shtPilots,
+                            shtCountry
+)
+            {
+                SaveWorkbookHook = SaveWorkbook,
+                LoadAllDataHook = LoadAllData
+            };
+            
+            if (processor == null) return;
+
+            int round = (int)theRound.Value;
+            int cutoff = round switch
+            {
+                7 or 8 => (int)SpnCut1.Value,
+                9 or 10 => (int)SpnCut2.Value,
+                11 or 12 => (int)SpnCut3.Value,
+                _ => 0
+            };
+
+            var result = processor.ApplyKnockout(cutoff);
+
+            string icon = result.Success ? "✔" : "⚠";
+            Color color = result.Success ? Color.SeaGreen : Color.Firebrick;
+
+            await ToastManager.Show(this, result.Message, 3000, iconText: icon);
+        }
+
+
+        #endregion
     }
     #endregion
 }

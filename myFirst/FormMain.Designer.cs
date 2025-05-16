@@ -93,6 +93,14 @@
             TeamSize = new DataGridViewTextBoxColumn();
             Drawn = new DataGridViewTextBoxColumn();
             Competition = new TabPage();
+            label31 = new Label();
+            SpnCut3 = new NumericUpDown();
+            label30 = new Label();
+            SpnCut2 = new NumericUpDown();
+            label29 = new Label();
+            SpnCut1 = new NumericUpDown();
+            label28 = new Label();
+            SpnFirstKO = new NumericUpDown();
             label4 = new Label();
             SpnMasterAge = new NumericUpDown();
             label27 = new Label();
@@ -117,6 +125,7 @@
             SpnNumToScore = new NumericUpDown();
             SpnMaxTeamSize = new NumericUpDown();
             Setup = new TabPage();
+            ChkKnockout = new CheckBox();
             ChkPlotWind = new CheckBox();
             Compass = new CompassControl();
             ChkLogWindHistory = new CheckBox();
@@ -142,6 +151,7 @@
             label3 = new Label();
             ChkAMD = new CheckBox();
             Scoring = new TabPage();
+            BtnApplyKnockout = new Button();
             PicNation = new PictureBox();
             ChkMaster = new CheckBox();
             BtnEndRound = new Button();
@@ -179,6 +189,10 @@
             Countries.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridCountry).BeginInit();
             Competition.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)SpnCut3).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)SpnCut2).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)SpnCut1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)SpnFirstKO).BeginInit();
             ((System.ComponentModel.ISupportInitialize)SpnMasterAge).BeginInit();
             ((System.ComponentModel.ISupportInitialize)SpnJuniorAge).BeginInit();
             ((System.ComponentModel.ISupportInitialize)SpnLastTeamRound).BeginInit();
@@ -661,6 +675,14 @@
             // 
             // Competition
             // 
+            Competition.Controls.Add(label31);
+            Competition.Controls.Add(SpnCut3);
+            Competition.Controls.Add(label30);
+            Competition.Controls.Add(SpnCut2);
+            Competition.Controls.Add(label29);
+            Competition.Controls.Add(SpnCut1);
+            Competition.Controls.Add(label28);
+            Competition.Controls.Add(SpnFirstKO);
             Competition.Controls.Add(label4);
             Competition.Controls.Add(SpnMasterAge);
             Competition.Controls.Add(label27);
@@ -691,10 +713,82 @@
             Competition.Text = "Competition";
             Competition.UseVisualStyleBackColor = true;
             // 
+            // label31
+            // 
+            label31.AutoSize = true;
+            label31.Location = new Point(586, 224);
+            label31.Name = "label31";
+            label31.Size = new Size(72, 20);
+            label31.TabIndex = 32;
+            label31.Text = "Third Cut:";
+            // 
+            // SpnCut3
+            // 
+            SpnCut3.Location = new Point(666, 222);
+            SpnCut3.Name = "SpnCut3";
+            SpnCut3.Size = new Size(64, 27);
+            SpnCut3.TabIndex = 31;
+            SpnCut3.Value = new decimal(new int[] { 20, 0, 0, 0 });
+            SpnCut3.ValueChanged += SpnCut3_ValueChanged;
+            // 
+            // label30
+            // 
+            label30.AutoSize = true;
+            label30.Location = new Point(571, 191);
+            label30.Name = "label30";
+            label30.Size = new Size(87, 20);
+            label30.TabIndex = 30;
+            label30.Text = "Second Cut:";
+            // 
+            // SpnCut2
+            // 
+            SpnCut2.Location = new Point(666, 189);
+            SpnCut2.Name = "SpnCut2";
+            SpnCut2.Size = new Size(64, 27);
+            SpnCut2.TabIndex = 29;
+            SpnCut2.Value = new decimal(new int[] { 40, 0, 0, 0 });
+            SpnCut2.ValueChanged += SpnCut2_ValueChanged;
+            // 
+            // label29
+            // 
+            label29.AutoSize = true;
+            label29.Location = new Point(593, 156);
+            label29.Name = "label29";
+            label29.Size = new Size(65, 20);
+            label29.TabIndex = 28;
+            label29.Text = "First Cut:";
+            // 
+            // SpnCut1
+            // 
+            SpnCut1.Location = new Point(666, 156);
+            SpnCut1.Name = "SpnCut1";
+            SpnCut1.Size = new Size(64, 27);
+            SpnCut1.TabIndex = 27;
+            SpnCut1.Value = new decimal(new int[] { 60, 0, 0, 0 });
+            SpnCut1.ValueChanged += SpnCut1_ValueChanged;
+            // 
+            // label28
+            // 
+            label28.AutoSize = true;
+            label28.Location = new Point(566, 125);
+            label28.Name = "label28";
+            label28.Size = new Size(92, 20);
+            label28.TabIndex = 26;
+            label28.Text = "First KO Rnd:";
+            // 
+            // SpnFirstKO
+            // 
+            SpnFirstKO.Location = new Point(666, 123);
+            SpnFirstKO.Name = "SpnFirstKO";
+            SpnFirstKO.Size = new Size(64, 27);
+            SpnFirstKO.TabIndex = 25;
+            SpnFirstKO.Value = new decimal(new int[] { 7, 0, 0, 0 });
+            SpnFirstKO.ValueChanged += SpnFirstKO_ValueChanged;
+            // 
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(364, 187);
+            label4.Location = new Point(339, 187);
             label4.Name = "label4";
             label4.Size = new Size(92, 20);
             label4.TabIndex = 24;
@@ -702,7 +796,7 @@
             // 
             // SpnMasterAge
             // 
-            SpnMasterAge.Location = new Point(471, 185);
+            SpnMasterAge.Location = new Point(446, 185);
             SpnMasterAge.Maximum = new decimal(new int[] { 80, 0, 0, 0 });
             SpnMasterAge.Minimum = new decimal(new int[] { 40, 0, 0, 0 });
             SpnMasterAge.Name = "SpnMasterAge";
@@ -714,7 +808,7 @@
             // label27
             // 
             label27.AutoSize = true;
-            label27.Location = new Point(364, 156);
+            label27.Location = new Point(339, 156);
             label27.Name = "label27";
             label27.Size = new Size(101, 20);
             label27.TabIndex = 22;
@@ -722,7 +816,7 @@
             // 
             // SpnJuniorAge
             // 
-            SpnJuniorAge.Location = new Point(471, 154);
+            SpnJuniorAge.Location = new Point(446, 154);
             SpnJuniorAge.Maximum = new decimal(new int[] { 30, 0, 0, 0 });
             SpnJuniorAge.Minimum = new decimal(new int[] { 14, 0, 0, 0 });
             SpnJuniorAge.Name = "SpnJuniorAge";
@@ -734,7 +828,7 @@
             // label24
             // 
             label24.AutoSize = true;
-            label24.Location = new Point(340, 123);
+            label24.Location = new Point(315, 123);
             label24.Name = "label24";
             label24.Size = new Size(125, 20);
             label24.TabIndex = 20;
@@ -742,7 +836,7 @@
             // 
             // SpnLastTeamRound
             // 
-            SpnLastTeamRound.Location = new Point(471, 121);
+            SpnLastTeamRound.Location = new Point(446, 121);
             SpnLastTeamRound.Name = "SpnLastTeamRound";
             SpnLastTeamRound.Size = new Size(64, 27);
             SpnLastTeamRound.TabIndex = 19;
@@ -751,7 +845,7 @@
             // label25
             // 
             label25.AutoSize = true;
-            label25.Location = new Point(326, 222);
+            label25.Location = new Point(301, 222);
             label25.Name = "label25";
             label25.Size = new Size(139, 20);
             label25.TabIndex = 18;
@@ -759,7 +853,7 @@
             // 
             // SpnRoundsCompleted
             // 
-            SpnRoundsCompleted.Location = new Point(471, 220);
+            SpnRoundsCompleted.Location = new Point(446, 220);
             SpnRoundsCompleted.Maximum = new decimal(new int[] { 12, 0, 0, 0 });
             SpnRoundsCompleted.Name = "SpnRoundsCompleted";
             SpnRoundsCompleted.Size = new Size(64, 27);
@@ -769,7 +863,7 @@
             // label20
             // 
             label20.AutoSize = true;
-            label20.Location = new Point(293, 192);
+            label20.Location = new Point(268, 192);
             label20.Name = "label20";
             label20.Size = new Size(34, 20);
             label20.TabIndex = 16;
@@ -778,7 +872,7 @@
             // label19
             // 
             label19.AutoSize = true;
-            label19.Location = new Point(39, 121);
+            label19.Location = new Point(14, 121);
             label19.Name = "label19";
             label19.Size = new Size(131, 20);
             label19.TabIndex = 15;
@@ -786,7 +880,7 @@
             // 
             // SpnFirstPilotNumber
             // 
-            SpnFirstPilotNumber.Location = new Point(176, 119);
+            SpnFirstPilotNumber.Location = new Point(151, 119);
             SpnFirstPilotNumber.Maximum = new decimal(new int[] { 1000, 0, 0, 0 });
             SpnFirstPilotNumber.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             SpnFirstPilotNumber.Name = "SpnFirstPilotNumber";
@@ -798,7 +892,7 @@
             // label18
             // 
             label18.AutoSize = true;
-            label18.Location = new Point(72, 154);
+            label18.Location = new Point(47, 154);
             label18.Name = "label18";
             label18.Size = new Size(98, 20);
             label18.TabIndex = 13;
@@ -806,7 +900,7 @@
             // 
             // SpnWindHistory
             // 
-            SpnWindHistory.Location = new Point(176, 152);
+            SpnWindHistory.Location = new Point(151, 152);
             SpnWindHistory.Maximum = new decimal(new int[] { 60, 0, 0, 0 });
             SpnWindHistory.Name = "SpnWindHistory";
             SpnWindHistory.Size = new Size(111, 27);
@@ -817,15 +911,15 @@
             // label17
             // 
             label17.AutoSize = true;
-            label17.Location = new Point(7, 187);
+            label17.Location = new Point(20, 187);
             label17.Name = "label17";
-            label17.Size = new Size(163, 20);
+            label17.Size = new Size(125, 20);
             label17.TabIndex = 11;
-            label17.Text = "Maximum Wind Speed:";
+            label17.Text = "Max Wind Speed:";
             // 
             // SpnMaxWindSpeed
             // 
-            SpnMaxWindSpeed.Location = new Point(176, 185);
+            SpnMaxWindSpeed.Location = new Point(151, 185);
             SpnMaxWindSpeed.Maximum = new decimal(new int[] { 20, 0, 0, 0 });
             SpnMaxWindSpeed.Name = "SpnMaxWindSpeed";
             SpnMaxWindSpeed.Size = new Size(111, 27);
@@ -853,7 +947,7 @@
             // label15
             // 
             label15.AutoSize = true;
-            label15.Location = new Point(90, 220);
+            label15.Location = new Point(65, 220);
             label15.Name = "label15";
             label15.Size = new Size(80, 25);
             label15.TabIndex = 7;
@@ -863,7 +957,7 @@
             // SpnMaxScore
             // 
             SpnMaxScore.Increment = new decimal(new int[] { 10, 0, 0, 0 });
-            SpnMaxScore.Location = new Point(176, 218);
+            SpnMaxScore.Location = new Point(151, 218);
             SpnMaxScore.Maximum = new decimal(new int[] { 30000, 0, 0, 0 });
             SpnMaxScore.Name = "SpnMaxScore";
             SpnMaxScore.Size = new Size(111, 27);
@@ -874,7 +968,7 @@
             // label13
             // 
             label13.AutoSize = true;
-            label13.Location = new Point(332, 255);
+            label13.Location = new Point(307, 255);
             label13.Name = "label13";
             label13.Size = new Size(133, 20);
             label13.TabIndex = 3;
@@ -883,7 +977,7 @@
             // label11
             // 
             label11.AutoSize = true;
-            label11.Location = new Point(91, 253);
+            label11.Location = new Point(66, 253);
             label11.Name = "label11";
             label11.Size = new Size(79, 20);
             label11.TabIndex = 2;
@@ -891,7 +985,7 @@
             // 
             // SpnNumToScore
             // 
-            SpnNumToScore.Location = new Point(471, 253);
+            SpnNumToScore.Location = new Point(446, 253);
             SpnNumToScore.Maximum = new decimal(new int[] { 7, 0, 0, 0 });
             SpnNumToScore.Name = "SpnNumToScore";
             SpnNumToScore.Size = new Size(64, 27);
@@ -901,7 +995,7 @@
             // 
             // SpnMaxTeamSize
             // 
-            SpnMaxTeamSize.Location = new Point(176, 251);
+            SpnMaxTeamSize.Location = new Point(151, 251);
             SpnMaxTeamSize.Maximum = new decimal(new int[] { 7, 0, 0, 0 });
             SpnMaxTeamSize.Name = "SpnMaxTeamSize";
             SpnMaxTeamSize.Size = new Size(111, 27);
@@ -911,6 +1005,7 @@
             // 
             // Setup
             // 
+            Setup.Controls.Add(ChkKnockout);
             Setup.Controls.Add(ChkPlotWind);
             Setup.Controls.Add(Compass);
             Setup.Controls.Add(ChkLogWindHistory);
@@ -941,6 +1036,17 @@
             Setup.Text = "Setup";
             Setup.UseVisualStyleBackColor = true;
             Setup.Click += Setup_Click;
+            // 
+            // ChkKnockout
+            // 
+            ChkKnockout.AutoSize = true;
+            ChkKnockout.Location = new Point(637, 162);
+            ChkKnockout.Name = "ChkKnockout";
+            ChkKnockout.Size = new Size(117, 24);
+            ChkKnockout.TabIndex = 36;
+            ChkKnockout.Text = "No Knockout";
+            ChkKnockout.UseVisualStyleBackColor = true;
+            ChkKnockout.CheckedChanged += ChkKnockout_CheckedChanged;
             // 
             // ChkPlotWind
             // 
@@ -1017,7 +1123,7 @@
             // ChkCompType
             // 
             ChkCompType.AutoSize = true;
-            ChkCompType.Location = new Point(624, 139);
+            ChkCompType.Location = new Point(637, 109);
             ChkCompType.Name = "ChkCompType";
             ChkCompType.Size = new Size(61, 24);
             ChkCompType.TabIndex = 26;
@@ -1028,7 +1134,7 @@
             // ChkDrawByPilot
             // 
             ChkDrawByPilot.AutoSize = true;
-            ChkDrawByPilot.Location = new Point(624, 166);
+            ChkDrawByPilot.Location = new Point(637, 136);
             ChkDrawByPilot.Name = "ChkDrawByPilot";
             ChkDrawByPilot.Size = new Size(120, 24);
             ChkDrawByPilot.TabIndex = 24;
@@ -1181,6 +1287,7 @@
             // 
             // Scoring
             // 
+            Scoring.Controls.Add(BtnApplyKnockout);
             Scoring.Controls.Add(PicNation);
             Scoring.Controls.Add(ChkMaster);
             Scoring.Controls.Add(BtnEndRound);
@@ -1217,6 +1324,16 @@
             Scoring.Text = "Scoring";
             Scoring.UseVisualStyleBackColor = true;
             // 
+            // BtnApplyKnockout
+            // 
+            BtnApplyKnockout.Location = new Point(643, 275);
+            BtnApplyKnockout.Name = "BtnApplyKnockout";
+            BtnApplyKnockout.Size = new Size(94, 29);
+            BtnApplyKnockout.TabIndex = 39;
+            BtnApplyKnockout.Text = "Apply KO";
+            BtnApplyKnockout.UseVisualStyleBackColor = true;
+            BtnApplyKnockout.Click += BtnApplyKnockout_Click;
+            // 
             // PicNation
             // 
             PicNation.Location = new Point(300, 132);
@@ -1238,7 +1355,7 @@
             // 
             // BtnEndRound
             // 
-            BtnEndRound.Location = new Point(574, 275);
+            BtnEndRound.Location = new Point(543, 275);
             BtnEndRound.Name = "BtnEndRound";
             BtnEndRound.Size = new Size(94, 29);
             BtnEndRound.TabIndex = 36;
@@ -1523,6 +1640,10 @@
             ((System.ComponentModel.ISupportInitialize)dataGridCountry).EndInit();
             Competition.ResumeLayout(false);
             Competition.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)SpnCut3).EndInit();
+            ((System.ComponentModel.ISupportInitialize)SpnCut2).EndInit();
+            ((System.ComponentModel.ISupportInitialize)SpnCut1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)SpnFirstKO).EndInit();
             ((System.ComponentModel.ISupportInitialize)SpnMasterAge).EndInit();
             ((System.ComponentModel.ISupportInitialize)SpnJuniorAge).EndInit();
             ((System.ComponentModel.ISupportInitialize)SpnLastTeamRound).EndInit();
@@ -1656,7 +1777,6 @@
         private ToolStripMenuItem judgesDisplayToolStripMenuItem;
         private ToolStripMenuItem ViewToolStripMenuItem1;
         private ToolStripMenuItem setupToolStripMenuItem1;
-        private CheckBox ChkDrawByPilot;
         private DataGridViewTextBoxColumn PilotNumber;
         private DataGridViewTextBoxColumn PilotName;
         private DataGridViewTextBoxColumn Gender;
@@ -1678,5 +1798,16 @@
         private CheckBox ChkLogWindHistory;
         private CompassControl Compass;
         private CheckBox ChkPlotWind;
+        private CheckBox ChkKnockout;
+        private Label label29;
+        public NumericUpDown SpnCut1;
+        private Label label28;
+        public NumericUpDown SpnFirstKO;
+        private Label label31;
+        public NumericUpDown SpnCut3;
+        private Label label30;
+        public NumericUpDown SpnCut2;
+        private Button BtnApplyKnockout;
+        public CheckBox ChkDrawByPilot;
     }
 }
