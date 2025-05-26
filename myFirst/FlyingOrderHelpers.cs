@@ -175,10 +175,10 @@ namespace myFirst
                 }
                 shtIndStand.Cells[i + StartRow, IS.Name].Value = pilots[i].Name;
                 shtIndStand.Cells[i + StartRow, IS.Team].Value = pilots[i].Team;
-                shtIndStand.Cells[i + StartRow, IS.Nation].Value = pilots[i].Nation;
-                shtIndStand.Cells[i + StartRow, IS.Gender].Value = pilots[i].Gender;
-                shtIndStand.Cells[i + StartRow, IS.Junior].Value = pilots[i].Junior;
-                shtIndStand.Cells[i + StartRow, IS.Master].Value = pilots[i].Master;
+                shtIndStand.Cells[i + StartRow, ISFormat.Nation].Value = pilots[i].Nation;
+                shtIndStand.Cells[i + StartRow, ISFormat.Gender].Value = pilots[i].Gender;
+                shtIndStand.Cells[i + StartRow, ISFormat.Junior].Value = pilots[i].Junior;
+                shtIndStand.Cells[i + StartRow, ISFormat.Master].Value = pilots[i].Master;
             }
         }
 

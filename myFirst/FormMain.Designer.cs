@@ -127,7 +127,6 @@
             Setup = new TabPage();
             ChkKnockout = new CheckBox();
             ChkPlotWind = new CheckBox();
-            Compass = new CompassControl();
             ChkLogWindHistory = new CheckBox();
             TxtWDirection = new TextBox();
             TxtWSpeed = new TextBox();
@@ -157,7 +156,7 @@
             BtnEndRound = new Button();
             txtAMD = new TextBox();
             txtNote = new TextBox();
-            txtScore = new TextBox();
+            TxtScore = new TextBox();
             txtPilotNumber = new TextBox();
             TxtWindDirection = new TextBox();
             TxtWindSpeed = new TextBox();
@@ -180,7 +179,11 @@
             label2 = new Label();
             label1 = new Label();
             theRound = new NumericUpDown();
+            RecalcTeams = new Button();
             tabControl1 = new TabControl();
+            BtnFemaleUpdate = new Button();
+            BtnJuniorUpdate = new Button();
+            CompassControl1 = new CompassControl();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -381,7 +384,7 @@
             // statusBar
             // 
             statusBar.ImageScalingSize = new Size(20, 20);
-            statusBar.Location = new Point(0, 424);
+            statusBar.Location = new Point(0, 522);
             statusBar.Name = "statusBar";
             statusBar.ShowItemToolTips = true;
             statusBar.Size = new Size(824, 22);
@@ -1007,7 +1010,6 @@
             // 
             Setup.Controls.Add(ChkKnockout);
             Setup.Controls.Add(ChkPlotWind);
-            Setup.Controls.Add(Compass);
             Setup.Controls.Add(ChkLogWindHistory);
             Setup.Controls.Add(TxtWDirection);
             Setup.Controls.Add(TxtWSpeed);
@@ -1058,13 +1060,6 @@
             ChkPlotWind.Text = "Don't Plot";
             ChkPlotWind.UseVisualStyleBackColor = true;
             ChkPlotWind.CheckedChanged += ChkPlotWind_CheckedChanged;
-            // 
-            // Compass
-            // 
-            Compass.Location = new Point(499, 6);
-            Compass.Name = "Compass";
-            Compass.Size = new Size(123, 136);
-            Compass.TabIndex = 34;
             // 
             // ChkLogWindHistory
             // 
@@ -1287,13 +1282,14 @@
             // 
             // Scoring
             // 
+            Scoring.Controls.Add(CompassControl1);
             Scoring.Controls.Add(BtnApplyKnockout);
             Scoring.Controls.Add(PicNation);
             Scoring.Controls.Add(ChkMaster);
             Scoring.Controls.Add(BtnEndRound);
             Scoring.Controls.Add(txtAMD);
             Scoring.Controls.Add(txtNote);
-            Scoring.Controls.Add(txtScore);
+            Scoring.Controls.Add(TxtScore);
             Scoring.Controls.Add(txtPilotNumber);
             Scoring.Controls.Add(TxtWindDirection);
             Scoring.Controls.Add(TxtWindSpeed);
@@ -1381,15 +1377,15 @@
             txtNote.TabIndex = 33;
             txtNote.PreviewKeyDown += TxtNote_PreviewKeyDown;
             // 
-            // txtScore
+            // TxtScore
             // 
-            txtScore.AcceptsReturn = true;
-            txtScore.Location = new Point(33, 211);
-            txtScore.Name = "txtScore";
-            txtScore.Size = new Size(61, 27);
-            txtScore.TabIndex = 30;
-            txtScore.KeyPress += TxtScore_KeyPress;
-            txtScore.PreviewKeyDown += TxtScore_PreviewKeyDown;
+            TxtScore.AcceptsReturn = true;
+            TxtScore.Location = new Point(33, 211);
+            TxtScore.Name = "TxtScore";
+            TxtScore.Size = new Size(61, 27);
+            TxtScore.TabIndex = 30;
+            TxtScore.KeyPress += TxtScore_KeyPress;
+            TxtScore.PreviewKeyDown += TxtScore_PreviewKeyDown;
             // 
             // txtPilotNumber
             // 
@@ -1599,6 +1595,16 @@
             theRound.Value = new decimal(new int[] { 1, 0, 0, 0 });
             theRound.ValueChanged += TheRound_ValueChanged;
             // 
+            // RecalcTeams
+            // 
+            RecalcTeams.Location = new Point(26, 440);
+            RecalcTeams.Name = "RecalcTeams";
+            RecalcTeams.Size = new Size(125, 29);
+            RecalcTeams.TabIndex = 40;
+            RecalcTeams.Text = "RecalceTeams";
+            RecalcTeams.UseVisualStyleBackColor = true;
+            RecalcTeams.Click += RecalcTeams_Click;
+            // 
             // tabControl1
             // 
             tabControl1.Controls.Add(Scoring);
@@ -1613,11 +1619,41 @@
             tabControl1.Size = new Size(779, 364);
             tabControl1.TabIndex = 1;
             // 
+            // BtnFemaleUpdate
+            // 
+            BtnFemaleUpdate.Location = new Point(166, 440);
+            BtnFemaleUpdate.Name = "BtnFemaleUpdate";
+            BtnFemaleUpdate.Size = new Size(94, 29);
+            BtnFemaleUpdate.TabIndex = 41;
+            BtnFemaleUpdate.Text = "Female";
+            BtnFemaleUpdate.UseVisualStyleBackColor = true;
+            BtnFemaleUpdate.Click += BtmFemaleUpdate_Click;
+            // 
+            // BtnJuniorUpdate
+            // 
+            BtnJuniorUpdate.Location = new Point(273, 440);
+            BtnJuniorUpdate.Name = "BtnJuniorUpdate";
+            BtnJuniorUpdate.Size = new Size(94, 29);
+            BtnJuniorUpdate.TabIndex = 42;
+            BtnJuniorUpdate.Text = "Junior";
+            BtnJuniorUpdate.UseVisualStyleBackColor = true;
+            BtnJuniorUpdate.Click += BtnJuniorUpdate_Click;
+            // 
+            // CompassControl1
+            // 
+            CompassControl1.Location = new Point(473, 192);
+            CompassControl1.Name = "CompassControl1";
+            CompassControl1.Size = new Size(87, 71);
+            CompassControl1.TabIndex = 40;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(824, 446);
+            ClientSize = new Size(824, 544);
+            Controls.Add(BtnJuniorUpdate);
+            Controls.Add(BtnFemaleUpdate);
+            Controls.Add(RecalcTeams);
             Controls.Add(statusBar);
             Controls.Add(tabControl1);
             Controls.Add(menuStrip1);
@@ -1724,7 +1760,7 @@
         private Button BtnEndRound;
         private TextBox txtAMD;
         private TextBox txtNote;
-        private TextBox txtScore;
+        private TextBox TxtScore;
         private TextBox txtPilotNumber;
         private TextBox TxtWindDirection;
         private TextBox TxtWindSpeed;
@@ -1809,5 +1845,9 @@
         public NumericUpDown SpnCut2;
         private Button BtnApplyKnockout;
         public CheckBox ChkDrawByPilot;
+        private Button RecalcTeams;
+        private Button BtnFemaleUpdate;
+        private Button BtnJuniorUpdate;
+        private CompassControl CompassControl1;
     }
 }

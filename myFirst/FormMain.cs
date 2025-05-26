@@ -70,6 +70,7 @@ namespace myFirst
         private ExcelWorksheet? shtFlyingOrder;
         private ExcelWorksheet? shtScoreHistory;
         private ExcelWorksheet? shtCIVLO;
+        private ExcelWorksheet? shtIndividualRaw;
 
 
         public FormIndStanding frmStanding = new();
@@ -148,7 +149,8 @@ namespace myFirst
                 Interval = 7000,
                 AutoReset = false
             };
-            Compass.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
+
+            CompassControl1.MaxWindSpeed = (double)SpnMaxWindSpeed.Value;
 
 
         }
@@ -225,7 +227,7 @@ namespace myFirst
             if (!FlyingOrderHelpers.ConfirmFlyingOrderRecalculation("by country")) return;
 
             var countries = FlyingOrderHelpers.LoadCountries(shtCountry!).OrderBy(c => c.Draw).ToList();
-            var pilots = FlyingOrderHelpers.LoadPilots(shtPilots!,ChkDrawByPilot.Checked).OrderBy(p => p.Team).ThenBy(p => p.TeamPos).ToList();
+            var pilots = FlyingOrderHelpers.LoadPilots(shtPilots!, ChkDrawByPilot.Checked).OrderBy(p => p.Team).ThenBy(p => p.TeamPos).ToList();
 
             var orderedPilots = FlyingOrderHelpers.GenerateFlyingOrderByCountry(countries, pilots, (int)SpnMaxTeamSize.Value);
 
@@ -483,7 +485,7 @@ namespace myFirst
 
                 Invoke(() =>
                 {
-                    txtScore.Text = score.ToString(); // ✅ actual score
+                    TxtScore.Text = score.ToString(); // ✅ actual score
                     frmJudgeDisplay.TxtJScore.Text = score.ToString();
                     frmJudgeDisplay.CtrlJudgePad.ClearAllShades();
                     frmJudgeDisplay.CtrlJudgePad.ShadeArea((int)zone); // ✅ shade raw zone
@@ -644,8 +646,8 @@ namespace myFirst
                 frmStanding.DgStanding["PilotName", gridRow].Value = shtIndStand.Cells[r, IS.Name].Value?.ToString() ?? "";
                 frmStanding.DgStanding["Country", gridRow].Value = shtIndStand.Cells[r, IS.Team].Value?.ToString() ?? "";
                 frmStanding.DgStanding["Team", gridRow].Value = shtIndStand.Cells[r, IS.Team].Value?.ToString() ?? "";
-                frmStanding.DgStanding["Female", gridRow].Value = shtIndStand.Cells[r, IS.Gender].Value?.ToString() ?? "";
-                frmStanding.DgStanding["Junior", gridRow].Value = shtIndStand.Cells[r, IS.Junior].Value?.ToString() ?? "";
+                frmStanding.DgStanding["Female", gridRow].Value = shtIndStand.Cells[r, ISFormat.Gender].Value?.ToString() ?? "";
+                frmStanding.DgStanding["Junior", gridRow].Value = shtIndStand.Cells[r, ISFormat.Junior].Value?.ToString() ?? "";
 
                 if (shtIndStand.Cells[r, IS.Score].Value != null)
                     frmStanding.DgStanding["Score", gridRow].Value = shtIndStand.Cells[r, IS.Score].Value;
@@ -655,9 +657,9 @@ namespace myFirst
                 {
                     var value = shtIndStand.Cells[r, colIndex].Value;
 
-                    if (value != null && int.TryParse(value.ToString(), out int score))
+                    if (value != null)
                     {
-                        frmStanding.DgStanding[$"R{round}", gridRow].Value = score;
+                        frmStanding.DgStanding[$"R{round}", gridRow].Value = value.ToString();
                     }
                 }
 
@@ -918,6 +920,7 @@ namespace myFirst
             shtFlyingOrder = GetSheet("Order");
             shtScoreHistory = GetSheet("Scores");
             shtCIVLO = GetSheet("RptOCIVL");
+            shtIndividualRaw = GetSheet("IndividualRaw");
         }
 
         private ExcelWorksheet? GetSheet(string sheetName)
@@ -980,17 +983,32 @@ namespace myFirst
                 return;
             }
 
-            if (!HasPilotFlown(rowNumber))
+            
+            int round = Convert.ToInt32(theRound.Value);
+
+            if (!HasPilotFlownInRaw(targetPilot, round))
             {
                 if (shtFlyingOrder != null)
                     GetPilot(shtF: shtFlyingOrder);
-                txtScore.Focus();
+                TxtScore.Focus();
             }
             else
             {
                 MessageBox.Show("Pilot has already flown this round!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 txtPilotNumber.Clear();
             }
+        }
+        private bool HasPilotFlownInRaw(int pilotID, int round)
+        {
+            if (shtIndividualRaw == null)
+                return false;
+
+            int row = FindPilotRowInSheet(pilotID, shtIndividualRaw);
+            if (row <= 0)
+                return false;
+
+            var scoreValue = shtIndividualRaw.Cells[row, IS.Score + round]?.Value?.ToString()?.Trim();
+            return !string.IsNullOrWhiteSpace(scoreValue);
         }
 
         private bool TryGetPilotRow(int pilotNumber, out int rowNumber)
@@ -1008,7 +1026,13 @@ namespace myFirst
             rowNumber = -1;
             return false;
         }
+        private bool IsPilotDNQ(int rowNumber)
+        {
+            int roundColumn = 7 + Convert.ToInt32(theRound.Value);
+            var cellValue = frmStanding.DgStanding[roundColumn, rowNumber]?.Value?.ToString()?.Trim().ToUpperInvariant();
 
+            return cellValue == "DNQ";
+        }
         private bool HasPilotFlown(int rowNumber)
         {
             int roundColumn = 7 + Convert.ToInt32(theRound.Value);
@@ -1051,14 +1075,23 @@ namespace myFirst
         {
             if (e.KeyCode == Keys.Enter)
             {
-                //check pilot number
-                if (txtScore.Text.Length >= 1)
+                if (TxtScore.Text.Length >= 1)
                 {
+                    int pilotId = Convert.ToInt32(txtPilotNumber.Text);
+                    int round = Convert.ToInt32(theRound.Value);
+
+                    //if (!chkReFlight.Checked && !IsPilotQualified(pilotId, round))
+                    //{
+                    //    MessageBox.Show("Pilot is DNQ and not qualified to fly.", "Not Qualified", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    //    TxtScore.Clear();
+                    //    return;
+                    //}
+
                     if (!chkReFlight.Checked)
                     {
                         frmLanding.PadLS.ClearAllShades();
                         frmJudgeDisplay.CtrlJudgePad.ClearAllShades();
-                        ProcessAMDCode(Convert.ToInt32(txtScore.Text));
+                        ProcessAMDCode(Convert.ToInt32(TxtScore.Text));
                         UpdateScore();
                         if (!string.IsNullOrEmpty(txtCountry.Text)
                             && !txtCountry.Text.StartsWith("Indiv"))
@@ -1072,6 +1105,7 @@ namespace myFirst
                         if (shtFlyingOrder != null)
                             UpdateLandingScore(shtF: shtFlyingOrder);
                     }
+
                     UpdateScoreDatabase();
                     if (ChkScoreBoard.Checked)
                     {
@@ -1080,10 +1114,11 @@ namespace myFirst
                         string TfileName = Path.Combine(TxtScrBrdFolder.Text, Path.GetFileName(TxtDataFile.Text));
                         File.Copy(TxtDataFile.Text, TfileName, true);
                     }
+
                     txtPilotNumber.Clear();
                     txtPilotName.Clear();
                     txtCountry.Clear();
-                    txtScore.Clear();
+                    TxtScore.Clear();
                     chkFemale.Checked = false;
                     chkJunior.Checked = false;
                     ChkMaster.Checked = false;
@@ -1091,11 +1126,15 @@ namespace myFirst
                     txtNote.Clear();
                     comboStatus.Text = "Normal";
                     txtPilotNumber.Focus();
-
                 }
-                else { txtScore.Clear(); }
+                else
+                {
+                    TxtScore.Clear();
+                }
             }
+
         }
+        
         private void ProcessAMDCode(int score)
         {
             if (score < 16 && RadPat.Checked)
@@ -1142,8 +1181,8 @@ namespace myFirst
 
             frmLanding.TxtLSPilot.Text = txtPilotName.Text;
             frmLanding.TxtLSNation.Text = txtCountry.Text;
-            frmLanding.TxtLSScore.Text = txtScore.Text;
-            frmJudgeDisplay.TxtJScore.Text = txtScore.Text;
+            frmLanding.TxtLSScore.Text = TxtScore.Text;
+            frmJudgeDisplay.TxtJScore.Text = TxtScore.Text;
 
             int r = 3;
             int maxRows = shtF.Dimension?.End.Row ?? 1000; // fallback in case Dimension is null
@@ -1197,7 +1236,8 @@ namespace myFirst
         {
             int pilotID = Convert.ToInt32(txtPilotNumber.Text);
             int round = Convert.ToInt32(theRound.Value);
-            int newScore = Convert.ToInt32(txtScore.Text);
+            int newScore = Convert.ToInt32(TxtScore.Text);
+            string pilotIdStr = pilotID.ToString();
 
             // --- Update Form ---
             int formRow = FindPilotRowInForm(pilotID);
@@ -1207,11 +1247,143 @@ namespace myFirst
             int totalScore = CalculateTotalScore(scores, round);
             UpdateFormScores(formRow, totalScore);
 
-            // --- Update Excel Sheet ---
-            int sheetRow = FindPilotRowInSheet(pilotID);
-            UpdateSheetScores(sheetRow, round, newScore, totalScore);
+            // --- Always update IndividualRaw ---
+            int rawRow = FindPilotRowInSheet(pilotID, shtIndividualRaw!);
+            if (rawRow > 0)
+            {
+                shtIndividualRaw!.Cells[rawRow, IS.Score + round].Value = newScore;
+            }
+
+            // --- Check Knockout Freeze Logic ---
+            int sheetRow = FindPilotRowInSheet(pilotID, shtIndStand!);
+            bool freezeIndividualScore = false;
+
+            if (ChkKnockout.Checked && round > 6)
+            {
+                bool isFemale = chkFemale.Checked;
+                bool isJunior = chkJunior.Checked;
+
+                var processor = new KnockoutProcessor(
+                    shtIndStand!, shtFStanding!, shtJStanding!,
+                    shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtCountry!
+                );
+
+                // Avoid running ApplyKnockout() redundantly in production
+                var topOverallIDs = processor
+                    .GetTopNPilotIDs(new ISFormat(), shtIndStand!, GetCutoffForRound(round));
+                bool isQualifiedOverall = topOverallIDs.Contains(pilotIdStr);
+
+                if ((isFemale || isJunior) && !isQualifiedOverall)
+                {
+                    freezeIndividualScore = true;
+                }
+            }
+
+            // --- Update IndividualStanding only if individually qualified ---
+            if (IsPilotIndividuallyQualified(pilotID, round))
+            {
+                if (sheetRow > 0)
+                {
+                    shtIndStand!.Cells[sheetRow, IS.Score + round].Value = newScore;
+                    shtIndStand!.Cells[sheetRow, IS.Score].Value = totalScore;
+                }
+            }
+
+            SaveWorkbook();
+        }
+        private bool IsPilotIndividuallyQualified(int pilotID, int round)
+        {
+            if (shtIndStand == null)
+                return false;
+
+            int row = FindPilotRowInSheet(pilotID, shtIndStand);
+            if (row <= 0)
+                return false;
+
+            var cellValue = shtIndStand.Cells[row, IS.Score + round]?.Value?.ToString()?.Trim();
+            return !string.Equals(cellValue, "DNQ", StringComparison.OrdinalIgnoreCase);
+        }
+        //private bool IsCategoryQualified(int pilotID, int round, ExcelWorksheet sheet, IStandingFormat format)
+        //{
+        //    if (sheet == null) return false;
+
+           // int row = FindPilotRowInSheet(pilotID, sheet, format.PilotID);
+        //    if (row <= 0)
+        //        return false;
+
+        //    var cellValue = sheet.Cells[row, format.Score + round]?.Value?.ToString()?.Trim();
+        //    return !string.Equals(cellValue, "DNQ", StringComparison.OrdinalIgnoreCase);
+       // }
+
+        private int GetCutoffForRound(int round)
+        {
+            if (round <= 6) return int.MaxValue;
+            if (round <= 8) return _settings.CutoffR7R8;
+            if (round <= 10) return _settings.CutoffR9R10;
+            return _settings.CutoffR11R12;
+        }
+        private void WriteScoreToSheet(ExcelWorksheet sheet, int pilotID, int round, int score)
+        {
+            int row = FindPilotRowInSheet(pilotID, sheet);
+            if (row > 0)
+            {
+                sheet.Cells[row, IS.Score + round].Value = score;
+            }
+        }
+        private bool IsPilotQualified(int pilotID, int round)
+        {
+            if (shtIndStand == null || shtIndividualRaw == null)
+                return false;
+
+            int row = FindPilotRowInSheet(pilotID, shtIndStand);
+            if (row <= 0)
+                return false;
+
+            // 1. Is the pilot DNQ?
+            var cellValue = shtIndStand.Cells[row, IS.Score + round]?.Value?.ToString()?.Trim();
+            bool isDNQ = string.Equals(cellValue, "DNQ", StringComparison.OrdinalIgnoreCase);
+
+            if (isDNQ)
+            {
+                // 2. If DNQ, check if pilot has flown (in IndividualRaw)
+                int rawRow = FindPilotRowInSheet(pilotID, shtIndividualRaw);
+                var rawScore = shtIndividualRaw.Cells[rawRow, IS.Score + round]?.Value?.ToString()?.Trim();
+                bool hasFlown = !string.IsNullOrWhiteSpace(rawScore);
+
+                if (hasFlown)
+                    return true; // ✅ allow DNQ pilot who has flown
+
+                // 3. Check if pilot is in flying order (team-qualified)
+                return IsPilotInOrderSheet(pilotID);
+            }
+
+            // 4. Not DNQ — always allowed
+            return true;
         }
 
+        private bool IsPilotInOrderSheet(int pilotID)
+        {
+            for (int r = 3; shtFlyingOrder?.Cells[r, FO.PilotID]?.Value != null; r++)
+            {
+                if (int.TryParse(shtFlyingOrder.Cells[r, FO.PilotID]?.ToString(), out int id) && id == pilotID)
+                    return true;
+            }
+            return false;
+        }
+        private int FindPilotRowInSheet(int pilotID, ExcelWorksheet sheet)
+        {
+            int row = EXCEL_START_ROW;
+            while (sheet?.Cells[row, IS.PilotID]?.Value != null)
+            {
+                if (int.TryParse(sheet.Cells[row, IS.PilotID].Value?.ToString(), out int id) && id == pilotID)
+                    return row;
+
+                row++;
+                if (row > MAX_EXCEL_ROWS)
+                    break;
+            }
+            return -1;
+        }
         private int FindPilotRowInForm(int pilotID)
         {
             int row = 0;
@@ -1363,7 +1535,7 @@ namespace myFirst
 
         private void WriteScoreInfo(int row)
         {
-            if (int.TryParse(txtScore.Text, out int score))
+            if (int.TryParse(TxtScore.Text, out int score))
                 shtScoreHistory!.Cells[row, 7].Value = score;
         }
 
@@ -1440,7 +1612,7 @@ namespace myFirst
 
         private ScoreRecord CreateScoreRecord()
         {
-            string scoreValue = chkReFlight.Checked ? "Reflight" : txtScore.Text;
+            string scoreValue = chkReFlight.Checked ? "Reflight" : TxtScore.Text;
 
             return new ScoreRecord
             {
@@ -1454,19 +1626,19 @@ namespace myFirst
         #endregion
         #region Update Score
         private void UpdateCategoryScore(
-                    bool isChecked,
-                    DataGridView categoryGrid,
-                    dynamic categorySheet,
-                    int[] columnOffsets, // [categoryGridOffset, mainGridOffset]
-                    string categoryName)
+    bool isChecked,
+    DataGridView categoryGrid,
+    dynamic categorySheet,
+    int[] columnOffsets, // [categoryGridOffset, mainGridOffset]
+    string categoryName)
         {
             if (!isChecked) return;
 
             int pilotID = Convert.ToInt32(txtPilotNumber.Text);
             int round = Convert.ToInt32(theRound.Value);
-            int score = Convert.ToInt32(txtScore.Text);
+            int score = Convert.ToInt32(TxtScore.Text);
 
-            // Find pilot in category grid
+            // --- Find pilot in category grid ---
             int catRow = 0;
             while (Convert.ToInt32(categoryGrid[1, catRow].Value) != pilotID)
             {
@@ -1475,7 +1647,7 @@ namespace myFirst
                     throw new Exception($"{categoryName} standing: pilot not found.");
             }
 
-            // Find pilot in main grid
+            // --- Find pilot in main grid ---
             int mainRow = 0;
             while (Convert.ToInt32(frmStanding.DgStanding[1, mainRow].Value) != pilotID)
             {
@@ -1484,29 +1656,43 @@ namespace myFirst
                     throw new Exception("Main standing: pilot not found.");
             }
 
-            // Copy round scores from main to category grid
+            // --- Copy round scores from main to category grid ---
             for (int i = 0; i < 12; i++)
             {
                 categoryGrid[columnOffsets[0] + i, catRow].Value =
                     frmStanding.DgStanding[columnOffsets[1] + i, mainRow].Value;
             }
 
-            // Update Excel sheet
+            // --- Find and optionally update Excel sheet if not DNQ ---
             int sheetRow = 3;
             while (categorySheet?.Cells[sheetRow, FS.PilotID].Value != null)
             {
                 if (Convert.ToInt32(categorySheet.Cells[sheetRow, FS.PilotID].Value) == pilotID)
                 {
-                    categorySheet.Cells[sheetRow, FS.Score + round].Value = score;
-                    categorySheet.Cells[sheetRow, FS.Score].Value = frmStanding.DgStanding["Score", mainRow].Value;
-                    SaveWorkbook();
+                    var scoreCell = categorySheet.Cells[sheetRow, FS.Score + round]?.Value?.ToString()?.Trim();
+                    bool isDNQ = string.Equals(scoreCell, "DNQ", StringComparison.OrdinalIgnoreCase);
+
+                    if (!isDNQ)
+                    {
+                        categorySheet.Cells[sheetRow, FS.Score + round].Value = score;
+                        categorySheet.Cells[sheetRow, FS.Score].Value = frmStanding.DgStanding["Score", mainRow].Value;
+                        SaveWorkbook();
+                    }
+                    else
+                    {
+                        // Optional: log or notify skip
+                        Debug.WriteLine($"Skipped writing score for DNQ pilot {pilotID} in {categoryName} category.");
+                    }
+
                     break;
                 }
+
                 sheetRow++;
                 if (sheetRow > 1000)
                     throw new Exception($"{categoryName} Excel sheet: pilot not found.");
             }
         }
+
 
         private void UpdateTeamScore()
         {
@@ -1517,25 +1703,38 @@ namespace myFirst
                 MessageBox.Show("Required data sheets or controls are not loaded.");
                 return;
             }
+
             var processor = new KnockoutProcessor(
                 shtIndStand, shtFStanding, shtJStanding,
                 shtTeamStanding, shtFlyingOrder, shtPilots, shtCountry
             );
+
             try
             {
-                // 🛡️ Knockout check
-                if (ChkKnockout.Checked && theRound.Value > 6)
+                int round = Convert.ToInt32(theRound.Value);
+                string teamAbbrev = txtCountry.Text.Trim();
+                string? fullTeamName = GetFullTeamNameFromAbbreviation(teamAbbrev);
+                if (string.IsNullOrWhiteSpace(fullTeamName))
+                    return;
+
+                // 🛑 KO Freeze Logic: After R6, only top 6 teams may score
+                if (ChkKnockout.Checked && round > 6)
                 {
                     var top6Teams = processor.GetTop6Teams();
-                    string teamName = txtCountry.Text.Trim();
-
-                    if (!top6Teams.Contains(teamName))
+                    if (!top6Teams.Contains(fullTeamName))
                     {
-                        // 🔒 Team has been knocked out — do not update
-                        return;
+                        int teamRow = FindTeamRowInSheet(fullTeamName);
+                        if (teamRow > 0)
+                        {
+                            shtTeamStanding.Cells[teamRow, TS.Score + round].Value = "DNQ";
+                            SaveWorkbook();  // Optional: Save after marking
+                        }
+
+                        return; // ❌ Do not update score for frozen team
                     }
                 }
 
+                // ✅ Proceed for qualified team
                 int calculatedScore = CalculateTeamScore();
                 int dgPos = UpdateTeamStanding(calculatedScore);
                 UpdateSpreadsheet(calculatedScore, dgPos);
@@ -1546,6 +1745,30 @@ namespace myFirst
             }
         }
 
+        private int FindTeamRowInSheet(string teamName)
+        {
+            for (int r = 3; shtTeamStanding?.Cells[r, TS.Team]?.Value != null; r++)
+            {
+                if (GetCellText(shtTeamStanding, r, TS.Team)
+                    .Equals(teamName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return r;
+                }
+            }
+            return -1;
+        }
+        private string? GetFullTeamNameFromAbbreviation(string abbrev)
+        {
+            var map = new KnockoutProcessor(
+                shtIndStand!, shtFStanding!, shtJStanding!,
+                shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtCountry!
+            ).LoadTeamNameMap();
+
+            if (map.TryGetValue(abbrev, out string? fullName))
+                return fullName;
+
+            return null;
+        }
         private int CalculateTeamScore()
         {
             int round = Convert.ToInt32(theRound.Value);
@@ -1583,9 +1806,14 @@ namespace myFirst
             int totalScore = 0;
             int gridRow = -1;
 
+            string abbrev = txtCountry.Text.Trim();
+            string? fullTeamName = GetFullTeamNameFromAbbreviation(abbrev);
+            if (string.IsNullOrWhiteSpace(fullTeamName))
+                return -1;
+
             for (int i = 0; i < frmTStanding.dgTeamStanding.RowCount; i++)
             {
-                if (frmTStanding.dgTeamStanding["Country", i]?.Value?.ToString() == txtCountry.Text)
+                if (frmTStanding.dgTeamStanding["Country", i]?.Value?.ToString() == fullTeamName)
                 {
                     frmTStanding.dgTeamStanding[ROUND_COLUMN_OFFSET + round, i].Value = calculatedScore;
 
@@ -1608,6 +1836,10 @@ namespace myFirst
             return gridRow;
         }
 
+
+        private static string GetCellText(ExcelWorksheet sheet, int row, int col) =>
+            sheet?.Cells[row, col]?.Value?.ToString()?.Trim() ?? "";
+
         private void UpdateSpreadsheet(int calculatedScore, int dgPos)
         {
             if (dgPos < 0)
@@ -1616,9 +1848,14 @@ namespace myFirst
             int round = Convert.ToInt32(theRound.Value);
             int row = 3;
 
+            string abbrev = txtCountry.Text.Trim();
+            string? fullTeamName = GetFullTeamNameFromAbbreviation(abbrev);
+            if (string.IsNullOrWhiteSpace(fullTeamName))
+                return;
+
             while (shtTeamStanding?.Cells[row, TS.Team]?.Value?.ToString() != null)
             {
-                if (shtTeamStanding.Cells[row, TS.Team]?.Value?.ToString() == txtCountry.Text)
+                if (shtTeamStanding.Cells[row, TS.Team]?.Value?.ToString() == fullTeamName)
                 {
                     shtTeamStanding.Cells[row, TS.Score + round].Value = calculatedScore;
 
@@ -1634,6 +1871,7 @@ namespace myFirst
                     break;
             }
         }
+
 
         #endregion
         private void TxtScore_KeyPress(object sender, KeyPressEventArgs e)
@@ -1877,16 +2115,16 @@ namespace myFirst
                     MessageBoxIcon.Information
                 );
 
-                txtScore.Focus();
+                TxtScore.Focus();
             }
         }
         private void ChkReFlight_CheckStateChanged(object sender, EventArgs e)
         {
-            txtScore.Focus();
+            TxtScore.Focus();
         }
         private void ComboStatus_TextChanged(object sender, EventArgs e)
         {
-            txtScore.Focus();
+            TxtScore.Focus();
         }
         private void BtnAddCountry_Click(object sender, EventArgs e)
         {
@@ -1966,12 +2204,16 @@ namespace myFirst
                 ShowError($"An error occurred while deleting the country:\n{ex.Message}");
             }
 
-            // Local helpers
-            static void ShowError(string msg) =>
-                MessageBox.Show(msg, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
         }
-
-
+        private static void ShowError(string message)
+        {
+            MessageBox.Show(message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        private static void ShowInfo(string message)
+        {
+            MessageBox.Show(message, "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
         private int FindCountryRow(string countryName)
         {
             if (shtCountry == null)
@@ -2029,16 +2271,16 @@ namespace myFirst
             }
 
             int rowIndex = dataGridPilots.CurrentCell.RowIndex;
-            string? pilotName = dataGridPilots.Rows[rowIndex].Cells[1]?.Value?.ToString();
+            string? pilotIdStr = dataGridPilots.Rows[rowIndex].Cells[0]?.Value?.ToString(); // Adjust column index
 
-            if (string.IsNullOrWhiteSpace(pilotName))
+            if (string.IsNullOrWhiteSpace(pilotIdStr))
             {
-                ShowError("Invalid pilot selected.");
+                ShowError("Invalid pilot selection.");
                 return;
             }
 
             DialogResult confirm = MessageBox.Show(
-                $"Are you sure you want to delete the pilot: {pilotName}?",
+                $"Are you sure you want to delete the pilot with ID: {pilotIdStr}?",
                 "Delete Pilot",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
@@ -2048,58 +2290,53 @@ namespace myFirst
 
             try
             {
-                int sheetRow = FindPilotRow(pilotName);
+                int sheetRow = FindPilotRowByID(pilotIdStr);
 
                 if (sheetRow > 0)
                 {
                     shtPilots.DeleteRow(sheetRow);
                     SaveWorkbook();
                     LoadPilots();
-                    ShowInfo($"Pilot '{pilotName}' deleted successfully.");
+                    ShowInfo($"Pilot ID '{pilotIdStr}' deleted successfully.");
                 }
                 else
                 {
-                    ShowError($"Pilot '{pilotName}' not found in the sheet.");
+                    ShowError($"Pilot ID '{pilotIdStr}' not found in the sheet.");
                 }
             }
             catch (Exception ex)
             {
                 ShowError($"An error occurred while deleting the pilot:\n{ex.Message}");
             }
-
-            // Local helpers
-            void ShowError(string msg) =>
-                MessageBox.Show(msg, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-            void ShowInfo(string msg) =>
-                MessageBox.Show(msg, "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private int FindPilotRow(string pilotName)
+
+        private int FindPilotRowByID(string pilotId)
         {
             if (shtPilots == null)
                 throw new InvalidOperationException("Pilots sheet is not initialized.");
 
-            if (string.IsNullOrWhiteSpace(pilotName))
-                throw new ArgumentException("Pilot name cannot be null or empty.", nameof(pilotName));
+            if (string.IsNullOrWhiteSpace(pilotId))
+                throw new ArgumentException("Pilot ID cannot be null or empty.", nameof(pilotId));
 
-            const int startRow = 3; // Assuming headers are in rows 1–2
-            const int maxRows = 1000; // Prevent infinite loop in corrupted sheets
+            const int startRow = 3;
+            const int maxRows = 1000;
 
             for (int row = startRow; row <= maxRows; row++)
             {
-                var cellValue = shtPilots.Cells[row, Plts.Name]?.Value;
+                var cellValue = shtPilots.Cells[row, Plts.PilotID]?.Value;
                 if (cellValue == null)
                     break;
 
-                string sheetPilotName = cellValue.ToString() ?? string.Empty;
+                string sheetPilotId = cellValue.ToString() ?? string.Empty;
 
-                if (string.Equals(sheetPilotName, pilotName, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(sheetPilotId, pilotId, StringComparison.OrdinalIgnoreCase))
                     return row;
             }
 
-            return -1; // Not found
+            return -1;
         }
+
 
         private void BtnAddJudge_Click(object sender, EventArgs e)
         {
@@ -2826,42 +3063,22 @@ namespace myFirst
                 return;
             }
 
+            COFormat CO = new();
             List<PilotRecord> pilotRecords = [];
             int r = 3;
 
-            // Step 1: Extract data into a list
+            // Step 1: Extract pilot data from IndividualStanding
             while (shtIndStand.Cells[r, IS.PilotID]?.Value != null)
             {
-                var cellValue = shtIndStand.Cells[r, IS.Name]?.Value?.ToString();
-                int p = (!string.IsNullOrEmpty(cellValue)) ? FindPilotRow(cellValue) : -1;
+                string? pilotIdStr = shtIndStand.Cells[r, IS.PilotID]?.Value?.ToString();
+                int? pilotId = int.TryParse(pilotIdStr, out int pidVal) ? pidVal : null;
+                int p = pilotId.HasValue ? FindPilotRowByID(pilotId.Value.ToString()) : -1;
 
-                // Safe conversion for PilotID
-                int? pilotId = null;
-                if (shtIndStand.Cells[r, IS.PilotID]?.Value != null && int.TryParse(shtIndStand.Cells[r, IS.PilotID]?.Value.ToString(), out int parsedPilotID))
-                {
-                    pilotId = parsedPilotID;
-                }
+                double? score = double.TryParse(shtIndStand.Cells[r, IS.Score]?.Value?.ToString(), out double scr) ? scr : null;
 
-                // Safe conversion for Score
-                double? score = null;
-                if (shtIndStand.Cells[r, IS.Score]?.Value != null && double.TryParse(shtIndStand.Cells[r, IS.Score]?.Value.ToString(), out double parsedScore))
-                {
-                    score = parsedScore;
-                }
+                object?[] rounds = [.. IS.Rounds.Select(col => shtIndStand.Cells[r, col]?.Value)];
 
-                // Extract Rounds using a loop for cleaner code
-                object?[] rounds = new object?[12];
-                for (int i = 0; i < rounds.Length; i++)
-                {
-                    rounds[i] = shtIndStand.Cells[r, IS.R1 + i]?.Value;
-                }
-
-                // Safe conversion for CIVLId
-                int? civlId = null;
-                if (shtPilots?.Cells[p, Plts.CIVLId]?.Value != null && int.TryParse(shtPilots.Cells[p, Plts.CIVLId]?.Value.ToString(), out int parsedCIVLId))
-                {
-                    civlId = parsedCIVLId;
-                }
+                int? civlId = (p > 0 && int.TryParse(shtPilots?.Cells[p, Plts.CIVLId]?.Value?.ToString(), out int cId)) ? cId : null;
 
                 pilotRecords.Add(new PilotRecord
                 {
@@ -2880,37 +3097,38 @@ namespace myFirst
                 r++;
             }
 
-            // Step 2: Sort by increasing Score (nulls go last)
+            // Step 2: Sort by score ascending (nulls go last)
             pilotRecords = [.. pilotRecords.OrderBy(p => p.Score ?? double.MaxValue)];
 
-            // Step 3: Assign Ranks
+            // Step 3: Assign ranks
             int rank = 1;
             double? prevScore = null;
             int displayedRank = 1;
 
-            // Step 4: Write sorted data back to shtCIVLO
-            r = 2; // Start writing from row 2
+            // Step 4: Clear existing data
+            for (int row = 2; row < 1000; row++)
+                for (int col = 1; col <= 25; col++)
+                    shtCIVLO.Cells[row, col].Clear();
+
+            // Step 5: Write CIVL report
+            r = 2;
             foreach (var pilot in pilotRecords)
             {
-                // Assign rank: If the score is the same as the previous, keep the same rank
                 if (prevScore != null && pilot.Score == prevScore)
                 {
-                    // Same rank as before
+                    // tie, keep same displayedRank
                 }
                 else
                 {
-                    displayedRank = rank; // New rank for different score
+                    displayedRank = rank;
                 }
 
-                shtCIVLO.Cells[r, 1].Value = displayedRank; // Column A (Rank)
-
+                shtCIVLO.Cells[r, CO.Rank].Value = displayedRank;
                 shtCIVLO.Cells[r, CO.PilotID].Value = pilot.PilotID;
                 shtCIVLO.Cells[r, CO.Score].Value = pilot.Score;
 
-                for (int i = 0; i < pilot.Rounds.Length; i++)
-                {
-                    shtCIVLO.Cells[r, CO.R1 + i].Value = pilot.Rounds[i];
-                }
+                for (int i = 0; i < pilot.Rounds.Length && i < CO.Rounds.Count; i++)
+                    shtCIVLO.Cells[r, CO.Rounds[i]].Value = pilot.Rounds[i];
 
                 shtCIVLO.Cells[r, CO.FName].Value = pilot.FirstName;
                 shtCIVLO.Cells[r, CO.LName].Value = pilot.LastName;
@@ -2920,9 +3138,8 @@ namespace myFirst
                 shtCIVLO.Cells[r, CO.Sponsor].Value = pilot.Sponsor;
                 shtCIVLO.Cells[r, CO.CIVLId].Value = pilot.CIVLId;
 
-                // Update previous score and move to next rank
                 prevScore = pilot.Score;
-                rank++; // Always increment rank count
+                rank++;
                 r++;
             }
 
@@ -2930,12 +3147,15 @@ namespace myFirst
             MessageBox.Show("CIVL Report Created with Rankings.", "CIVL Report", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+
+
         // Class to store pilot data
-        class PilotRecord
+        public class PilotRecord
         {
             public int? PilotID { get; set; }
             public double? Score { get; set; }
             public object?[] Rounds { get; set; } = new object?[12];
+
             public string? FirstName { get; set; }
             public string? LastName { get; set; }
             public string? Nation { get; set; }
@@ -3302,7 +3522,7 @@ namespace myFirst
                 SaveWorkbookHook = SaveWorkbook,
                 LoadAllDataHook = LoadAllData
             };
-            
+
             if (processor == null) return;
 
             int round = (int)theRound.Value;
@@ -3314,7 +3534,7 @@ namespace myFirst
                 _ => 0
             };
 
-            var result = processor.ApplyKnockout(cutoff);
+            var result = processor.ApplyKnockout(cutoff, round);
 
             string icon = result.Success ? "✔" : "⚠";
             Color color = result.Success ? Color.SeaGreen : Color.Firebrick;
@@ -3324,6 +3544,67 @@ namespace myFirst
 
 
         #endregion
+
+
+        private void RecalcTeams_Click(object sender, EventArgs e)
+        {
+            var processor = new KnockoutProcessor(
+                shtIndStand!,
+                shtFStanding!,
+                shtJStanding!,
+                shtTeamStanding!,
+                shtFlyingOrder!,
+                shtPilots!,
+                shtCountry!
+            );
+
+            var teamNameMap = processor.LoadTeamNameMap();
+
+            DebugTools.RecalculateTeamScoresFromIndividualStanding(
+                shtIndStand!,
+                shtTeamStanding!,
+                teamNameMap,
+                12,
+                (int)SpnMaxScore.Value,
+                (int)SpnNumToScore.Value,
+                new ISFormat(),
+                new TSFormat()
+            );
+
+            SaveWorkbook(); // ✅ Save after applying changes
+
+            _ = ToastManager.Show(this, "✅ Team scores recalculated and saved.", 3000, "💾");
+        }
+
+        private void BtmFemaleUpdate_Click(object sender, EventArgs e)
+        {
+            int count = DebugTools.UpdateFemaleStandingFromIndividual(
+    shtIndStand!,
+    shtFStanding!,
+    new myFirst.ISFormat(),
+    new myFirst.FSFormat()
+);
+
+            SaveWorkbook();
+
+            _ = ToastManager.Show(this, $"✅ {count} female pilots updated.", 3000, "♀️");
+
+        }
+
+        private void BtnJuniorUpdate_Click(object sender, EventArgs e)
+        {
+            int count = DebugTools.UpdateJuniorStandingFromIndividual(
+                shtIndStand!,
+                shtJStanding!,
+                new myFirst.ISFormat(),
+                new myFirst.JSFormat()
+            );
+
+            SaveWorkbook();
+
+            _ = ToastManager.Show(this, $"✅ {count} junior pilots updated from Individual sheet.", 3000, "🧒");
+        }
+
     }
     #endregion
 }

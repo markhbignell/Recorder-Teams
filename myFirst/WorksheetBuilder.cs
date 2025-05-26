@@ -182,49 +182,41 @@ namespace myFirst
         public static void CreateIndividualStandingSheet(ExcelPackage package)
         {
             var sheet = package.Workbook.Worksheets.Add("IndividualStanding");
+            ISFormat IS = new();
+
+            // Header Row (Row 2)
             sheet.Cells[2, IS.Rank].Value = "Rank";
-            sheet.Column(1).Width = 5;
             sheet.Cells[2, IS.PilotID].Value = "Pilot #";
             sheet.Cells[2, IS.Name].Value = "Name";
-            sheet.Cells[2, IS.Nation].Value = "Team";
-            sheet.Cells[2, IS.Gender].Value = "Gender";
-            sheet.Cells[2, IS.Junior].Value = "Junior";
-            sheet.Cells[2, IS.Master].Value = "Master";
+            sheet.Cells[2, IS.Team].Value = "Team";
+            sheet.Cells[2, ISFormat.Gender].Value = "Gender";
+            sheet.Cells[2, ISFormat.Junior].Value = "Junior";
+            sheet.Cells[2, ISFormat.Master].Value = "Master";
             sheet.Cells[2, IS.Score].Value = "Score";
-            sheet.Cells[2, IS.R1].Value = "R1";
-            sheet.Cells[2, IS.R2].Value = "R2";
-            sheet.Cells[2, IS.R3].Value = "R3";
-            sheet.Cells[2, IS.R4].Value = "R4";
-            sheet.Cells[2, IS.R5].Value = "R5";
-            sheet.Cells[2, IS.R6].Value = "R6";
-            sheet.Cells[2, IS.R7].Value = "R7";
-            sheet.Cells[2, IS.R8].Value = "R8";
-            sheet.Cells[2, IS.R9].Value = "R9";
-            sheet.Cells[2, IS.R10].Value = "R10";
-            sheet.Cells[2, IS.R11].Value = "R11";
-            sheet.Cells[2, IS.R12].Value = "R12";
+
+            // R1–R12 using loop
+            for (int i = 0; i < IS.Rounds.Count; i++)
+            {
+                int col = IS.Rounds[i];
+                sheet.Cells[2, col].Value = $"R{i + 1}";
+                sheet.Column(col).Width = 5;
+            }
+
+            // Enable filter
             sheet.Cells["B2:T2"].AutoFilter = true;
+
+            // Column widths
+            sheet.Column(1).Width = 5; // A: unused or manual
             sheet.Column(IS.Rank).Width = 7;
-            sheet.Column(IS.Name).Width = 7;
+            sheet.Column(IS.PilotID).Width = 8;
             sheet.Column(IS.Name).Width = 18;
-            sheet.Column(IS.Nation).Width = 10;
-            sheet.Column(IS.Gender).Width = 7;
-            sheet.Column(IS.Junior).Width = 7;
-            sheet.Column(IS.Master).Width = 7;
+            sheet.Column(IS.Team).Width = 10;
+            sheet.Column(ISFormat.Gender).Width = 7;
+            sheet.Column(ISFormat.Junior).Width = 7;
+            sheet.Column(ISFormat.Master).Width = 7;
             sheet.Column(IS.Score).Width = 8;
-            sheet.Column(IS.R1).Width = 5;
-            sheet.Column(IS.R2).Width = 5;
-            sheet.Column(IS.R3).Width = 5;
-            sheet.Column(IS.R4).Width = 5;
-            sheet.Column(IS.R5).Width = 5;
-            sheet.Column(IS.R6).Width = 5;
-            sheet.Column(IS.R7).Width = 5;
-            sheet.Column(IS.R8).Width = 5;
-            sheet.Column(IS.R9).Width = 5;
-            sheet.Column(IS.R10).Width = 5;
-            sheet.Column(IS.R11).Width = 5;
-            sheet.Column(IS.R12).Width = 5;
         }
+
         // CreateTeamStandingSheet
         public static void CreateTeamStandingSheet(ExcelPackage package)
         {
@@ -265,122 +257,96 @@ namespace myFirst
         public static void CreateFemaleStandingSheet(ExcelPackage package)
         {
             var sheet = package.Workbook.Worksheets.Add("FemaleStanding");
+            FSFormat FS = new();
+
             sheet.Cells[2, FS.Rank].Value = "Rank";
             sheet.Cells[2, FS.PilotID].Value = "Pilot #";
             sheet.Cells[2, FS.Name].Value = "Name";
             sheet.Cells[2, FS.Team].Value = "Team";
             sheet.Cells[2, FS.Score].Value = "Score";
-            sheet.Cells[2, FS.R1].Value = "R1";
-            sheet.Cells[2, FS.R2].Value = "R2";
-            sheet.Cells[2, FS.R3].Value = "R3";
-            sheet.Cells[2, FS.R4].Value = "R4";
-            sheet.Cells[2, FS.R5].Value = "R5";
-            sheet.Cells[2, FS.R6].Value = "R6";
-            sheet.Cells[2, FS.R7].Value = "R7";
-            sheet.Cells[2, FS.R8].Value = "R8";
-            sheet.Cells[2, FS.R9].Value = "R9";
-            sheet.Cells[2, FS.R10].Value = "R10";
-            sheet.Cells[2, FS.R11].Value = "R11";
-            sheet.Cells[2, FS.R12].Value = "R12";
+
+            for (int i = 0; i < FS.Rounds.Count; i++)
+            {
+                int col = FS.Rounds[i];
+                sheet.Cells[2, col].Value = $"R{i + 1}";
+                sheet.Column(col).Width = 5;
+            }
+
+            // Apply filter
             sheet.Cells["B2:Q2"].AutoFilter = true;
+
+            // Set general column widths
             sheet.Column(FS.Rank).Width = 7;
             sheet.Column(FS.PilotID).Width = 7;
             sheet.Column(FS.Name).Width = 18;
             sheet.Column(FS.Team).Width = 10;
             sheet.Column(FS.Score).Width = 8;
-            sheet.Column(FS.R1).Width = 5;
-            sheet.Column(FS.R2).Width = 5;
-            sheet.Column(FS.R3).Width = 5;
-            sheet.Column(FS.R4).Width = 5;
-            sheet.Column(FS.R5).Width = 5;
-            sheet.Column(FS.R6).Width = 5;
-            sheet.Column(FS.R7).Width = 5;
-            sheet.Column(FS.R8).Width = 5;
-            sheet.Column(FS.R9).Width = 5;
-            sheet.Column(FS.R10).Width = 5;
-            sheet.Column(FS.R11).Width = 5;
-            sheet.Column(FS.R12).Width = 5;
         }
+
         // CreateJuniorStandingSheet
         public static void CreateJuniorStandingSheet(ExcelPackage package)
         {
             var sheet = package.Workbook.Worksheets.Add("JuniorStanding");
+            JSFormat JS = new();
+
+            // Basic header setup
             sheet.Cells[2, JS.Rank].Value = "Rank";
             sheet.Cells[2, JS.PilotID].Value = "Pilot #";
             sheet.Cells[2, JS.Name].Value = "Name";
             sheet.Cells[2, JS.Team].Value = "Team";
             sheet.Cells[2, JS.Score].Value = "Score";
-            sheet.Cells[2, JS.R1].Value = "R1";
-            sheet.Cells[2, JS.R2].Value = "R2";
-            sheet.Cells[2, JS.R3].Value = "R3";
-            sheet.Cells[2, JS.R4].Value = "R4";
-            sheet.Cells[2, JS.R5].Value = "R5";
-            sheet.Cells[2, JS.R6].Value = "R6";
-            sheet.Cells[2, JS.R7].Value = "R7";
-            sheet.Cells[2, JS.R8].Value = "R8";
-            sheet.Cells[2, JS.R9].Value = "R9";
-            sheet.Cells[2, JS.R10].Value = "R10";
-            sheet.Cells[2, JS.R11].Value = "R11";
-            sheet.Cells[2, JS.R12].Value = "R12";
+
+            // Setup round headers and widths using loop
+            for (int i = 0; i < JS.Rounds.Count; i++)
+            {
+                int col = JS.Rounds[i];
+                sheet.Cells[2, col].Value = $"R{i + 1}";
+                sheet.Column(col).Width = 5;
+            }
+
+            // Autofilter across header range
             sheet.Cells["B2:Q2"].AutoFilter = true;
+
+            // Set general column widths
             sheet.Column(JS.Rank).Width = 7;
             sheet.Column(JS.PilotID).Width = 7;
             sheet.Column(JS.Name).Width = 18;
             sheet.Column(JS.Team).Width = 10;
             sheet.Column(JS.Score).Width = 8;
-            sheet.Column(JS.R1).Width = 5;
-            sheet.Column(JS.R2).Width = 5;
-            sheet.Column(JS.R3).Width = 5;
-            sheet.Column(JS.R4).Width = 5;
-            sheet.Column(JS.R5).Width = 5;
-            sheet.Column(JS.R6).Width = 5;
-            sheet.Column(JS.R7).Width = 5;
-            sheet.Column(JS.R8).Width = 5;
-            sheet.Column(JS.R9).Width = 5;
-            sheet.Column(JS.R10).Width = 5;
-            sheet.Column(JS.R11).Width = 5;
-            sheet.Column(JS.R12).Width = 5;
         }
+
         // CreateMasterStandingSheet
         public static void CreateMasterStandingSheet(ExcelPackage package)
         {
             var sheet = package.Workbook.Worksheets.Add("MasterStanding");
+            MSFormat MS = new();
+
+            // Header columns
             sheet.Cells[2, MS.Rank].Value = "Rank";
             sheet.Cells[2, MS.PilotID].Value = "Pilot #";
             sheet.Cells[2, MS.Name].Value = "Name";
             sheet.Cells[2, MS.Team].Value = "Team";
             sheet.Cells[2, MS.Score].Value = "Score";
-            sheet.Cells[2, MS.R1].Value = "R1";
-            sheet.Cells[2, MS.R2].Value = "R2";
-            sheet.Cells[2, MS.R3].Value = "R3";
-            sheet.Cells[2, MS.R4].Value = "R4";
-            sheet.Cells[2, MS.R5].Value = "R5";
-            sheet.Cells[2, MS.R6].Value = "R6";
-            sheet.Cells[2, MS.R7].Value = "R7";
-            sheet.Cells[2, MS.R8].Value = "R8";
-            sheet.Cells[2, MS.R9].Value = "R9";
-            sheet.Cells[2, MS.R10].Value = "R10";
-            sheet.Cells[2, MS.R11].Value = "R11";
-            sheet.Cells[2, MS.R12].Value = "R12";
+
+            // R1 to R12 headers and column widths
+            for (int i = 0; i < MS.Rounds.Count; i++)
+            {
+                int col = MS.Rounds[i];
+                sheet.Cells[2, col].Value = $"R{i + 1}";
+                sheet.Column(col).Width = 5;
+            }
+
+            // Apply auto-filter
             sheet.Cells["B2:Q2"].AutoFilter = true;
+
+            // Standard column widths
             sheet.Column(MS.Rank).Width = 7;
             sheet.Column(MS.PilotID).Width = 7;
             sheet.Column(MS.Name).Width = 18;
             sheet.Column(MS.Team).Width = 10;
             sheet.Column(MS.Score).Width = 8;
-            sheet.Column(MS.R1).Width = 5;
-            sheet.Column(MS.R2).Width = 5;
-            sheet.Column(MS.R3).Width = 5;
-            sheet.Column(MS.R4).Width = 5;
-            sheet.Column(MS.R5).Width = 5;
-            sheet.Column(MS.R6).Width = 5;
-            sheet.Column(MS.R7).Width = 5;
-            sheet.Column(MS.R8).Width = 5;
-            sheet.Column(MS.R9).Width = 5;
-            sheet.Column(MS.R10).Width = 5;
-            sheet.Column(MS.R11).Width = 5;
-            sheet.Column(MS.R12).Width = 5;
         }
+
         // CreateIndividualReportSheet
         public static void CreateIndividualReportSheet(ExcelPackage package)
         {
@@ -455,6 +421,9 @@ namespace myFirst
         public static void CreateCIVLOverallReportSheet(ExcelPackage package)
         {
             var sheet = package.Workbook.Worksheets.Add("RptOCIVL");
+            COFormat CO = new(); // Create local instance
+
+            // Set fixed headers
             sheet.Cells[2, CO.Rank].Value = "Rank";
             sheet.Cells[2, CO.PilotID].Value = "Pilot #";
             sheet.Cells[2, CO.FName].Value = "First Name";
@@ -464,18 +433,16 @@ namespace myFirst
             sheet.Cells[2, CO.Glider].Value = "Glider";
             sheet.Cells[2, CO.Sponsor].Value = "Sponsor";
             sheet.Cells[2, CO.Score].Value = "Score";
-            sheet.Cells[2, CO.R1].Value = "R1";
-            sheet.Cells[2, CO.R2].Value = "R2";
-            sheet.Cells[2, CO.R3].Value = "R3";
-            sheet.Cells[2, CO.R4].Value = "R4";
-            sheet.Cells[2, CO.R5].Value = "R5";
-            sheet.Cells[2, CO.R6].Value = "R6";
-            sheet.Cells[2, CO.R7].Value = "R7";
-            sheet.Cells[2, CO.R8].Value = "R8";
-            sheet.Cells[2, CO.R9].Value = "R9";
-            sheet.Cells[2, CO.R10].Value = "R10";
-            sheet.Cells[2, CO.R11].Value = "R11";
-            sheet.Cells[2, CO.R12].Value = "R12";
+
+            // Set round headers
+            for (int i = 0; i < CO.Rounds.Count; i++)
+            {
+                int col = CO.Rounds[i];
+                sheet.Cells[2, col].Value = $"R{i + 1}";
+                sheet.Column(col).Width = 5;
+            }
+
+            // Set column widths for fixed columns
             sheet.Column(CO.Rank).Width = 5;
             sheet.Column(CO.PilotID).Width = 7;
             sheet.Column(CO.FName).Width = 18;
@@ -485,23 +452,19 @@ namespace myFirst
             sheet.Column(CO.Glider).Width = 12;
             sheet.Column(CO.Sponsor).Width = 18;
             sheet.Column(CO.Score).Width = 8;
-            sheet.Column(CO.R1).Width = 5;
-            sheet.Column(CO.R2).Width = 5;
-            sheet.Column(CO.R3).Width = 5;
-            sheet.Column(CO.R4).Width = 5;
-            sheet.Column(CO.R5).Width = 5;
-            sheet.Column(CO.R6).Width = 5;
-            sheet.Column(CO.R7).Width = 5;
-            sheet.Column(CO.R8).Width = 5;
-            sheet.Column(CO.R9).Width = 5;
-            sheet.Column(CO.R10).Width = 5;
-            sheet.Column(CO.R11).Width = 5;
-            sheet.Column(CO.R12).Width = 5;
+
+            // Optionally apply autofilter and bold formatting
+            sheet.Cells["B2:V2"].AutoFilter = true;
+            sheet.Cells["B2:V2"].Style.Font.Bold = true;
         }
+
         // CreateCIVLReducedReportSheet
         public static void CreateCIVLReducedReportSheet(ExcelPackage package)
         {
             var sheet = package.Workbook.Worksheets.Add("RptRCIVL");
+            COFormat CO = new(); // Use a local instance for clarity and safety
+
+            // Header row setup
             sheet.Cells[2, CO.Rank].Value = "Rank";
             sheet.Cells[2, CO.PilotID].Value = "Pilot #";
             sheet.Cells[2, CO.FName].Value = "First Name";
@@ -511,6 +474,8 @@ namespace myFirst
             sheet.Cells[2, CO.Glider].Value = "Glider";
             sheet.Cells[2, CO.Sponsor].Value = "Sponsor";
             sheet.Cells[2, CO.Score].Value = "Score";
+
+            // Set column widths
             sheet.Column(CO.Rank).Width = 5;
             sheet.Column(CO.PilotID).Width = 7;
             sheet.Column(CO.FName).Width = 18;
@@ -520,7 +485,12 @@ namespace myFirst
             sheet.Column(CO.Glider).Width = 12;
             sheet.Column(CO.Sponsor).Width = 18;
             sheet.Column(CO.Score).Width = 8;
+
+            // Optional: Apply bold and enable filter
+            sheet.Cells["B2:J2"].Style.Font.Bold = true;
+            sheet.Cells["B2:J2"].AutoFilter = true;
         }
+
     }
 }
 
