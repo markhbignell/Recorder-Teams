@@ -150,6 +150,7 @@
             label3 = new Label();
             ChkAMD = new CheckBox();
             Scoring = new TabPage();
+            CompassControl1 = new CompassControl();
             BtnApplyKnockout = new Button();
             PicNation = new PictureBox();
             ChkMaster = new CheckBox();
@@ -183,7 +184,6 @@
             tabControl1 = new TabControl();
             BtnFemaleUpdate = new Button();
             BtnJuniorUpdate = new Button();
-            CompassControl1 = new CompassControl();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -349,21 +349,21 @@
             // checkToolStripMenuItem
             // 
             checkToolStripMenuItem.Name = "checkToolStripMenuItem";
-            checkToolStripMenuItem.Size = new Size(210, 26);
+            checkToolStripMenuItem.Size = new Size(224, 26);
             checkToolStripMenuItem.Text = "Make Worksheet";
             checkToolStripMenuItem.Click += CheckToolStripMenuItem_Click;
             // 
             // flyingOrderToolStripMenuItem
             // 
             flyingOrderToolStripMenuItem.Name = "flyingOrderToolStripMenuItem";
-            flyingOrderToolStripMenuItem.Size = new Size(210, 26);
+            flyingOrderToolStripMenuItem.Size = new Size(224, 26);
             flyingOrderToolStripMenuItem.Text = "&Flying Order";
             flyingOrderToolStripMenuItem.Click += FlyingOrderToolStripMenuItem_Click;
             // 
             // makeCIVLReportToolStripMenuItem
             // 
             makeCIVLReportToolStripMenuItem.Name = "makeCIVLReportToolStripMenuItem";
-            makeCIVLReportToolStripMenuItem.Size = new Size(210, 26);
+            makeCIVLReportToolStripMenuItem.Size = new Size(224, 26);
             makeCIVLReportToolStripMenuItem.Text = "Make CIVL Report";
             makeCIVLReportToolStripMenuItem.Click += MakeCIVLReportToolStripMenuItem_Click;
             // 
@@ -371,7 +371,7 @@
             // 
             importToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { participantsToolStripMenuItem });
             importToolStripMenuItem.Name = "importToolStripMenuItem";
-            importToolStripMenuItem.Size = new Size(210, 26);
+            importToolStripMenuItem.Size = new Size(224, 26);
             importToolStripMenuItem.Text = "Import";
             // 
             // participantsToolStripMenuItem
@@ -1320,6 +1320,13 @@
             Scoring.Text = "Scoring";
             Scoring.UseVisualStyleBackColor = true;
             // 
+            // CompassControl1
+            // 
+            CompassControl1.Location = new Point(473, 192);
+            CompassControl1.Name = "CompassControl1";
+            CompassControl1.Size = new Size(87, 71);
+            CompassControl1.TabIndex = 40;
+            // 
             // BtnApplyKnockout
             // 
             BtnApplyKnockout.Location = new Point(643, 275);
@@ -1638,13 +1645,6 @@
             BtnJuniorUpdate.Text = "Junior";
             BtnJuniorUpdate.UseVisualStyleBackColor = true;
             BtnJuniorUpdate.Click += BtnJuniorUpdate_Click;
-            // 
-            // CompassControl1
-            // 
-            CompassControl1.Location = new Point(473, 192);
-            CompassControl1.Name = "CompassControl1";
-            CompassControl1.Size = new Size(87, 71);
-            CompassControl1.TabIndex = 40;
             // 
             // MainForm
             // 

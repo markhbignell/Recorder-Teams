@@ -86,7 +86,7 @@ namespace myFirst
                     if (country.TeamSize >= pos)
                     {
                         var pilot = pilots.FirstOrDefault(p =>
-                            p.Team == country.Nation &&
+                            p.Team == country.Name && // ✅ correct
                             p.TeamPos == pos);
 
                         if (pilot != null)
@@ -110,10 +110,10 @@ namespace myFirst
                 int row = i + 3;
                 var pilot = pilots[i];
 
-                // Update the flying order sheet
+                // ✅ Update the flying order sheet
                 UpdateSheet(row, pilot, i + 1, shtFlyingOrder);
 
-                // 🔍 Find the original row in the Pilots sheet using Name and Team
+                // 🔍 Find the matching pilot in the Pilots sheet (by Name and Team)
                 for (int r = 3; shtPilots.Cells[r, Plts.Name].Value != null; r++)
                 {
                     string name = shtPilots.Cells[r, Plts.Name].Value?.ToString()?.Trim() ?? "";
@@ -121,13 +121,25 @@ namespace myFirst
 
                     if (name == pilot.Name?.Trim() && team == pilot.Team?.Trim())
                     {
-                        // ✅ Write the Drawn ID back into the original Pilot row
-                        shtPilots.Cells[r, Plts.PilotID].Value = pilot.Drawn;
+                        var cell = shtPilots.Cells[r, Plts.PilotID];
+
+                        if (int.TryParse(pilot.Drawn, out int pilotId))
+                        {
+                            cell.Style.Numberformat.Format = "0";  // ✅ force numeric format
+                            cell.Value = pilotId;                  // ✅ write as integer
+                        }
+                        else
+                        {
+                            cell.Value = pilot.Drawn;              // fallback if not numeric
+                        }
+
                         break;
                     }
                 }
             }
         }
+
+
 
 
 
@@ -146,15 +158,23 @@ namespace myFirst
         {
             if (sht == null) return;
 
-            for (int i = 0; i < countries.Count; i++)
+            int row = 3;
+            int rank = 1;
+
+            foreach (var country in countries)
             {
-                if (!(countries[i].Name ?? "").StartsWith("Indi"))
+                string name = country.Name?.Trim() ?? "";
+
+                if (!string.IsNullOrWhiteSpace(name) &&
+                    !name.StartsWith("Indi", StringComparison.OrdinalIgnoreCase))
                 {
-                    sht.Cells[i + 3, TS.Rank].Value = i + 1;
-                    sht.Cells[i + 3, TS.Team].Value = countries[i].Name;
+                    sht.Cells[row, TS.Rank].Value = rank++;
+                    sht.Cells[row, TS.Team].Value = name;
+                    row++; // only increment row if we write a value
                 }
             }
         }
+
 
 
         public static void UpdateIndividualStandings(
@@ -171,44 +191,80 @@ namespace myFirst
             {
                 var pilot = pilots[i];
                 string pilotIdValue = cat1 ? (i + 1).ToString() : pilot.Drawn ?? (i + 1).ToString();
+                int row = i + StartRow;
 
                 // -- Update IndividualStanding --
-                shtIndStand.Cells[i + StartRow, 1].Value = i + 1; // Rank
-                shtIndStand.Cells[i + StartRow, IS.PilotID].Value = pilotIdValue;
-                shtIndStand.Cells[i + StartRow, IS.Name].Value = pilot.Name;
-                shtIndStand.Cells[i + StartRow, IS.Team].Value = pilot.Team;
-                shtIndStand.Cells[i + StartRow, ISFormat.Nation].Value = pilot.Nation;
-                shtIndStand.Cells[i + StartRow, ISFormat.Gender].Value = pilot.Gender;
-                shtIndStand.Cells[i + StartRow, ISFormat.Junior].Value = pilot.Junior;
-                shtIndStand.Cells[i + StartRow, ISFormat.Master].Value = pilot.Master;
+                shtIndStand.Cells[row, IS.Rank].Value = i + 1;
+
+                var idCell1 = shtIndStand.Cells[row, IS.PilotID];
+                if (int.TryParse(pilotIdValue, out int idVal1))
+                {
+                    idCell1.Style.Numberformat.Format = "0"; // numeric format
+                    idCell1.Value = idVal1;
+                }
+                else
+                {
+                    idCell1.Value = pilotIdValue;
+                }
+
+                shtIndStand.Cells[row, IS.Name].Value = pilot.Name;
+                shtIndStand.Cells[row, IS.Team].Value = pilot.Team;
+                shtIndStand.Cells[row, ISFormat.Nation].Value = pilot.Nation;
+                shtIndStand.Cells[row, ISFormat.Gender].Value = pilot.Gender;
+                shtIndStand.Cells[row, ISFormat.Junior].Value = pilot.Junior;
+                shtIndStand.Cells[row, ISFormat.Master].Value = pilot.Master;
 
                 // -- Update IndividualRaw --
-                shtIndividualRaw.Cells[i + StartRow, 1].Value = i + 1; // Rank (can be copied from IndStand if needed)
-                shtIndividualRaw.Cells[i + StartRow, IS.PilotID].Value = pilotIdValue;
-                shtIndividualRaw.Cells[i + StartRow, IS.Name].Value = pilot.Name;
-                shtIndividualRaw.Cells[i + StartRow, IS.Team].Value = pilot.Team;
-                shtIndividualRaw.Cells[i + StartRow, ISFormat.Nation].Value = pilot.Nation;
-                shtIndividualRaw.Cells[i + StartRow, ISFormat.Gender].Value = pilot.Gender;
-                shtIndividualRaw.Cells[i + StartRow, ISFormat.Junior].Value = pilot.Junior;
-                shtIndividualRaw.Cells[i + StartRow, ISFormat.Master].Value = pilot.Master;
+                shtIndividualRaw.Cells[row, IS.Rank].Value = i + 1;
+
+                var idCell2 = shtIndividualRaw.Cells[row, IS.PilotID];
+                if (int.TryParse(pilotIdValue, out int idVal2))
+                {
+                    idCell2.Style.Numberformat.Format = "0"; // numeric format
+                    idCell2.Value = idVal2;
+                }
+                else
+                {
+                    idCell2.Value = pilotIdValue;
+                }
+
+                shtIndividualRaw.Cells[row, IS.Name].Value = pilot.Name;
+                shtIndividualRaw.Cells[row, IS.Team].Value = pilot.Team;
+                shtIndividualRaw.Cells[row, ISFormat.Nation].Value = pilot.Nation;
+                shtIndividualRaw.Cells[row, ISFormat.Gender].Value = pilot.Gender;
+                shtIndividualRaw.Cells[row, ISFormat.Junior].Value = pilot.Junior;
+                shtIndividualRaw.Cells[row, ISFormat.Master].Value = pilot.Master;
             }
         }
 
 
+
         public static void UpdateSheet(int row, Pilots pilot, int index, ExcelWorksheet shtFlyingOrder)
         {
-            if (shtFlyingOrder == null) return; // Ensure the sheet is not null
+            if (shtFlyingOrder == null) return;
 
-            // Update the cells in the sheet for the given row
-            shtFlyingOrder.Cells[row, FO.PilotID].Value = pilot.Drawn ?? index.ToString(); // Pilot ID
-            shtFlyingOrder.Cells[row, FO.Name].Value = pilot.Name; // Pilot Name
-            shtFlyingOrder.Cells[row, FO.Team].Value = pilot.Team; // Pilot Team
-            shtFlyingOrder.Cells[row, FO.Nation].Value = pilot.Nation; // Nation
-            shtFlyingOrder.Cells[row, FO.Position].Value = pilot.TeamPos; // Team Position
-            shtFlyingOrder.Cells[row, FO.Gender].Value = pilot.Gender; // Gender
-            shtFlyingOrder.Cells[row, FO.Junior].Value = pilot.Junior; // Junior status
-            shtFlyingOrder.Cells[row, FO.Master].Value = pilot.Master; // Master status
+            // ✅ Format and write Pilot ID as number
+            var idCell = shtFlyingOrder.Cells[row, FO.PilotID];
+            if (int.TryParse(pilot.Drawn, out int pilotId))
+            {
+                idCell.Style.Numberformat.Format = "0"; // force numeric display
+                idCell.Value = pilotId;
+            }
+            else
+            {
+                idCell.Value = pilot.Drawn;
+            }
+
+            // Write other pilot details
+            shtFlyingOrder.Cells[row, FO.Name].Value = pilot.Name;
+            shtFlyingOrder.Cells[row, FO.Team].Value = pilot.Team;
+            shtFlyingOrder.Cells[row, FO.Nation].Value = pilot.Nation;
+            shtFlyingOrder.Cells[row, FO.Position].Value = pilot.TeamPos;
+            shtFlyingOrder.Cells[row, FO.Gender].Value = pilot.Gender;
+            shtFlyingOrder.Cells[row, FO.Junior].Value = pilot.Junior;
+            shtFlyingOrder.Cells[row, FO.Master].Value = pilot.Master;
         }
+
         public static void UpdateTeamSheet(int startRow, ExcelWorksheet shtCountry, ExcelWorksheet shtTeamStanding)
         {
             int row = startRow;
@@ -237,46 +293,82 @@ namespace myFirst
         {
             if (shtFStanding == null) return;
 
-            int row = 3; // Starting row for the sheet
+            int row = 3;
             for (int i = 0; i < pilots.Count; i++)
             {
                 if (pilots[i].Gender == gender)
                 {
-                    shtFStanding.Cells[row, 1].Value = row - 2; // Sequential number
-                    shtFStanding.Cells[row, FS.PilotID].Value = pilots[i].Drawn ?? (i + 1).ToString(); // Index as Pilot ID
+                    shtFStanding.Cells[row, FS.Rank].Value = row - 2;
+
+                    var idCell = shtFStanding.Cells[row, FS.PilotID];
+                    if (int.TryParse(pilots[i].Drawn, out int pilotId))
+                    {
+                        idCell.Style.Numberformat.Format = "0";
+                        idCell.Value = pilotId;
+                    }
+                    else
+                    {
+                        idCell.Value = pilots[i].Drawn;
+                    }
+
                     shtFStanding.Cells[row, FS.Name].Value = pilots[i].Name;
                     shtFStanding.Cells[row, FS.Team].Value = pilots[i].Team;
                     row++;
                 }
             }
         }
+
         public static void UpdateJuniorStanding(List<Pilots> pilots, ExcelWorksheet shtJStanding)
         {
             if (shtJStanding == null) return;
 
-            int row = 3; // Starting row for the sheet
+            int row = 3;
             foreach (var pilot in pilots.Where(p => p.Junior == "Y"))
             {
-                shtJStanding.Cells[row, 1].Value = row - 2; // Sequential number
-                shtJStanding.Cells[row, JS.PilotID].Value = pilot.Drawn ?? (pilots.IndexOf(pilot) + 1).ToString(); // Index as Pilot ID
+                shtJStanding.Cells[row, JS.Rank].Value = row - 2;
+
+                var idCell = shtJStanding.Cells[row, JS.PilotID];
+                if (int.TryParse(pilot.Drawn, out int pilotId))
+                {
+                    idCell.Style.Numberformat.Format = "0";
+                    idCell.Value = pilotId;
+                }
+                else
+                {
+                    idCell.Value = pilot.Drawn;
+                }
+
                 shtJStanding.Cells[row, JS.Name].Value = pilot.Name;
                 shtJStanding.Cells[row, JS.Team].Value = pilot.Team;
                 row++;
             }
         }
+
         public static void UpdateMasterStanding(List<Pilots> pilots, ExcelWorksheet shtMStanding)
         {
             if (shtMStanding == null) return;
 
-            int row = 3; // Starting row for the sheet
+            int row = 3;
             foreach (var pilot in pilots.Where(p => p.Master == "Y"))
             {
-                shtMStanding.Cells[row, 1].Value = row - 2; // Sequential number
-                shtMStanding.Cells[row, MS.PilotID].Value = pilot.Drawn ?? (pilots.IndexOf(pilot) + 1).ToString(); // Index as Pilot ID
+                shtMStanding.Cells[row, MS.Rank].Value = row - 2;
+
+                var idCell = shtMStanding.Cells[row, MS.PilotID];
+                if (int.TryParse(pilot.Drawn, out int pilotId))
+                {
+                    idCell.Style.Numberformat.Format = "0";
+                    idCell.Value = pilotId;
+                }
+                else
+                {
+                    idCell.Value = pilot.Drawn;
+                }
+
                 shtMStanding.Cells[row, MS.Name].Value = pilot.Name;
                 shtMStanding.Cells[row, MS.Team].Value = pilot.Team;
                 row++;
             }
         }
+
     }
 }

@@ -218,9 +218,9 @@
             label8.AutoSize = true;
             label8.Location = new Point(163, 84);
             label8.Name = "label8";
-            label8.Size = new Size(63, 20);
+            label8.Size = new Size(57, 20);
             label8.TabIndex = 17;
-            label8.Text = "Country:";
+            label8.Text = "Nation:";
             // 
             // SpnTeamPos
             // 

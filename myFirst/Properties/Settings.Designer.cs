@@ -982,5 +982,17 @@ namespace myFirst.Properties {
                 this["WindPort"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool CompCat {
+            get {
+                return ((bool)(this["CompCat"]));
+            }
+            set {
+                this["CompCat"] = value;
+            }
+        }
     }
 }

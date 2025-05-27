@@ -983,7 +983,7 @@ namespace myFirst
                 return;
             }
 
-            
+
             int round = Convert.ToInt32(theRound.Value);
 
             if (!HasPilotFlownInRaw(targetPilot, round))
@@ -1134,7 +1134,7 @@ namespace myFirst
             }
 
         }
-        
+
         private void ProcessAMDCode(int score)
         {
             if (score < 16 && RadPat.Checked)
@@ -1307,13 +1307,13 @@ namespace myFirst
         //{
         //    if (sheet == null) return false;
 
-           // int row = FindPilotRowInSheet(pilotID, sheet, format.PilotID);
+        // int row = FindPilotRowInSheet(pilotID, sheet, format.PilotID);
         //    if (row <= 0)
         //        return false;
 
         //    var cellValue = sheet.Cells[row, format.Score + round]?.Value?.ToString()?.Trim();
         //    return !string.Equals(cellValue, "DNQ", StringComparison.OrdinalIgnoreCase);
-       // }
+        // }
 
         private int GetCutoffForRound(int round)
         {
@@ -1914,6 +1914,7 @@ namespace myFirst
                 SpnJuniorAge.Value = Properties.Settings.Default.JuniorAge;
                 SpnMasterAge.Value = Properties.Settings.Default.MasterAge;
                 ChkDrawByPilot.Checked = Properties.Settings.Default.DrawByPilot;
+                ChkCompType.Checked = Properties.Settings.Default.CompCat;
 
                 // --- Pad Type radio buttons ---
                 RadPat.Checked = Properties.Settings.Default.PadType;
@@ -1975,6 +1976,18 @@ namespace myFirst
             Properties.Settings.Default.Save();
 
             ChkDrawByPilot.Text = isByPilot ? "Draw by Team" : "Draw by Pilot";
+        }
+        private void ChkCompType_CheckedChanged(object sender, EventArgs e)
+        {
+
+            bool isCat1 = ChkCompType.Checked;
+
+            Properties.Settings.Default.CompCat = isCat1;
+            Properties.Settings.Default.Save();
+
+            ChkCompType.Text = isCat1 ? "Cat1" : "Cat2";
+
+
         }
         private void SpnMasterAge_ValueChanged(object sender, EventArgs e)
         {
@@ -2150,7 +2163,7 @@ namespace myFirst
             {
                 SaveWorkbook();
                 LoadCountries();
-                _ = ToastManager.Show(this, "✅ New country added", 2500);
+                //_ = ToastManager.Show(this, "✅ New country added", 2500);
             }
         }
 
@@ -2253,13 +2266,11 @@ namespace myFirst
                 add = true
             };
 
-            var result = frmPilotDetails.ShowDialog();
+            frmPilotDetails.ShowDialog();
 
-            if (result == DialogResult.OK)
-            {
-                SaveWorkbook();
-                LoadAllData();
-            }
+
+            LoadAllData();
+
         }
 
         private void BtnDeletePilot_Click(object sender, EventArgs e)
@@ -3172,18 +3183,7 @@ namespace myFirst
 
         #endregion
 
-        private void ChkCompType_CheckedChanged(object sender, EventArgs e)
-        {
-            if (ChkCompType.Checked)
-            {
-                ChkCompType.Text = "Cat1";
 
-            }
-            else
-            {
-                ChkCompType.Text = "Cat2";
-            }
-        }
 
         private void Setup_Click(object sender, EventArgs e)
         {
@@ -3604,7 +3604,6 @@ namespace myFirst
 
             _ = ToastManager.Show(this, $"✅ {count} junior pilots updated from Individual sheet.", 3000, "🧒");
         }
-
     }
     #endregion
 }

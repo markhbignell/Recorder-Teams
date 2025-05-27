@@ -100,9 +100,9 @@
             label3.AutoSize = true;
             label3.Location = new Point(279, 7);
             label3.Name = "label3";
-            label3.Size = new Size(88, 20);
+            label3.Size = new Size(57, 20);
             label3.TabIndex = 15;
-            label3.Text = "Short Name";
+            label3.Text = "Nation:";
             // 
             // label5
             // 
