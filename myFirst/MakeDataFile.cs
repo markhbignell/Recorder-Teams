@@ -77,7 +77,7 @@ namespace myFirst
         }
 
 
-        public static void CreateWorkbookStructure(string filePath)
+        public static void CreateWorkbookStructure(string filePath, Form parentForm)
         {
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
@@ -88,6 +88,7 @@ namespace myFirst
             WorksheetBuilder.CreateJudgesSheet(package);
             WorksheetBuilder.CreateFlyingOrderSheet(package);
             WorksheetBuilder.CreateScoresSheet(package);
+            WorksheetBuilder.CreateIndividualRawSheet(package);
             WorksheetBuilder.CreateIndividualStandingSheet(package);
             WorksheetBuilder.CreateTeamStandingSheet(package);
             WorksheetBuilder.CreateFemaleStandingSheet(package);
@@ -99,8 +100,7 @@ namespace myFirst
 
             package.Save();
 
-            MessageBox.Show("Workbook created. You can now use the import wizard or continue setup.",
-                            "Workbook Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _ = ToastManager.Show(parentForm, "Workbook created successfully.", 3000, "📘"); // ✅ Toast
         }
     }
 }

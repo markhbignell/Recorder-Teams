@@ -70,6 +70,7 @@
             rank.HeaderText = "Rank";
             rank.MinimumWidth = 6;
             rank.Name = "rank";
+            rank.ReadOnly = true;
             rank.Width = 50;
             // 
             // PilotNum
@@ -77,6 +78,7 @@
             PilotNum.HeaderText = "Pilot Number";
             PilotNum.MinimumWidth = 6;
             PilotNum.Name = "PilotNum";
+            PilotNum.ReadOnly = true;
             PilotNum.Width = 70;
             // 
             // PilotName
@@ -84,6 +86,7 @@
             PilotName.HeaderText = "Name";
             PilotName.MinimumWidth = 6;
             PilotName.Name = "PilotName";
+            PilotName.ReadOnly = true;
             PilotName.Width = 200;
             // 
             // Country
@@ -91,6 +94,7 @@
             Country.HeaderText = "Country";
             Country.MinimumWidth = 6;
             Country.Name = "Country";
+            Country.ReadOnly = true;
             Country.Visible = false;
             Country.Width = 70;
             // 
@@ -99,6 +103,7 @@
             Team.HeaderText = "Team";
             Team.MinimumWidth = 6;
             Team.Name = "Team";
+            Team.ReadOnly = true;
             Team.Width = 125;
             // 
             // Female
@@ -106,6 +111,7 @@
             Female.HeaderText = "Female";
             Female.MinimumWidth = 6;
             Female.Name = "Female";
+            Female.ReadOnly = true;
             Female.Visible = false;
             Female.Width = 125;
             // 
@@ -123,6 +129,7 @@
             Score.HeaderText = "Score";
             Score.MinimumWidth = 6;
             Score.Name = "Score";
+            Score.ReadOnly = true;
             Score.Width = 70;
             // 
             // R1
@@ -130,6 +137,7 @@
             R1.HeaderText = "R1";
             R1.MinimumWidth = 6;
             R1.Name = "R1";
+            R1.ReadOnly = true;
             R1.Width = 50;
             // 
             // R2
@@ -137,6 +145,7 @@
             R2.HeaderText = "R2";
             R2.MinimumWidth = 6;
             R2.Name = "R2";
+            R2.ReadOnly = true;
             R2.Width = 50;
             // 
             // R3
@@ -144,6 +153,8 @@
             R3.HeaderText = "R3";
             R3.MinimumWidth = 6;
             R3.Name = "R3";
+            R3.ReadOnly = true;
+            R3.SortMode = DataGridViewColumnSortMode.NotSortable;
             R3.Width = 50;
             // 
             // R4
@@ -151,6 +162,7 @@
             R4.HeaderText = "R4";
             R4.MinimumWidth = 6;
             R4.Name = "R4";
+            R4.ReadOnly = true;
             R4.Width = 50;
             // 
             // R5
@@ -158,6 +170,7 @@
             R5.HeaderText = "R5";
             R5.MinimumWidth = 6;
             R5.Name = "R5";
+            R5.ReadOnly = true;
             R5.Width = 50;
             // 
             // R6
@@ -165,6 +178,7 @@
             R6.HeaderText = "R6";
             R6.MinimumWidth = 6;
             R6.Name = "R6";
+            R6.ReadOnly = true;
             R6.Width = 50;
             // 
             // R7
@@ -172,6 +186,7 @@
             R7.HeaderText = "R7";
             R7.MinimumWidth = 6;
             R7.Name = "R7";
+            R7.ReadOnly = true;
             R7.Width = 50;
             // 
             // R8
@@ -179,6 +194,7 @@
             R8.HeaderText = "R8";
             R8.MinimumWidth = 6;
             R8.Name = "R8";
+            R8.ReadOnly = true;
             R8.Width = 50;
             // 
             // R9
@@ -186,6 +202,7 @@
             R9.HeaderText = "R9";
             R9.MinimumWidth = 6;
             R9.Name = "R9";
+            R9.ReadOnly = true;
             R9.Width = 50;
             // 
             // R10
@@ -193,6 +210,7 @@
             R10.HeaderText = "R10";
             R10.MinimumWidth = 6;
             R10.Name = "R10";
+            R10.ReadOnly = true;
             R10.Width = 50;
             // 
             // R11
@@ -207,6 +225,7 @@
             R12.HeaderText = "R12";
             R12.MinimumWidth = 6;
             R12.Name = "R12";
+            R12.ReadOnly = true;
             R12.Width = 50;
             // 
             // FormIndStanding

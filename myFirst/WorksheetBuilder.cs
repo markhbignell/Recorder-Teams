@@ -490,6 +490,44 @@ namespace myFirst
             sheet.Cells["B2:J2"].Style.Font.Bold = true;
             sheet.Cells["B2:J2"].AutoFilter = true;
         }
+        public static void CreateIndividualRawSheet(ExcelPackage package)
+        {
+            var sheet = package.Workbook.Worksheets.Add("IndividualRaw");
+            ISFormat IS = new();
+
+            // Header Row (Row 2)
+            sheet.Cells[2, IS.Rank].Value = "Rank";
+            sheet.Cells[2, IS.PilotID].Value = "Pilot #";
+            sheet.Cells[2, IS.Name].Value = "Name";
+            sheet.Cells[2, IS.Team].Value = "Team";
+            sheet.Cells[2, ISFormat.Gender].Value = "Gender";
+            sheet.Cells[2, ISFormat.Junior].Value = "Junior";
+            sheet.Cells[2, ISFormat.Master].Value = "Master";
+            sheet.Cells[2, IS.Score].Value = "Score";
+
+            // R1–R12 using loop
+            for (int i = 0; i < IS.Rounds.Count; i++)
+            {
+                int col = IS.Rounds[i];
+                sheet.Cells[2, col].Value = $"R{i + 1}";
+                sheet.Column(col).Width = 5;
+            }
+
+            // Enable filter
+            sheet.Cells["B2:T2"].AutoFilter = true;
+
+            // Column widths
+            sheet.Column(1).Width = 5;
+            sheet.Column(IS.Rank).Width = 7;
+            sheet.Column(IS.PilotID).Width = 8;
+            sheet.Column(IS.Name).Width = 18;
+            sheet.Column(IS.Team).Width = 10;
+            sheet.Column(ISFormat.Gender).Width = 7;
+            sheet.Column(ISFormat.Junior).Width = 7;
+            sheet.Column(ISFormat.Master).Width = 7;
+            sheet.Column(IS.Score).Width = 8;
+        }
+
 
     }
 }

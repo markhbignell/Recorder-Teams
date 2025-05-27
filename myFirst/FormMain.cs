@@ -239,7 +239,7 @@ namespace myFirst
             FlyingOrderHelpers.UpdateTeamStanding(countries, shtTeamStanding!);
 
             // Update individual & special standings
-            FlyingOrderHelpers.UpdateIndividualStandings(orderedPilots, shtIndStand!, ChkDrawByPilot.Checked);
+            FlyingOrderHelpers.UpdateIndividualStandings(orderedPilots, shtIndStand!, shtIndividualRaw!, ChkDrawByPilot.Checked);
             FlyingOrderHelpers.UpdateSpecialStandings(orderedPilots, shtFStanding!, shtJStanding!, shtMStanding!);
 
             // Save and reload
@@ -276,7 +276,7 @@ namespace myFirst
                 }
 
                 FlyingOrderHelpers.UpdateFlyingOrderSheet(pilots, shtFlyingOrder!, shtPilots!);
-                FlyingOrderHelpers.UpdateIndividualStandings(pilots, shtIndStand!, ChkDrawByPilot.Checked);
+                FlyingOrderHelpers.UpdateIndividualStandings(pilots, shtIndStand!, shtIndividualRaw!, ChkDrawByPilot.Checked);
                 FlyingOrderHelpers.UpdateSpecialStandings(pilots, shtFStanding!, shtJStanding!, shtMStanding!);
                 FlyingOrderHelpers.UpdateTeamSheet(StartRow, shtCountry!, shtTeamStanding!);
 
@@ -946,7 +946,7 @@ namespace myFirst
             theRound.Value = 1;
             LoadSettings();
 
-            DataFileGenerator.CreateWorkbookStructure(filePath);
+            DataFileGenerator.CreateWorkbookStructure(filePath, this);
 
             Application.Restart();
         }

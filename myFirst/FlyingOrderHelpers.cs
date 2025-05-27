@@ -157,30 +157,43 @@ namespace myFirst
         }
 
 
-        public static void UpdateIndividualStandings(List<Pilots> pilots, ExcelWorksheet shtIndStand, bool cat1)
+        public static void UpdateIndividualStandings(
+    List<Pilots> pilots,
+    ExcelWorksheet shtIndStand,
+    ExcelWorksheet shtIndividualRaw,
+    bool cat1)
         {
-            if (shtIndStand == null) return;
+            if (shtIndStand == null || shtIndividualRaw == null) return;
 
             const int StartRow = 3;
+
             for (int i = 0; i < pilots.Count; i++)
             {
-                shtIndStand.Cells[i + StartRow, 1].Value = i + 1; // Ranking
-                if (cat1)
-                {
-                    shtIndStand.Cells[i + StartRow, IS.PilotID].Value = i + 1;
-                }
-                else
-                {
-                    shtIndStand.Cells[i + StartRow, IS.PilotID].Value = pilots[i].Drawn ?? (i + 1).ToString();
-                }
-                shtIndStand.Cells[i + StartRow, IS.Name].Value = pilots[i].Name;
-                shtIndStand.Cells[i + StartRow, IS.Team].Value = pilots[i].Team;
-                shtIndStand.Cells[i + StartRow, ISFormat.Nation].Value = pilots[i].Nation;
-                shtIndStand.Cells[i + StartRow, ISFormat.Gender].Value = pilots[i].Gender;
-                shtIndStand.Cells[i + StartRow, ISFormat.Junior].Value = pilots[i].Junior;
-                shtIndStand.Cells[i + StartRow, ISFormat.Master].Value = pilots[i].Master;
+                var pilot = pilots[i];
+                string pilotIdValue = cat1 ? (i + 1).ToString() : pilot.Drawn ?? (i + 1).ToString();
+
+                // -- Update IndividualStanding --
+                shtIndStand.Cells[i + StartRow, 1].Value = i + 1; // Rank
+                shtIndStand.Cells[i + StartRow, IS.PilotID].Value = pilotIdValue;
+                shtIndStand.Cells[i + StartRow, IS.Name].Value = pilot.Name;
+                shtIndStand.Cells[i + StartRow, IS.Team].Value = pilot.Team;
+                shtIndStand.Cells[i + StartRow, ISFormat.Nation].Value = pilot.Nation;
+                shtIndStand.Cells[i + StartRow, ISFormat.Gender].Value = pilot.Gender;
+                shtIndStand.Cells[i + StartRow, ISFormat.Junior].Value = pilot.Junior;
+                shtIndStand.Cells[i + StartRow, ISFormat.Master].Value = pilot.Master;
+
+                // -- Update IndividualRaw --
+                shtIndividualRaw.Cells[i + StartRow, 1].Value = i + 1; // Rank (can be copied from IndStand if needed)
+                shtIndividualRaw.Cells[i + StartRow, IS.PilotID].Value = pilotIdValue;
+                shtIndividualRaw.Cells[i + StartRow, IS.Name].Value = pilot.Name;
+                shtIndividualRaw.Cells[i + StartRow, IS.Team].Value = pilot.Team;
+                shtIndividualRaw.Cells[i + StartRow, ISFormat.Nation].Value = pilot.Nation;
+                shtIndividualRaw.Cells[i + StartRow, ISFormat.Gender].Value = pilot.Gender;
+                shtIndividualRaw.Cells[i + StartRow, ISFormat.Junior].Value = pilot.Junior;
+                shtIndividualRaw.Cells[i + StartRow, ISFormat.Master].Value = pilot.Master;
             }
         }
+
 
         public static void UpdateSheet(int row, Pilots pilot, int index, ExcelWorksheet shtFlyingOrder)
         {
