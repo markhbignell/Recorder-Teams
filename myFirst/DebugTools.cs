@@ -24,7 +24,7 @@ namespace myFirst
             for (int r = 3; individualSheet.Cells[r, individualFormat.Team]?.Value != null; r++)
             {
                 string teamAbbr = individualSheet.Cells[r, individualFormat.Team]?.Text?.Trim() ?? "";
-                if (!teamNameMap.TryGetValue(teamAbbr, out string fullTeamName)) continue;
+                if (!teamNameMap.TryGetValue(teamAbbr, out string? fullTeamName)) continue;
 
                 for (int roundIdx = 0; roundIdx < maxRounds; roundIdx++)
                 {
@@ -38,7 +38,7 @@ namespace myFirst
                         var key = (fullTeamName, roundIdx);
                         if (!tempRoundScores.TryGetValue(key, out List<int>? scores))
                         {
-                            scores = new List<int>();
+                            scores = [];
                             tempRoundScores[key] = scores;
                         }
 
@@ -84,7 +84,7 @@ namespace myFirst
             }
         }
 
-        private static readonly Dictionary<(string team, int roundIdx), List<int>> tempRoundScores = new();
+        private static readonly Dictionary<(string team, int roundIdx), List<int>> tempRoundScores = [];
 
         public static int UpdateFemaleStandingFromIndividual(
      ExcelWorksheet individualSheet,

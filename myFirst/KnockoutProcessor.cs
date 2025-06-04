@@ -17,36 +17,50 @@ namespace myFirst
         public ExcelWorksheet ShtIndStand { get; set; } = default!;
         public ExcelWorksheet ShtFStanding { get; set; } = default!;
         public ExcelWorksheet ShtJStanding { get; set; } = default!;
+        public ExcelWorksheet ShtMStanding { get; set; } = default!;
         public ExcelWorksheet ShtPilots { get; set; } = default!;
         public ExcelWorksheet ShtTeamStanding { get; set; } = default!;
 
         public IStandingFormat IS { get; set; } = default!;
         public IStandingFormat FS { get; set; } = default!;
         public IStandingFormat JS { get; set; } = default!;
+        public IStandingFormat MS { get; set; } = default!;
+
         public PFormat Plts { get; set; } = default!;
         public TSFormat TS { get; set; } = default!;
 
         public int TopCount { get; set; } = 40;
         public int CategoryCount { get; set; } = 6;
     }
+
     public class QualificationResult
     {
-        public List<string> Overall { get; set; } = new();
-        public List<string> Female { get; set; } = new();
+        public List<string> Overall { get; set; } = [];
+        public List<string> Female { get; set; } = [];
         public List<string> Junior { get; set; } = new();
-
+        public List<string> Master { get; set; } = new();
         public List<string> AllQualified =>
-            Overall.Concat(Female).Concat(Junior).Distinct().ToList();
+                Overall.Concat(Female).Concat(Junior).Concat(Master).Distinct().ToList();
     }
     public class KnockoutProcessor(
-        ExcelWorksheet shtIndStand,
-        ExcelWorksheet shtFStanding,
-        ExcelWorksheet shtJStanding,
-        ExcelWorksheet shtTeamStanding,
-        ExcelWorksheet shtFlyingOrder,
-        ExcelWorksheet shtPilots,
-        ExcelWorksheet shtCountry)
+    ExcelWorksheet shtIndStand,
+    ExcelWorksheet shtFStanding,
+    ExcelWorksheet shtJStanding,
+    ExcelWorksheet shtMStanding,
+    ExcelWorksheet shtTeamStanding,
+    ExcelWorksheet shtFlyingOrder,
+    ExcelWorksheet shtPilots,
+    ExcelWorksheet shtCountry)
     {
+        private readonly ExcelWorksheet shtIndStand = shtIndStand;
+        private readonly ExcelWorksheet shtFStanding = shtFStanding;
+        private readonly ExcelWorksheet shtJStanding = shtJStanding;
+        private readonly ExcelWorksheet shtMStanding = shtMStanding;
+        private readonly ExcelWorksheet shtTeamStanding = shtTeamStanding;
+        private readonly ExcelWorksheet shtFlyingOrder = shtFlyingOrder;
+        private readonly ExcelWorksheet shtPilots = shtPilots;
+        private readonly ExcelWorksheet shtCountry = shtCountry;
+
         private static readonly ISFormat IS = new();
         private static readonly FSFormat FS = new();
         private static readonly FOFormat FO = new();
@@ -57,6 +71,7 @@ namespace myFirst
 
         public Action? SaveWorkbookHook { get; set; }
         public Action? LoadAllDataHook { get; set; }
+
 
         public KnockoutResult ApplyKnockout(int cutoff, int round)
         {
@@ -76,38 +91,42 @@ namespace myFirst
                     ShtIndStand = shtIndStand,
                     ShtFStanding = shtFStanding,
                     ShtJStanding = shtJStanding,
+                    ShtMStanding = shtMStanding,
                     ShtPilots = shtPilots,
                     ShtTeamStanding = shtTeamStanding,
+
                     IS = IS,
                     FS = FS,
                     JS = JS,
+                    MS = MS,
+
                     Plts = Plts,
                     TS = TS,
+
                     TopCount = cutoff,
                     CategoryCount = 6
                 };
 
-                // ✅ Step 1: Get qualified individual & category pilots
-                var qualification = GetQualifiedPilotIDs(input);
+                // ✅ Get top teams first
+                var topTeams = this.GetTop6Teams();
 
-                // ✅ Step 2: Get top 6 teams
-                var topTeams = GetTop6Teams();
+                // ✅ Now pass them in
+                var qualification = GetQualifiedPilotIDs(input, topTeams);
 
-                // ✅ Step 3: Add team-only pilots not already in `qualification`
-                var teamBonusIDs = GetPilotIDsFromTop6TeamsOnly(shtPilots, topTeams, qualification.AllQualified);
+                var teamBonusIDs = this.GetPilotIDsFromTop6TeamsOnly(shtPilots, topTeams, qualification.AllQualified);
 
-                // ✅ Step 4: Final flying order list
                 var finalFlyingOrderList = qualification.AllQualified.Union(teamBonusIDs).Distinct().ToList();
 
-                // ✅ Step 6: Apply DNQ to correct sheets
-                ApplyDNQToSheet(shtIndStand, qualification.Overall, IS, round);
-                ApplyDNQToSheet(shtFStanding, qualification.Female, FS, round);
-                ApplyDNQToSheet(shtJStanding, qualification.Junior, JS, round);
+                UpdateFlyingOrderAfterKO(finalFlyingOrderList);
+                AugmentCategoriesWithOverall(qualification, shtPilots, Plts);
 
-                // ✅ Step 7: Mark non-top-6 teams DNQ
+                ApplyDNQToSheet(shtIndStand, qualification.Overall, IS, round);
+                ApplyDNQToSheet(shtFStanding, qualification.AllQualified, FS, round);
+                ApplyDNQToSheet(shtJStanding, qualification.AllQualified, JS, round);
+                ApplyDNQToSheet(shtMStanding, qualification.AllQualified, MS, round);
+
                 ApplyDNQToTeams(topTeams, round);
 
-                // ✅ Final hooks
                 SaveWorkbookHook?.Invoke();
                 LoadAllDataHook?.Invoke();
 
@@ -123,37 +142,7 @@ namespace myFirst
             return result;
         }
 
-        private List<string> GetPilotIDsFromTop6TeamsOnly(
-    ExcelWorksheet pilotSheet,
-    HashSet<string> topTeams,
-    List<string> alreadyQualified)
-        {
-            var ids = new List<string>();
-            var teamMap = LoadTeamNameMap(); // abbrev -> full name
-
-            for (int r = 3; pilotSheet?.Cells[r, Plts.PilotID]?.Value != null; r++)
-            {
-                string id = GetCellText(pilotSheet, r, Plts.PilotID);
-                string abbrev = GetCellText(pilotSheet, r, Plts.Team);
-
-                if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(abbrev))
-                    continue;
-
-                // Convert abbreviation to full name
-                if (teamMap.TryGetValue(abbrev, out string? fullName))
-                {
-                    if (topTeams.Contains(fullName) && !alreadyQualified.Contains(id))
-                    {
-                        ids.Add(id);
-                    }
-                }
-            }
-
-            return ids;
-        }
-
-
-        private static QualificationResult GetQualifiedPilotIDs(KnockoutInputs input)
+        private static QualificationResult GetQualifiedPilotIDs(KnockoutInputs input, HashSet<string> topTeams)
         {
             var result = new QualificationResult();
             var scored = new List<(string id, double score)>();
@@ -180,41 +169,42 @@ namespace myFirst
                 result.Overall.AddRange(sorted.Where(p => p.score <= cutoffScore).Select(p => p.id));
             }
 
-            // Step 4: Get previously DNQ'd pilots
-            var previouslyDNQ_Ind = GetPreviouslyDNQdPilotIDs(input.ShtIndStand, input.IS);
-            var previouslyDNQ_F = GetPreviouslyDNQdPilotIDs(input.ShtFStanding, input.FS);
-            var previouslyDNQ_J = GetPreviouslyDNQdPilotIDs(input.ShtJStanding, input.JS);
+            // Step 4: Gather previously DNQ'd pilots
+            var previouslyDNQ = new HashSet<string>(
+                GetPreviouslyDNQdPilotIDs(input.ShtIndStand!, input.IS)
+                .Union(GetPreviouslyDNQdPilotIDs(input.ShtFStanding, input.FS))
+                .Union(GetPreviouslyDNQdPilotIDs(input.ShtJStanding, input.JS))
+                .Union(GetPreviouslyDNQdPilotIDs(input.ShtMStanding, input.MS)),
+                StringComparer.OrdinalIgnoreCase);
 
-            var allPreviouslyDNQ = new HashSet<string>(
-                previouslyDNQ_Ind
-                .Union(previouslyDNQ_F)
-                .Union(previouslyDNQ_J),
-                StringComparer.OrdinalIgnoreCase
-            );
+            // Step 5: Apply category exceptions
+            AddCategoryExceptions(result.Female, input.ShtFStanding, input.FS, input.CategoryCount,
+                GetPreviouslyDNQdPilotIDs(input.ShtFStanding, input.FS).ToHashSet(),
+                topTeams, input.ShtPilots, input.Plts);
 
-            // Step 5: Apply category exceptions (team-qualified)
-            var topTeams = new KnockoutProcessor(
-                input.ShtIndStand, input.ShtFStanding, input.ShtJStanding,
-                input.ShtTeamStanding, null!, input.ShtPilots, null!
-            ).GetTop6Teams();
+            AddCategoryExceptions(result.Junior, input.ShtJStanding, input.JS, input.CategoryCount,
+                GetPreviouslyDNQdPilotIDs(input.ShtJStanding, input.JS).ToHashSet(),
+                topTeams, input.ShtPilots, input.Plts);
 
-            AddCategoryExceptions(result.Female, input.ShtFStanding, input.FS, input.CategoryCount, previouslyDNQ_F.ToHashSet(), topTeams, input.ShtPilots, input.Plts);
-            AddCategoryExceptions(result.Junior, input.ShtJStanding, input.JS, input.CategoryCount, previouslyDNQ_J.ToHashSet(), topTeams, input.ShtPilots, input.Plts);
+            AddCategoryExceptions(result.Master, input.ShtMStanding, input.MS, input.CategoryCount,
+                GetPreviouslyDNQdPilotIDs(input.ShtMStanding, input.MS).ToHashSet(),
+                topTeams, input.ShtPilots, input.Plts);
 
-            // Step 6: Enforce permanent DNQ rule
-            result.Overall = result.Overall.Where(id => !allPreviouslyDNQ.Contains(id)).ToList();
-            result.Female = result.Female.Where(id => !allPreviouslyDNQ.Contains(id)).ToList();
-            result.Junior = result.Junior.Where(id => !allPreviouslyDNQ.Contains(id)).ToList();
+            // Step 6: Remove permanently DNQ'd pilots from all lists
+            result.Overall = result.Overall.Where(id => !previouslyDNQ.Contains(id)).ToList();
+            result.Female = result.Female.Where(id => !previouslyDNQ.Contains(id)).ToList();
+            result.Junior = result.Junior.Where(id => !previouslyDNQ.Contains(id)).ToList();
+            result.Master = result.Master.Where(id => !previouslyDNQ.Contains(id)).ToList();
 
-            // Step 7: Guarantee top 6 Females and Juniors
+            // Step 7: Guarantee top 6 in Female & Junior
             var topFemales = new KnockoutProcessor(
-                input.ShtIndStand, input.ShtFStanding, input.ShtJStanding,
-                input.ShtTeamStanding, null!, input.ShtPilots, null!
+                input.ShtIndStand!, input.ShtFStanding, input.ShtJStanding,
+                input.ShtMStanding, input.ShtTeamStanding, null!, input.ShtPilots, null!
             ).GetTopNPilotIDs(input.FS, input.ShtFStanding, 6);
 
             var topJuniors = new KnockoutProcessor(
-                input.ShtIndStand, input.ShtFStanding, input.ShtJStanding,
-                input.ShtTeamStanding, null!, input.ShtPilots, null!
+                input.ShtIndStand!, input.ShtFStanding, input.ShtJStanding,
+                input.ShtMStanding, input.ShtTeamStanding, null!, input.ShtPilots, null!
             ).GetTopNPilotIDs(input.JS, input.ShtJStanding, 6);
 
             result.Female.AddRange(topFemales.Except(result.Female));
@@ -222,6 +212,9 @@ namespace myFirst
 
             return result;
         }
+
+
+
 
 
 
@@ -252,22 +245,84 @@ namespace myFirst
                 scoredPilots.Add((id, score, teamName));
             }
 
-            // Take top N category pilots and include if team is valid or already qualified
-            foreach (var (id, _, team) in scoredPilots.OrderBy(p => p.Score).Take(maxCategoryCount))
+            var sortedByScore = scoredPilots.OrderBy(p => p.Score).ToList();
+
+            // Rule 1: Add pilots from top 6 teams
+            foreach (var (id, _, team) in sortedByScore)
             {
-                if (qualified.Contains(id)) continue;
+                if (topTeams.Contains(team) && !qualified.Contains(id))
+                {
+                    qualified.Add(id);
+                }
+            }
 
-                bool isOnTopTeam = !string.IsNullOrWhiteSpace(team) && topTeams.Contains(team);
-
-                if (isOnTopTeam)
+            // Rule 2: Add top N category pilots by score
+            foreach (var (id, _, _) in sortedByScore.Take(maxCategoryCount))
+            {
+                if (!qualified.Contains(id))
                 {
                     qualified.Add(id);
                 }
             }
         }
 
+        private void AugmentCategoriesWithOverall(
+    QualificationResult qualification,
+    ExcelWorksheet pilotsSheet,
+    PFormat pilotFormat)
+        {
+            // Add overall-qualified females to the female list
+            var allFemales = GetAllPilotIDsByGender(pilotsSheet, "F", pilotFormat);
+            var overallFemales = qualification.Overall.Intersect(allFemales);
+            qualification.Female = qualification.Female.Union(overallFemales).Distinct().ToList();
 
-        private static void ApplyDNQToSheet(ExcelWorksheet sheet, List<string> qualified, IStandingFormat format, int round)
+            // Add overall-qualified juniors to the junior list
+            var allJuniors = GetAllPilotIDsByJuniorFlag(pilotsSheet, pilotFormat);
+            var overallJuniors = qualification.Overall.Intersect(allJuniors);
+            qualification.Junior = qualification.Junior.Union(overallJuniors).Distinct().ToList();
+            
+            var allMasters = GetAllPilotIDsByMasterFlag(pilotsSheet, pilotFormat);
+            var overallMasters = qualification.Overall.Intersect(allMasters);
+            qualification.Master = qualification.Master.Union(overallMasters).Distinct().ToList();
+        }
+        private static HashSet<string> GetAllPilotIDsByGender(ExcelWorksheet sheet, string gender, PFormat format)
+        {
+            var ids = new HashSet<string>();
+            for (int r = 3; sheet?.Cells[r, format.PilotID]?.Value != null; r++)
+            {
+                string id = GetCellText(sheet, r, format.PilotID);
+                string g = GetCellText(sheet, r, format.Gender);
+                if (g.Equals(gender, StringComparison.OrdinalIgnoreCase))
+                    ids.Add(id);
+            }
+            return ids;
+        }
+        private static HashSet<string> GetAllPilotIDsByMasterFlag(ExcelWorksheet sheet, PFormat format)
+        {
+            var ids = new HashSet<string>();
+            for (int r = 3; sheet?.Cells[r, format.PilotID]?.Value != null; r++)
+            {
+                string id = GetCellText(sheet, r, format.PilotID);
+                string m = GetCellText(sheet, r, format.Master);
+                if (m.Equals("Y", StringComparison.OrdinalIgnoreCase))
+                    ids.Add(id);
+            }
+            return ids;
+        }
+        private static HashSet<string> GetAllPilotIDsByJuniorFlag(ExcelWorksheet sheet, PFormat format)
+        {
+            var ids = new HashSet<string>();
+            for (int r = 3; sheet?.Cells[r, format.PilotID]?.Value != null; r++)
+            {
+                string id = GetCellText(sheet, r, format.PilotID);
+                string j = GetCellText(sheet, r, format.Junior);
+                if (j.Equals("Y", StringComparison.OrdinalIgnoreCase))
+                    ids.Add(id);
+            }
+            return ids;
+        }
+
+        private static void ApplyDNQToSheet(ExcelWorksheet sheet,  List<string> qualified, IStandingFormat format, int round)
         {
             int startCol = format.Score + round;
             int endCol = format.Score + round + 1;
@@ -458,25 +513,47 @@ namespace myFirst
             if (shtTeamStanding == null)
                 return;
 
-            int startCol = TS.Score + round;
-            int endCol = TS.Score + round + 1;
+            int startCol = TS.Score + (round);  // e.g., for round 7 → column J
+            int endCol = startCol + 1;
 
             for (int r = 3; shtTeamStanding.Cells[r, TS.Team]?.Value != null; r++)
             {
                 string team = GetCellText(shtTeamStanding, r, TS.Team);
                 if (string.IsNullOrWhiteSpace(team)) continue;
 
+                bool isQualified = qualifiedTeams.Contains(team);
+
                 for (int col = startCol; col <= endCol; col++)
                 {
-                    if (!qualifiedTeams.Contains(team))
-                        shtTeamStanding.Cells[r, col].Value = "DNQ";
-                    else if (shtTeamStanding.Cells[r, col].Value?.ToString() == "DNQ")
-                        shtTeamStanding.Cells[r, col].Value = null;
+                    shtTeamStanding.Cells[r, col].Value = isQualified ? null : "DNQ";
                 }
             }
         }
+        private List<string> GetPilotIDsFromTop6TeamsOnly(
+    ExcelWorksheet pilotSheet,
+    HashSet<string> topTeams,
+    List<string> alreadyQualified)
+        {
+            var ids = new List<string>();
 
-        
+            for (int r = 3; pilotSheet?.Cells[r, Plts.PilotID]?.Value != null; r++)
+            {
+                string id = GetCellText(pilotSheet, r, Plts.PilotID);
+                string teamName = GetCellText(pilotSheet, r, Plts.Team);
+
+                if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(teamName))
+                    continue;
+
+                if (topTeams.Contains(teamName) && !alreadyQualified.Contains(id))
+                {
+                    ids.Add(id);
+                }
+            }
+
+            return ids;
+        }
+
+
         private static string GetCellText(ExcelWorksheet sheet, int row, int col) =>
             sheet?.Cells[row, col]?.Value?.ToString()?.Trim() ?? "";
 

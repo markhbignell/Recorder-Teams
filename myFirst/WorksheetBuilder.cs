@@ -22,7 +22,7 @@ namespace myFirst
             var sheet = package.Workbook.Worksheets.Add("Teams");
 
             sheet.Cells["A2"].Value = "Name";
-            sheet.Cells["B2"].Value = "Team";
+            sheet.Cells["B2"].Value = "Nation";
             sheet.Cells["C2"].Value = "Team Size";
             sheet.Cells["D2"].Value = "Draw";
             sheet.Cells["B1"].Formula = "countA(A3:A1000)";
@@ -118,6 +118,7 @@ namespace myFirst
             sheet.Cells[2, FO.PilotID].Value = "Pilot #";
             sheet.Cells[2, FO.Name].Value = "Name";
             sheet.Cells[2, FO.Team].Value = "Team";
+            sheet.Cells[2, FO.Nation].Value = "Nation";
             sheet.Cells[2, FO.Position].Value = "Team Pos";
             sheet.Cells[2, FO.Gender].Value = "Gender";
             sheet.Cells[2, FO.Junior].Value = "Junior";
@@ -189,6 +190,7 @@ namespace myFirst
             sheet.Cells[2, IS.PilotID].Value = "Pilot #";
             sheet.Cells[2, IS.Name].Value = "Name";
             sheet.Cells[2, IS.Team].Value = "Team";
+            sheet.Cells[2, ISFormat.Nation].Value = "Nation";
             sheet.Cells[2, ISFormat.Gender].Value = "Gender";
             sheet.Cells[2, ISFormat.Junior].Value = "Junior";
             sheet.Cells[2, ISFormat.Master].Value = "Master";
@@ -500,6 +502,7 @@ namespace myFirst
             sheet.Cells[2, IS.PilotID].Value = "Pilot #";
             sheet.Cells[2, IS.Name].Value = "Name";
             sheet.Cells[2, IS.Team].Value = "Team";
+            sheet.Cells[2, ISFormat.Nation].Value = "Nation";
             sheet.Cells[2, ISFormat.Gender].Value = "Gender";
             sheet.Cells[2, ISFormat.Junior].Value = "Junior";
             sheet.Cells[2, ISFormat.Master].Value = "Master";

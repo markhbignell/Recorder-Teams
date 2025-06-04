@@ -180,10 +180,7 @@
             label2 = new Label();
             label1 = new Label();
             theRound = new NumericUpDown();
-            RecalcTeams = new Button();
             tabControl1 = new TabControl();
-            BtnFemaleUpdate = new Button();
-            BtnJuniorUpdate = new Button();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -377,14 +374,14 @@
             // participantsToolStripMenuItem
             // 
             participantsToolStripMenuItem.Name = "participantsToolStripMenuItem";
-            participantsToolStripMenuItem.Size = new Size(168, 26);
+            participantsToolStripMenuItem.Size = new Size(224, 26);
             participantsToolStripMenuItem.Text = "Participants";
             participantsToolStripMenuItem.Click += ParticipantsToolStripMenuItem_Click;
             // 
             // statusBar
             // 
             statusBar.ImageScalingSize = new Size(20, 20);
-            statusBar.Location = new Point(0, 522);
+            statusBar.Location = new Point(0, 428);
             statusBar.Name = "statusBar";
             statusBar.ShowItemToolTips = true;
             statusBar.Size = new Size(824, 22);
@@ -1602,16 +1599,6 @@
             theRound.Value = new decimal(new int[] { 1, 0, 0, 0 });
             theRound.ValueChanged += TheRound_ValueChanged;
             // 
-            // RecalcTeams
-            // 
-            RecalcTeams.Location = new Point(26, 440);
-            RecalcTeams.Name = "RecalcTeams";
-            RecalcTeams.Size = new Size(125, 29);
-            RecalcTeams.TabIndex = 40;
-            RecalcTeams.Text = "RecalceTeams";
-            RecalcTeams.UseVisualStyleBackColor = true;
-            RecalcTeams.Click += RecalcTeams_Click;
-            // 
             // tabControl1
             // 
             tabControl1.Controls.Add(Scoring);
@@ -1626,34 +1613,11 @@
             tabControl1.Size = new Size(779, 364);
             tabControl1.TabIndex = 1;
             // 
-            // BtnFemaleUpdate
-            // 
-            BtnFemaleUpdate.Location = new Point(166, 440);
-            BtnFemaleUpdate.Name = "BtnFemaleUpdate";
-            BtnFemaleUpdate.Size = new Size(94, 29);
-            BtnFemaleUpdate.TabIndex = 41;
-            BtnFemaleUpdate.Text = "Female";
-            BtnFemaleUpdate.UseVisualStyleBackColor = true;
-            BtnFemaleUpdate.Click += BtmFemaleUpdate_Click;
-            // 
-            // BtnJuniorUpdate
-            // 
-            BtnJuniorUpdate.Location = new Point(273, 440);
-            BtnJuniorUpdate.Name = "BtnJuniorUpdate";
-            BtnJuniorUpdate.Size = new Size(94, 29);
-            BtnJuniorUpdate.TabIndex = 42;
-            BtnJuniorUpdate.Text = "Junior";
-            BtnJuniorUpdate.UseVisualStyleBackColor = true;
-            BtnJuniorUpdate.Click += BtnJuniorUpdate_Click;
-            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(824, 544);
-            Controls.Add(BtnJuniorUpdate);
-            Controls.Add(BtnFemaleUpdate);
-            Controls.Add(RecalcTeams);
+            ClientSize = new Size(824, 450);
             Controls.Add(statusBar);
             Controls.Add(tabControl1);
             Controls.Add(menuStrip1);
@@ -1845,9 +1809,6 @@
         public NumericUpDown SpnCut2;
         private Button BtnApplyKnockout;
         public CheckBox ChkDrawByPilot;
-        private Button RecalcTeams;
-        private Button BtnFemaleUpdate;
-        private Button BtnJuniorUpdate;
         private CompassControl CompassControl1;
     }
 }

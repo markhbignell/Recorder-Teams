@@ -111,7 +111,7 @@ namespace myFirst
                 var pilot = pilots[i];
 
                 // ✅ Update the flying order sheet
-                UpdateSheet(row, pilot, i + 1, shtFlyingOrder);
+                UpdateSheet(row, pilot, shtFlyingOrder);
 
                 // 🔍 Find the matching pilot in the Pilots sheet (by Name and Team)
                 for (int r = 3; shtPilots.Cells[r, Plts.Name].Value != null; r++)
@@ -239,7 +239,7 @@ namespace myFirst
 
 
 
-        public static void UpdateSheet(int row, Pilots pilot, int index, ExcelWorksheet shtFlyingOrder)
+        public static void UpdateSheet(int row, Pilots pilot, ExcelWorksheet shtFlyingOrder)
         {
             if (shtFlyingOrder == null) return;
 

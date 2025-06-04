@@ -1080,13 +1080,6 @@ namespace myFirst
                     int pilotId = Convert.ToInt32(txtPilotNumber.Text);
                     int round = Convert.ToInt32(theRound.Value);
 
-                    //if (!chkReFlight.Checked && !IsPilotQualified(pilotId, round))
-                    //{
-                    //    MessageBox.Show("Pilot is DNQ and not qualified to fly.", "Not Qualified", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    //    TxtScore.Clear();
-                    //    return;
-                    //}
-
                     if (!chkReFlight.Checked)
                     {
                         frmLanding.PadLS.ClearAllShades();
@@ -1256,17 +1249,20 @@ namespace myFirst
 
             // --- Check Knockout Freeze Logic ---
             int sheetRow = FindPilotRowInSheet(pilotID, shtIndStand!);
-            bool freezeIndividualScore = false;
+            bool freezeIndividualScore=false;
 
             if (ChkKnockout.Checked && round > 6)
             {
                 bool isFemale = chkFemale.Checked;
                 bool isJunior = chkJunior.Checked;
 
-                var processor = new KnockoutProcessor(
-                    shtIndStand!, shtFStanding!, shtJStanding!,
-                    shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtCountry!
-                );
+                var processor = new KnockoutProcessor(  shtIndStand!, shtFStanding!, shtJStanding!,
+                                                        shtMStanding!,              // ✅ Master
+                                                        shtTeamStanding!,           // ✅ Team
+                                                        shtFlyingOrder!,            // ✅ Order
+                                                        shtPilots!,                 // ✅ Pilots
+                                                        shtCountry!);               // ✅ Country
+
 
                 // Avoid running ApplyKnockout() redundantly in production
                 var topOverallIDs = processor
@@ -1705,15 +1701,15 @@ namespace myFirst
             }
 
             var processor = new KnockoutProcessor(
-                shtIndStand, shtFStanding, shtJStanding,
-                shtTeamStanding, shtFlyingOrder, shtPilots, shtCountry
-            );
+    shtIndStand, shtFStanding, shtJStanding,
+    shtTeamStanding, shtFlyingOrder, shtPilots, shtCountry,
+    shtMStanding!);
 
             try
             {
                 int round = Convert.ToInt32(theRound.Value);
-                string teamAbbrev = txtCountry.Text.Trim();
-                string? fullTeamName = GetFullTeamNameFromAbbreviation(teamAbbrev);
+                string fullTeamName = txtCountry.Text.Trim();
+                //string? fullTeamName = GetFullTeamNameFromAbbreviation(teamAbbrev);
                 if (string.IsNullOrWhiteSpace(fullTeamName))
                     return;
 
@@ -1757,18 +1753,18 @@ namespace myFirst
             }
             return -1;
         }
-        private string? GetFullTeamNameFromAbbreviation(string abbrev)
-        {
-            var map = new KnockoutProcessor(
-                shtIndStand!, shtFStanding!, shtJStanding!,
-                shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtCountry!
-            ).LoadTeamNameMap();
+        //private string? GetFullTeamNameFromAbbreviation(string abbrev)
+        //{
+         //   var map = new KnockoutProcessor(
+         //       shtIndStand!, shtFStanding!, shtJStanding!,
+        //        shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtCountry!,
+       //     ).LoadTeamNameMap();
 
-            if (map.TryGetValue(abbrev, out string? fullName))
-                return fullName;
-
-            return null;
-        }
+         //   if (map.TryGetValue(abbrev, out string? fullName))
+         //       return fullName;
+         //
+         //   return null;
+       // }
         private int CalculateTeamScore()
         {
             int round = Convert.ToInt32(theRound.Value);
@@ -1806,8 +1802,8 @@ namespace myFirst
             int totalScore = 0;
             int gridRow = -1;
 
-            string abbrev = txtCountry.Text.Trim();
-            string? fullTeamName = GetFullTeamNameFromAbbreviation(abbrev);
+            string fullTeamName = txtCountry.Text.Trim();
+            //string? fullTeamName = GetFullTeamNameFromAbbreviation(abbrev);
             if (string.IsNullOrWhiteSpace(fullTeamName))
                 return -1;
 
@@ -1848,8 +1844,8 @@ namespace myFirst
             int round = Convert.ToInt32(theRound.Value);
             int row = 3;
 
-            string abbrev = txtCountry.Text.Trim();
-            string? fullTeamName = GetFullTeamNameFromAbbreviation(abbrev);
+            string fullTeamName = txtCountry.Text.Trim();
+            //string? fullTeamName = GetFullTeamNameFromAbbreviation(abbrev);
             if (string.IsNullOrWhiteSpace(fullTeamName))
                 return;
 
@@ -2792,11 +2788,13 @@ namespace myFirst
 
                 var sourceSheet = pFile.Workbook.Worksheets["Worksheet"];
                 var targetSheet = cFile.Workbook.Worksheets["Pilots"];
+                var teamSheet = cFile.Workbook.Worksheets["Teams"];
 
                 if (sourceSheet == null || targetSheet == null)
                     throw new Exception("One or both required worksheets are missing.");
 
                 ImportPilotsFromWorksheet(sourceSheet, targetSheet);
+                PopulateTeamsFromPilots(teamSheet);
                 cFile.Save();
 
                 // Optional: show toast and restart
@@ -2910,6 +2908,55 @@ namespace myFirst
 
             return -1;
         }
+        private void PopulateTeamsFromPilots(ExcelWorksheet tgt)
+        {
+            if (shtPilots == null || shtCountry == null)
+            {
+                MessageBox.Show("Pilot or Teams sheet is missing.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var teamData = new Dictionary<(string TeamName, string Nation), int>();
+
+            int row = 3;
+            while (shtPilots.Cells[row, Plts.Name].Value != null)
+            {
+                string team = shtPilots.Cells[row, Plts.Team]?.Text?.Trim() ?? "";
+                string nation = shtPilots.Cells[row, Plts.Nation]?.Text?.Trim() ?? "";
+
+                if (!string.IsNullOrEmpty(team) && !string.IsNullOrEmpty(nation))
+                {
+                    var key = (team, nation);
+                    if (!teamData.ContainsKey(key))
+                        teamData[key] = 0;
+
+                    teamData[key]++;
+                }
+
+                row++;
+            }
+
+            // Clear previous data in Teams sheet
+            int startRow = 3;
+            for (int i = 0; i < 100; i++)
+            {
+                for (int col = 1; col <= 5; col++) // Assuming max 5 columns
+                    shtCountry.Cells[startRow + i, col].Value = null;
+            }
+
+            // Write team data
+            int teamRow = 3;
+            foreach (var entry in teamData)
+            {
+                tgt.Cells[teamRow, Teams.Name].Value = entry.Key.TeamName;
+                tgt.Cells[teamRow, Teams.Nation].Value = entry.Key.Nation;
+                tgt.Cells[teamRow, Teams.TSize].Value = entry.Value;
+                tgt.Cells[teamRow, Teams.Drawn].Value = 0; // Default to 0, can be updated later
+
+                teamRow++;
+            }
+        }
+
 
         private void OnoffToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -3507,23 +3554,24 @@ namespace myFirst
         private async void BtnApplyKnockout_Click(object sender, EventArgs e)
         {
             if (shtIndStand == null || shtFStanding == null || shtJStanding == null ||
-                shtTeamStanding == null || shtFlyingOrder == null || shtPilots == null ||
-                shtCountry == null)
+                shtMStanding == null || shtTeamStanding == null || shtFlyingOrder == null ||
+                shtPilots == null || shtCountry == null)
             {
                 _ = ToastManager.Show(this, "One or more sheets are not loaded.", 3000, "⚠");
                 return;
             }
+
             var processor = new KnockoutProcessor(
-                            shtIndStand, shtFStanding, shtJStanding,
-                            shtTeamStanding, shtFlyingOrder, shtPilots,
-                            shtCountry
-)
+                shtIndStand, shtFStanding, shtJStanding,
+                shtMStanding,              // ✅ Fixed: Master standing in correct position
+                shtTeamStanding,
+                shtFlyingOrder,
+                shtPilots,
+                shtCountry)
             {
                 SaveWorkbookHook = SaveWorkbook,
                 LoadAllDataHook = LoadAllData
             };
-
-            if (processor == null) return;
 
             int round = (int)theRound.Value;
             int cutoff = round switch
@@ -3543,20 +3591,16 @@ namespace myFirst
         }
 
 
+
         #endregion
 
 
         private void RecalcTeams_Click(object sender, EventArgs e)
         {
             var processor = new KnockoutProcessor(
-                shtIndStand!,
-                shtFStanding!,
-                shtJStanding!,
-                shtTeamStanding!,
-                shtFlyingOrder!,
-                shtPilots!,
-                shtCountry!
-            );
+    shtIndStand!, shtFStanding!, shtJStanding!,
+    shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtCountry!,
+    shtMStanding!);
 
             var teamNameMap = processor.LoadTeamNameMap();
 
