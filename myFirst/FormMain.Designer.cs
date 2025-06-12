@@ -181,6 +181,7 @@
             label1 = new Label();
             theRound = new NumericUpDown();
             tabControl1 = new TabControl();
+            paraglidingAccuracyWebsiteToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -338,7 +339,7 @@
             // 
             // toolsToolStripMenuItem
             // 
-            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { checkToolStripMenuItem, flyingOrderToolStripMenuItem, makeCIVLReportToolStripMenuItem, importToolStripMenuItem });
+            toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { checkToolStripMenuItem, flyingOrderToolStripMenuItem, makeCIVLReportToolStripMenuItem, importToolStripMenuItem, paraglidingAccuracyWebsiteToolStripMenuItem });
             toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             toolsToolStripMenuItem.Size = new Size(58, 24);
             toolsToolStripMenuItem.Text = "Tools";
@@ -346,21 +347,21 @@
             // checkToolStripMenuItem
             // 
             checkToolStripMenuItem.Name = "checkToolStripMenuItem";
-            checkToolStripMenuItem.Size = new Size(224, 26);
+            checkToolStripMenuItem.Size = new Size(287, 26);
             checkToolStripMenuItem.Text = "Make Worksheet";
             checkToolStripMenuItem.Click += CheckToolStripMenuItem_Click;
             // 
             // flyingOrderToolStripMenuItem
             // 
             flyingOrderToolStripMenuItem.Name = "flyingOrderToolStripMenuItem";
-            flyingOrderToolStripMenuItem.Size = new Size(224, 26);
+            flyingOrderToolStripMenuItem.Size = new Size(287, 26);
             flyingOrderToolStripMenuItem.Text = "&Flying Order";
             flyingOrderToolStripMenuItem.Click += FlyingOrderToolStripMenuItem_Click;
             // 
             // makeCIVLReportToolStripMenuItem
             // 
             makeCIVLReportToolStripMenuItem.Name = "makeCIVLReportToolStripMenuItem";
-            makeCIVLReportToolStripMenuItem.Size = new Size(224, 26);
+            makeCIVLReportToolStripMenuItem.Size = new Size(287, 26);
             makeCIVLReportToolStripMenuItem.Text = "Make CIVL Report";
             makeCIVLReportToolStripMenuItem.Click += MakeCIVLReportToolStripMenuItem_Click;
             // 
@@ -368,7 +369,7 @@
             // 
             importToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { participantsToolStripMenuItem });
             importToolStripMenuItem.Name = "importToolStripMenuItem";
-            importToolStripMenuItem.Size = new Size(224, 26);
+            importToolStripMenuItem.Size = new Size(287, 26);
             importToolStripMenuItem.Text = "Import";
             // 
             // participantsToolStripMenuItem
@@ -1613,6 +1614,13 @@
             tabControl1.Size = new Size(779, 364);
             tabControl1.TabIndex = 1;
             // 
+            // paraglidingAccuracyWebsiteToolStripMenuItem
+            // 
+            paraglidingAccuracyWebsiteToolStripMenuItem.Name = "paraglidingAccuracyWebsiteToolStripMenuItem";
+            paraglidingAccuracyWebsiteToolStripMenuItem.Size = new Size(287, 26);
+            paraglidingAccuracyWebsiteToolStripMenuItem.Text = "Paragliding Accuracy Website";
+            paraglidingAccuracyWebsiteToolStripMenuItem.Click += paraglidingAccuracyWebsiteToolStripMenuItem_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -1810,5 +1818,6 @@
         private Button BtnApplyKnockout;
         public CheckBox ChkDrawByPilot;
         private CompassControl CompassControl1;
+        private ToolStripMenuItem paraglidingAccuracyWebsiteToolStripMenuItem;
     }
 }

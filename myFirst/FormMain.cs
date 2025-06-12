@@ -1702,7 +1702,7 @@ namespace myFirst
                                                         shtFlyingOrder!,            // ✅ Order
                                                         shtPilots!,                 // ✅ Pilots
                                                         shtCountry!);               // ✅ Country
-            
+
 
             try
             {
@@ -1754,16 +1754,16 @@ namespace myFirst
         }
         //private string? GetFullTeamNameFromAbbreviation(string abbrev)
         //{
-         //   var map = new KnockoutProcessor(
-         //       shtIndStand!, shtFStanding!, shtJStanding!,
+        //   var map = new KnockoutProcessor(
+        //       shtIndStand!, shtFStanding!, shtJStanding!,
         //        shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtCountry!,
-       //     ).LoadTeamNameMap();
+        //     ).LoadTeamNameMap();
 
-         //   if (map.TryGetValue(abbrev, out string? fullName))
-         //       return fullName;
-         //
-         //   return null;
-       // }
+        //   if (map.TryGetValue(abbrev, out string? fullName))
+        //       return fullName;
+        //
+        //   return null;
+        // }
         private int CalculateTeamScore()
         {
             int round = Convert.ToInt32(theRound.Value);
@@ -3646,6 +3646,15 @@ namespace myFirst
             SaveWorkbook();
 
             _ = ToastManager.Show(this, $"✅ {count} junior pilots updated from Individual sheet.", 3000, "🧒");
+        }
+
+        private void paraglidingAccuracyWebsiteToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "https://paragliding-accuracy.com/index.php/tools/",
+                UseShellExecute = true
+            });
         }
     }
     #endregion
