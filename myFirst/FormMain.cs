@@ -997,6 +997,29 @@ namespace myFirst
                 MessageBox.Show("Pilot has already flown this round!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 txtPilotNumber.Clear();
             }
+            // New check: ensure pilot is in the flying order
+            if (!IsPilotInFlyingOrder(targetPilot))
+            {
+                MessageBox.Show("Pilot is not in the flying order for this round!", "Knockout Elimination", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtPilotNumber.Clear();
+                txtPilotNumber.Focus();
+                return;
+            }
+        }
+        private bool IsPilotInFlyingOrder(int pilotID)
+        {
+            if (shtFlyingOrder == null)
+                return false;
+
+            for (int r = 3; shtFlyingOrder.Cells[r, FO.PilotID]?.Value != null; r++)
+            {
+                if (int.TryParse(shtFlyingOrder.Cells[r, FO.PilotID]?.Value.ToString(), out int id) && id == pilotID)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
         private bool HasPilotFlownInRaw(int pilotID, int round)
         {
@@ -1232,13 +1255,23 @@ namespace myFirst
             int newScore = Convert.ToInt32(TxtScore.Text);
             string pilotIdStr = pilotID.ToString();
 
-            // --- Update Form ---
             int formRow = FindPilotRowInForm(pilotID);
             frmStanding.DgStanding[ROUND_INPUT_COLUMN_OFFSET + round, formRow].Value = newScore;
 
-            int[] scores = GetRoundScores(formRow);
-            int totalScore = CalculateTotalScore(scores, round);
-            UpdateFormScores(formRow, totalScore);
+            // --- Only update individual standings if qualified ---
+            if (IsPilotIndividuallyQualified(pilotID, round))
+            {
+                int[] scores = GetRoundScores(formRow);
+                int totalScore = CalculateTotalScore(scores, round);
+                UpdateFormScores(formRow, totalScore);
+
+                int sheetRow = FindPilotRowInSheet(pilotID, shtIndStand!);
+                if (sheetRow > 0)
+                {
+                    shtIndStand.Cells[sheetRow, IS.Score + round].Value = newScore;
+                    shtIndStand.Cells[sheetRow, IS.Score].Value = totalScore;
+                }
+            }
 
             // --- Always update IndividualRaw ---
             int rawRow = FindPilotRowInSheet(pilotID, shtIndividualRaw!);
@@ -1247,46 +1280,9 @@ namespace myFirst
                 shtIndividualRaw!.Cells[rawRow, IS.Score + round].Value = newScore;
             }
 
-            // --- Check Knockout Freeze Logic ---
-            int sheetRow = FindPilotRowInSheet(pilotID, shtIndStand!);
-            bool freezeIndividualScore=false;
-
-            if (ChkKnockout.Checked && round > 6)
-            {
-                bool isFemale = chkFemale.Checked;
-                bool isJunior = chkJunior.Checked;
-
-                var processor = new KnockoutProcessor(  shtIndStand!, shtFStanding!, shtJStanding!,
-                                                        shtMStanding!,              // ✅ Master
-                                                        shtTeamStanding!,           // ✅ Team
-                                                        shtFlyingOrder!,            // ✅ Order
-                                                        shtPilots!,                 // ✅ Pilots
-                                                        shtCountry!);               // ✅ Country
-
-
-                // Avoid running ApplyKnockout() redundantly in production
-                var topOverallIDs = processor
-                    .GetTopNPilotIDs(new ISFormat(), shtIndStand!, GetCutoffForRound(round));
-                bool isQualifiedOverall = topOverallIDs.Contains(pilotIdStr);
-
-                if ((isFemale || isJunior) && !isQualifiedOverall)
-                {
-                    freezeIndividualScore = true;
-                }
-            }
-
-            // --- Update IndividualStanding only if individually qualified ---
-            if (IsPilotIndividuallyQualified(pilotID, round))
-            {
-                if (sheetRow > 0)
-                {
-                    shtIndStand!.Cells[sheetRow, IS.Score + round].Value = newScore;
-                    shtIndStand!.Cells[sheetRow, IS.Score].Value = totalScore;
-                }
-            }
-
             SaveWorkbook();
         }
+
         private bool IsPilotIndividuallyQualified(int pilotID, int round)
         {
             if (shtIndStand == null)
@@ -1700,10 +1696,13 @@ namespace myFirst
                 return;
             }
 
-            var processor = new KnockoutProcessor(
-    shtIndStand, shtFStanding, shtJStanding,
-    shtTeamStanding, shtFlyingOrder, shtPilots, shtCountry,
-    shtMStanding!);
+            var processor = new KnockoutProcessor(shtIndStand!, shtFStanding!, shtJStanding!,
+                                                        shtMStanding!,              // ✅ Master
+                                                        shtTeamStanding!,           // ✅ Team
+                                                        shtFlyingOrder!,            // ✅ Order
+                                                        shtPilots!,                 // ✅ Pilots
+                                                        shtCountry!);               // ✅ Country
+            
 
             try
             {
@@ -3582,7 +3581,7 @@ namespace myFirst
                 _ => 0
             };
 
-            var result = processor.ApplyKnockout(cutoff, round);
+            var result = processor.ApplyKnockout(cutoff, round, (int)SpnFirstKO.Value);
 
             string icon = result.Success ? "✔" : "⚠";
             Color color = result.Success ? Color.SeaGreen : Color.Firebrick;

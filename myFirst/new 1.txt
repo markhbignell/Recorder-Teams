@@ -1,0 +1,73 @@
+ private void UpdateScore()
+ {
+     int pilotID = Convert.ToInt32(txtPilotNumber.Text);
+     int round = Convert.ToInt32(theRound.Value);
+     int newScore = Convert.ToInt32(TxtScore.Text);
+     string pilotIdStr = pilotID.ToString();
+
+     // --- Update Form ---
+     int formRow = FindPilotRowInForm(pilotID);
+     frmStanding.DgStanding[ROUND_INPUT_COLUMN_OFFSET + round, formRow].Value = newScore;
+
+     if (IsPilotIndividuallyQualified(pilotID, round))
+     {
+         int[] scores = GetRoundScores(formRow);
+         int totalScore = CalculateTotalScore(scores, round);
+         UpdateFormScores(formRow, totalScore);
+
+         // Also update IndividualStanding Excel sheet
+         int sheetRow = FindPilotRowInSheet(pilotID, shtIndStand!);
+         if (sheetRow > 0)
+         {
+             shtIndStand!.Cells[sheetRow, IS.Score + round].Value = newScore;
+             shtIndStand!.Cells[sheetRow, IS.Score].Value = totalScore;
+         }
+     }
+
+     // --- Always update IndividualRaw ---
+     int rawRow = FindPilotRowInSheet(pilotID, shtIndividualRaw!);
+     if (rawRow > 0)
+     {
+         shtIndividualRaw!.Cells[rawRow, IS.Score + round].Value = newScore;
+     }
+
+     // --- Check Knockout Freeze Logic ---
+     int sheetRow = FindPilotRowInSheet(pilotID, shtIndStand!);
+     bool freezeIndividualScore = false;
+
+     if (ChkKnockout.Checked && round > 6)
+     {
+         bool isFemale = chkFemale.Checked;
+         bool isJunior = chkJunior.Checked;
+
+         var processor = new KnockoutProcessor(  shtIndStand!, shtFStanding!, shtJStanding!,
+                                                 shtMStanding!,              // ✅ Master
+                                                 shtTeamStanding!,           // ✅ Team
+                                                 shtFlyingOrder!,            // ✅ Order
+                                                 shtPilots!,                 // ✅ Pilots
+                                                 shtCountry!);               // ✅ Country
+
+
+         // Avoid running ApplyKnockout() redundantly in production
+         var topOverallIDs = processor
+             .GetTopNPilotIDs(new ISFormat(), shtIndStand!, GetCutoffForRound(round));
+         bool isQualifiedOverall = topOverallIDs.Contains(pilotIdStr);
+
+         if ((isFemale || isJunior) && !isQualifiedOverall)
+         {
+             freezeIndividualScore = true;
+         }
+     }
+
+     // --- Update IndividualStanding only if individually qualified ---
+     if (IsPilotIndividuallyQualified(pilotID, round))
+     {
+         if (sheetRow > 0)
+         {
+             shtIndStand!.Cells[sheetRow, IS.Score + round].Value = newScore;
+             shtIndStand!.Cells[sheetRow, IS.Score].Value = totalScore;
+         }
+     }
+
+     SaveWorkbook();
+ }
