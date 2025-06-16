@@ -1268,7 +1268,7 @@ namespace myFirst
                 int sheetRow = FindPilotRowInSheet(pilotID, shtIndStand!);
                 if (sheetRow > 0)
                 {
-                    shtIndStand.Cells[sheetRow, IS.Score + round].Value = newScore;
+                    shtIndStand!.Cells[sheetRow, IS.Score + round].Value = newScore;
                     shtIndStand.Cells[sheetRow, IS.Score].Value = totalScore;
                 }
             }
@@ -2793,7 +2793,8 @@ namespace myFirst
                     throw new Exception("One or both required worksheets are missing.");
 
                 ImportPilotsFromWorksheet(sourceSheet, targetSheet);
-                PopulateTeamsFromPilots(teamSheet);
+                cFile.Save();
+                PopulateTeamsFromPilots(targetSheet, teamSheet);
                 cFile.Save();
 
                 // Optional: show toast and restart
@@ -2836,6 +2837,7 @@ namespace myFirst
             tgt.Cells[targetRow, Plts.Team].Value = src.Cells[row, Pa.Country].Value;
             tgt.Cells[targetRow, Plts.NatId].Value = src.Cells[row, Pa.NatLic].Value;
             tgt.Cells[targetRow, Plts.FAIId].Value = src.Cells[row, Pa.FAIID].Value;
+            tgt.Cells[targetRow, Plts.WrpsRank].Value = src.Cells[row, Pa.Ranking].Value;
             tgt.Cells[targetRow, Plts.ParaManufact].Value = src.Cells[row, Pa.WingManu].Value;
             tgt.Cells[targetRow, Plts.ParaModel].Value = src.Cells[row, Pa.WingMod].Value;
             tgt.Cells[targetRow, Plts.ParaCert].Value = src.Cells[row, Pa.WingCert].Value;
@@ -2844,7 +2846,7 @@ namespace myFirst
             CalculatePilotAgeAndCategories(src.Cells[row, Pa.DOB].Value?.ToString(), tgt, targetRow);
 
             tgt.Cells[targetRow, Plts.TPos].Value = 1;
-            tgt.Cells[targetRow, Plts.WrpsRank].Value = GetPilotRanking(Convert.ToInt32(tgt.Cells[targetRow, Plts.CIVLId].Value));
+            //tgt.Cells[targetRow, Plts.WrpsRank].Value = GetPilotRanking(Convert.ToInt32(tgt.Cells[targetRow, Plts.CIVLId].Value));
             tgt.Cells[targetRow, Plts.Sponsor].Value = src.Cells[row, Pa.Sponsor].Value;
         }
         private static void CalculatePilotAgeAndCategories(string? excelDateValue, ExcelWorksheet sheet, int row)
@@ -2907,21 +2909,16 @@ namespace myFirst
 
             return -1;
         }
-        private void PopulateTeamsFromPilots(ExcelWorksheet tgt)
+        private void PopulateTeamsFromPilots(ExcelWorksheet source, ExcelWorksheet tgt)
         {
-            if (shtPilots == null || shtCountry == null)
-            {
-                MessageBox.Show("Pilot or Teams sheet is missing.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
 
             var teamData = new Dictionary<(string TeamName, string Nation), int>();
 
             int row = 3;
-            while (shtPilots.Cells[row, Plts.Name].Value != null)
+            while (source.Cells[row, Plts.Name].Value != null)
             {
-                string team = shtPilots.Cells[row, Plts.Team]?.Text?.Trim() ?? "";
-                string nation = shtPilots.Cells[row, Plts.Nation]?.Text?.Trim() ?? "";
+                string team = source.Cells[row, Plts.Team]?.Text?.Trim() ?? "";
+                string nation = source.Cells[row, Plts.Nation]?.Text?.Trim() ?? "";
 
                 if (!string.IsNullOrEmpty(team) && !string.IsNullOrEmpty(nation))
                 {
@@ -2940,7 +2937,7 @@ namespace myFirst
             for (int i = 0; i < 100; i++)
             {
                 for (int col = 1; col <= 5; col++) // Assuming max 5 columns
-                    shtCountry.Cells[startRow + i, col].Value = null;
+                    shtCountry!.Cells[startRow + i, col].Value = null;
             }
 
             // Write team data
@@ -3224,7 +3221,7 @@ namespace myFirst
 
         private void MakeCIVLReportToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            MakeCIVLReports();
+            //MakeCIVLReports();
         }
 
         #endregion
@@ -3655,6 +3652,108 @@ namespace myFirst
                 FileName = "https://paragliding-accuracy.com/index.php/tools/",
                 UseShellExecute = true
             });
+        }
+
+        private void overallRoundToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLOverallToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallR{round}.xlsx created.", 3000, "🧒");
+
+        }
+
+        private void overallFemaleToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLOverallFemaleToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallFemaleR{round}.xlsx created.", 3000, "🧒");
+        }
+
+        private void overallJuniorToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLOverallJuniorToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallJuniorR{round}.xlsx created.", 3000, "🧒");
+        }
+
+        private void overallMasterToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLOverallMasterToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallMasterR{round}.xlsx created.", 3000, "🧒");
+        }
+
+        private void competitionOverallToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLOverallLongToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallR{round}.xlsx created.", 3000, "🧒");
+        }
+
+        private void competitionTeamToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLTeamOverallFinalFormat(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallTeamR{round}.xlsx created.", 3000, "🧒");
+        }
+
+        private void competitionFemaleToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLOverallLongFemaleToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallFemaleR{round}.xlsx created.", 3000, "🧒");
+        }
+
+        private void competitionJuniorToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLOverallLongJuniorToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallJuniorR{round}.xlsx created.", 3000, "🧒");
+        }
+
+        private void competitionMasterToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+
+            CIVLReports.ExportCIVLOverallLongMasterToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"CIVLOverallMasterR{round}.xlsx created.", 3000, "🧒");
+        }
+
+        private void createAllToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            int round = (int)theRound.Value;
+            string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
+            
+            CIVLReports.ExportCIVLOverallToFile(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLOverallFemaleToFile(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLOverallJuniorToFile(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLOverallMasterToFile(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLOverallLongToFile(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLTeamOverallFinalFormat(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLOverallLongFemaleToFile(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLOverallLongJuniorToFile(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLOverallLongMasterToFile(shtIndStand!, shtPilots!, round, compFolder);
+            _ = ToastManager.Show(this, $"All CIVL Reports Generated.", 3000, "🧒");
+
+
+
         }
     }
     #endregion

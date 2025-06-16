@@ -11,5 +11,6 @@
         public string? Sponsor { get; set; }
         public int CIVLid { get; set; }
         public int Score { get; set; }
+        public object?[]? RoundScores { get; set; }
     }
 }

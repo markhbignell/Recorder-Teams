@@ -426,21 +426,21 @@ namespace myFirst
             COFormat CO = new(); // Create local instance
 
             // Set fixed headers
-            sheet.Cells[2, CO.Rank].Value = "Rank";
-            sheet.Cells[2, CO.PilotID].Value = "Pilot #";
-            sheet.Cells[2, CO.FName].Value = "First Name";
-            sheet.Cells[2, CO.LName].Value = "Last Name";
-            sheet.Cells[2, CO.Nation].Value = "Nation";
-            sheet.Cells[2, CO.Gender].Value = "Gender";
-            sheet.Cells[2, CO.Glider].Value = "Glider";
-            sheet.Cells[2, CO.Sponsor].Value = "Sponsor";
-            sheet.Cells[2, CO.Score].Value = "Score";
-
+            sheet.Cells[1, CO.Rank].Value = "Rank";
+            sheet.Cells[1, CO.PilotID].Value = "Pilot #";
+            sheet.Cells[1, CO.FName].Value = "First Name";
+            sheet.Cells[1, CO.LName].Value = "Last Name";
+            sheet.Cells[1, CO.Nation].Value = "Nation";
+            sheet.Cells[1, CO.Gender].Value = "Gender";
+            sheet.Cells[1, CO.Glider].Value = "Glider";
+            sheet.Cells[1, CO.Sponsor].Value = "Sponsor";
+            sheet.Cells[1, CO.Score].Value = "Score";
+            sheet.Cells[1, CO.CIVLId].Value = "CIVLId";
             // Set round headers
             for (int i = 0; i < CO.Rounds.Count; i++)
             {
                 int col = CO.Rounds[i];
-                sheet.Cells[2, col].Value = $"R{i + 1}";
+                sheet.Cells[1, col].Value = $"R{i + 1}";
                 sheet.Column(col).Width = 5;
             }
 
@@ -467,15 +467,15 @@ namespace myFirst
             COFormat CO = new(); // Use a local instance for clarity and safety
 
             // Header row setup
-            sheet.Cells[2, CO.Rank].Value = "Rank";
-            sheet.Cells[2, CO.PilotID].Value = "Pilot #";
-            sheet.Cells[2, CO.FName].Value = "First Name";
-            sheet.Cells[2, CO.LName].Value = "Last Name";
-            sheet.Cells[2, CO.Nation].Value = "Nation";
-            sheet.Cells[2, CO.Gender].Value = "Gender";
-            sheet.Cells[2, CO.Glider].Value = "Glider";
-            sheet.Cells[2, CO.Sponsor].Value = "Sponsor";
-            sheet.Cells[2, CO.Score].Value = "Score";
+            sheet.Cells[1, CO.Rank].Value = "Rank";
+            sheet.Cells[1, CO.PilotID].Value = "Pilot #";
+            sheet.Cells[1, CO.FName].Value = "First Name";
+            sheet.Cells[1, CO.LName].Value = "Last Name";
+            sheet.Cells[1, CO.Nation].Value = "Nation";
+            sheet.Cells[1, CO.Gender].Value = "Gender";
+            sheet.Cells[1, CO.Glider].Value = "Glider";
+            sheet.Cells[1, CO.Sponsor].Value = "Sponsor";
+            sheet.Cells[1, CO.Score].Value = "Score";
 
             // Set column widths
             sheet.Column(CO.Rank).Width = 5;

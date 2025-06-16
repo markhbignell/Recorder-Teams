@@ -51,6 +51,7 @@ namespace myFirst
 
             try
             {
+                
                 var input = new KnockoutInputs
                 {
                     ShtIndStand = shtIndStand,
@@ -74,7 +75,12 @@ namespace myFirst
                     // ✅ NEW
                     FirstKnockoutRound = firstKnockoutRound
                 };
-
+                // Sort all relevant sheets by score before any knockout logic
+                SortStandingSheetByScore(shtIndStand, IS);
+                //SortStandingSheetByScore(shtTeamStanding, TS);
+                SortStandingSheetByScore(shtFStanding, FS);
+                SortStandingSheetByScore(shtJStanding, JS);
+                SortStandingSheetByScore(shtMStanding, MS);
 
                 // ✅ Get top teams first
                 var topTeams = this.GetTop6Teams();
@@ -267,16 +273,16 @@ namespace myFirst
             // Add overall-qualified females to the female list
             var allFemales = GetAllPilotIDsByGender(pilotsSheet, "F", pilotFormat);
             var overallFemales = qualification.Overall.Intersect(allFemales);
-            qualification.Female = qualification.Female.Union(overallFemales).Distinct().ToList();
+            //qualification.Female = qualification.Female.Union(overallFemales).Distinct().ToList();
 
             // Add overall-qualified juniors to the junior list
             var allJuniors = GetAllPilotIDsByJuniorFlag(pilotsSheet, pilotFormat);
             var overallJuniors = qualification.Overall.Intersect(allJuniors);
-            qualification.Junior = qualification.Junior.Union(overallJuniors).Distinct().ToList();
+            //qualification.Junior = qualification.Junior.Union(overallJuniors).Distinct().ToList();
             
             var allMasters = GetAllPilotIDsByMasterFlag(pilotsSheet, pilotFormat);
             var overallMasters = qualification.Overall.Intersect(allMasters);
-            qualification.Master = qualification.Master.Union(overallMasters).Distinct().ToList();
+            //qualification.Master = qualification.Master.Union(overallMasters).Distinct().ToList();
         }
         private static HashSet<string> GetAllPilotIDsByGender(ExcelWorksheet sheet, string gender, PFormat format)
         {
@@ -557,6 +563,39 @@ namespace myFirst
 
             return ids;
         }
+        private void SortStandingSheetByScore(ExcelWorksheet sheet, IStandingFormat format)
+        {
+            var rows = new List<(int RowIndex, string ID, double? Score)>();
+
+            for (int r = 3; sheet.Cells[r, format.PilotID]?.Value != null; r++)
+            {
+                string id = GetCellText(sheet, r, format.PilotID);
+                double? score = null;
+
+                var scoreVal = sheet.Cells[r, format.Score]?.Value?.ToString();
+                if (double.TryParse(scoreVal, out double parsed))
+                    score = parsed;
+
+                rows.Add((r, id, score));
+            }
+
+            var sorted = rows
+                .OrderBy(t => t.Score.HasValue ? 0 : 1)
+                .ThenBy(t => t.Score ?? double.MaxValue)
+                .ToList();
+
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                int targetRow = i + 3;
+                int sourceRow = sorted[i].RowIndex;
+
+                for (int c = 1; c <= 30; c++) // extend this if more columns are used
+                {
+                    sheet.Cells[targetRow, c].Value = sheet.Cells[sourceRow, c].Value;
+                }
+            }
+        }
+
 
 
         private static string GetCellText(ExcelWorksheet sheet, int row, int col) =>
