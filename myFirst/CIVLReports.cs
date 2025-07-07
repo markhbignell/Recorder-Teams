@@ -48,7 +48,7 @@ namespace myFirst
 
             var sorted = list.OrderBy(p => p.Score).ToList();
 
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             string outPath = Path.Combine(compFolder, $"CIVLOverallR{round}.xlsx");
 
             using var pkg = new ExcelPackage();
@@ -154,7 +154,7 @@ namespace myFirst
 
             var sorted = list.OrderBy(p => p.Score).ToList();
 
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             string outPath = Path.Combine(compFolder, $"CIVLOverallFemaleR{round}.xlsx");
 
             using var pkg = new ExcelPackage();
@@ -253,7 +253,7 @@ namespace myFirst
             var sorted = list.OrderBy(p => p.Score).ToList();
             string outPath = Path.Combine(compFolder, $"CIVLOverallJuniorR{round}.xlsx");
 
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             using var pkg = new ExcelPackage();
             var sheet = pkg.Workbook.Worksheets.Add($"R{round}_Junior");
 
@@ -350,7 +350,7 @@ namespace myFirst
             var sorted = list.OrderBy(p => p.Score).ToList();
             string outPath = Path.Combine(compFolder, $"CIVLOverallMasterR{round}.xlsx");
 
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             using var pkg = new ExcelPackage();
             var sheet = pkg.Workbook.Worksheets.Add($"R{round}_Master");
 
@@ -444,7 +444,7 @@ namespace myFirst
             var sorted = list.OrderBy(p => p.Score).ToList();
             string outPath = Path.Combine(compFolder, $"CIVLOverallLongR{round}.xlsx");
 
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             using var pkg = new ExcelPackage();
             var sheet = pkg.Workbook.Worksheets.Add($"R{round}_Long");
 
@@ -584,7 +584,7 @@ namespace myFirst
             .ToList();
 
             string outPath = Path.Combine(compFolder, $"CIVLTeamOverallR{round}.xlsx");
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             using var pkg = new ExcelPackage();
             var sheet = pkg.Workbook.Worksheets.Add($"R{round}_Teams");
 
@@ -696,7 +696,7 @@ namespace myFirst
                 .ToList();
 
             string outPath = Path.Combine(compFolder, $"CIVLTeamOverallR{round}.xlsx");
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             using var pkg = new ExcelPackage();
             var sheet = pkg.Workbook.Worksheets.Add($"R{round}_Teams");
 
@@ -796,7 +796,7 @@ namespace myFirst
             var sorted = list.OrderBy(p => p.Score).ToList();
             string outPath = Path.Combine(compFolder, $"CIVLOverallLongFemaleR{round}.xlsx");
 
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             using var pkg = new ExcelPackage();
             var sheet = pkg.Workbook.Worksheets.Add($"R{round}_LongFemale");
 
@@ -941,7 +941,9 @@ namespace myFirst
             var sorted = list.OrderBy(p => p.Score).ToList();
             string outPath = Path.Combine(compFolder, $"{filePrefix}{round}.xlsx");
 
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
+
             using var pkg = new ExcelPackage();
             var sheet = pkg.Workbook.Worksheets.Add($"R{round}_{groupField}");
 

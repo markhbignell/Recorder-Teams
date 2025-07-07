@@ -2,26 +2,42 @@
 using CsvHelper.Configuration;
 using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.Logging;
+using MigraDoc;
+using MigraDoc.DocumentObjectModel;
+using MigraDoc.DocumentObjectModel.Tables;
+using MigraDoc.Rendering;
+using PdfSharp.Fonts;
+using MigraDoc.DocumentObjectModel.Shapes;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
+using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.WindowsForms;
-using OxyPlot;
+using PdfSharp.Pdf;
 using System;
+using System;
+using System.Diagnostics;
+using System.Drawing;  // For Graphics, Font, Brush, Pen
+using System.Drawing.Printing;
 using System.Drawing.Text;
 using System.Globalization;
+using System.IO;
 using System.IO.Ports;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Timers;
+using System.Windows.Forms;
 using System.Xml.Linq;
+using Windows.ApplicationModel.Calls;
 using static OfficeOpenXml.ExcelErrorValue;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static System.Windows.Forms.DataFormats;
-using System.Diagnostics;
-using Windows.ApplicationModel.Calls;
-using System.Text;
-using System.Timers;
+using DocColor = MigraDoc.DocumentObjectModel.Color;
+// Aliases for clarity
+using DrawingColor = System.Drawing.Color;
 using Timer = System.Timers.Timer;
+using Image = System.Drawing.Image;
 
 namespace myFirst
 {
@@ -99,6 +115,7 @@ namespace myFirst
         public MainForm()
         {
             InitializeComponent();
+            GlobalFontSettings.FontResolver = new SimpleFontResolver();
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -871,7 +888,7 @@ namespace myFirst
                 int offsetX = (width - scaledWidth) / 2;
                 int offsetY = (height - scaledHeight) / 2;
 
-                graphics.Clear(Color.Transparent); // Optional: fill background
+                graphics.Clear(System.Drawing.Color.Transparent); // Optional: fill background
 
                 graphics.DrawImage(originalImage, offsetX, offsetY, scaledWidth, scaledHeight);
             }
@@ -898,8 +915,8 @@ namespace myFirst
         #endregion
         private void OpenWorkBook()
         {
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
-
+            //ExcelPackage.LicenseContext = new NonCommercialLicenseContext();
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
             if (!File.Exists(TxtDataFile.Text))
             {
                 MessageBox.Show("We need to make a datafile, or use an old one. Do you wish to continue?",
@@ -2540,7 +2557,7 @@ namespace myFirst
         {
             Properties.Settings.Default.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
             Properties.Settings.Default.Save();
-            Compass.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
+            CompassControl1.MaxWindSpeed = (int)SpnMaxWindSpeed.Value;
         }
         private void SpnWindHistory_ValueChanged(object sender, EventArgs e)
         {
@@ -2685,6 +2702,23 @@ namespace myFirst
         {
             Properties.Settings.Default.CurrentRound = (int)theRound.Value;
             Properties.Settings.Default.Save();
+            if (theRound.Value > SpnLastTeamRound.Value)
+            {
+                BtnEndRound.Enabled = false;
+            }
+            else
+            {
+                BtnEndRound.Enabled = true;
+            }
+            if (theRound.Value < SpnFirstKO.Value)
+            {
+                BtnApplyKnockout.Enabled = false;
+            }
+            else
+            {
+                BtnApplyKnockout.Enabled = true;
+            }
+
         }
         private void BtnChangeScrbrdFolder_Click(object sender, EventArgs e)
         {
@@ -3024,8 +3058,8 @@ namespace myFirst
                 // Apply colors
                 string backColour = Properties.Settings.Default.LandingBackColour;
                 string foreColour = Properties.Settings.Default.LandingForeColour;
-                Color backColor = Color.FromName(backColour);
-                Color foreColor = Color.FromName(foreColour);
+                System.Drawing.Color backColor = System.Drawing.Color.FromName(backColour);
+                System.Drawing.Color foreColor = System.Drawing.Color.FromName(foreColour);
 
                 frmLanding.BackColor = backColor;
                 frmLanding.TxtLSTitle.BackColor = backColor;
@@ -3098,10 +3132,10 @@ namespace myFirst
                 frmJudgeDisplay.Show();
                 string backColour = Properties.Settings.Default.LandingBackColour;
                 string foreColour = Properties.Settings.Default.LandingForeColour;
-                frmJudgeDisplay.BackColor = Color.FromName(backColour);
-                frmJudgeDisplay.TxtJScore.ForeColor = Color.FromName(foreColour);
-                frmJudgeDisplay.TxtJScore.BackColor = Color.FromName(backColour);
-                frmJudgeDisplay.CtrlJudgePad.ForeColor = Color.FromName(foreColour);
+                frmJudgeDisplay.BackColor = System.Drawing.Color.FromName(backColour);
+                frmJudgeDisplay.TxtJScore.ForeColor = System.Drawing.Color.FromName(foreColour);
+                frmJudgeDisplay.TxtJScore.BackColor = System.Drawing.Color.FromName(backColour);
+                frmJudgeDisplay.CtrlJudgePad.ForeColor = System.Drawing.Color.FromName(foreColour);
             }
             else
             {
@@ -3287,8 +3321,10 @@ namespace myFirst
                                     TxtWindSpeed.Text = windSpeed.ToString("0.0");
                                     TxtWDirection.Text = windDir.ToString() + "°";
                                     TxtWindDirection.Text = windDir.ToString();
-                                    Compass.WindDirection = windDir;
-                                    Compass.WindSpeed = windSpeed;
+                                    CompassControl1.WindDirection = windDir;
+                                    CompassControl1.WindSpeed = windSpeed;
+                                    //Compass.WindDirection = windDir;
+                                    //Compass.WindSpeed = windSpeed;
 
                                     if (ChkLogWindHistory.Checked)
                                     {
@@ -3581,7 +3617,7 @@ namespace myFirst
             var result = processor.ApplyKnockout(cutoff, round, (int)SpnFirstKO.Value);
 
             string icon = result.Success ? "✔" : "⚠";
-            Color color = result.Success ? Color.SeaGreen : Color.Firebrick;
+            System.Drawing.Color color = result.Success ? System.Drawing.Color.SeaGreen : System.Drawing.Color.Firebrick;
 
             await ToastManager.Show(this, result.Message, 3000, iconText: icon);
         }
@@ -3740,7 +3776,7 @@ namespace myFirst
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
-            
+
             CIVLReports.ExportCIVLOverallToFile(shtIndStand!, shtPilots!, round, compFolder);
             CIVLReports.ExportCIVLOverallFemaleToFile(shtIndStand!, shtPilots!, round, compFolder);
             CIVLReports.ExportCIVLOverallJuniorToFile(shtIndStand!, shtPilots!, round, compFolder);
@@ -3755,6 +3791,141 @@ namespace myFirst
 
 
         }
+
+        private void PrintToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (shtFlyingOrder == null)
+                {
+                    MessageBox.Show("Flying order sheet not loaded.", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Set error font fallback
+                PredefinedFontsAndChars.ErrorFontName = "Arial";
+
+                // Generate PDF
+                Document doc = BuildFlyingOrderPdf();
+
+                string tempPdfPath = Path.Combine(Path.GetTempPath(), $"FlyingOrder_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+                PdfDocumentRenderer renderer = new PdfDocumentRenderer(true);
+                renderer.Document = doc;
+                renderer.RenderDocument();
+                renderer.PdfDocument.Save(tempPdfPath);
+
+                // Print the PDF directly using PdfiumViewer
+                using (var pdfDoc = PdfiumViewer.PdfDocument.Load(tempPdfPath))
+                {
+                    using (var printDoc = pdfDoc.CreatePrintDocument())
+                    {
+                        printDoc.PrinterSettings = new PrinterSettings(); // Default printer
+                        printDoc.DefaultPageSettings.Landscape = false; // Portrait
+                        printDoc.PrintController = new StandardPrintController(); // Suppress print dialog
+                        printDoc.Print();
+                    }
+                }
+
+                // Optionally delete temp file (clean up)
+                try { File.Delete(tempPdfPath); } catch { /* Ignore errors */ }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Printing failed: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private Document BuildFlyingOrderPdf()
+        {
+            Document doc = new Document();
+
+            var normalStyle = doc.Styles["Normal"];
+            if (normalStyle != null)
+                normalStyle.Font.Name = "Arial";
+
+            Section section = doc.AddSection();
+
+            // Find first non-empty cell in row 1 as title
+            string pageTitle = "Flying Order";
+
+            foreach (var mergedCell in shtFlyingOrder!.MergedCells)
+            {
+                var range = shtFlyingOrder.Cells[mergedCell];
+                if (range.Start.Row == 1)
+                {
+                    string text = range[1, 1].Text;
+                    if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith("#"))
+                    {
+                        pageTitle = text;
+                        break;
+                    }
+                }
+            }
+
+            // If no merged title found, optionally search individual row 1 cells as backup
+            if (pageTitle == "Flying Order")
+            {
+                int lastCol = shtFlyingOrder.Dimension.End.Column;
+                for (int col = 1; col <= lastCol; col++)
+                {
+                    var text = shtFlyingOrder.Cells[1, col].Text;
+                    if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith("#"))
+                    {
+                        pageTitle = text;
+                        break;
+                    }
+                }
+            }
+
+            // Add title
+            Paragraph title = section.AddParagraph(pageTitle);
+            title.Format.Font.Size = 14;
+            title.Format.Font.Bold = true;
+            title.Format.Alignment = ParagraphAlignment.Center;
+            title.Format.SpaceAfter = "0.5cm";
+
+            // Build table
+            Table table = section.AddTable();
+            table.Borders.Width = 0.5;
+
+            double[] colWidths = { 1.5, 4.0, 3.0, 1.5, 1.5, 1.5, 1.5, 1.5 };
+            int colCount = colWidths.Length;
+
+            for (int c = 0; c < colCount; c++)
+            {
+                Column col = table.AddColumn($"{colWidths[c]}cm");
+                col.Format.Alignment = ParagraphAlignment.Left;
+            }
+
+            // Row 2 titles
+            Row headerRow = table.AddRow();
+            headerRow.Shading.Color = DocColor.FromRgb(211, 211, 211);
+            for (int c = 0; c < colCount; c++)
+            {
+                string text = shtFlyingOrder.Cells[2, c + 1].Text;
+                var p = headerRow.Cells[c].AddParagraph(text);
+                p.Format.Font.Name = "Arial";
+                p.Format.Font.Bold = true;
+            }
+
+            // Data rows
+            for (int r = 3; r <= shtFlyingOrder.Dimension.End.Row; r++)
+            {
+                Row row = table.AddRow();
+                for (int c = 0; c < colCount; c++)
+                {
+                    string text = shtFlyingOrder.Cells[r, c + 1].Text;
+                    var p = row.Cells[c].AddParagraph(text);
+                    p.Format.Font.Name = "Arial";
+                }
+            }
+
+            return doc;
+        }
+
+        
+        
+
     }
     #endregion
 }

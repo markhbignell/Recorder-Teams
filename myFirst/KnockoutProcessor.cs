@@ -76,11 +76,12 @@ namespace myFirst
                     FirstKnockoutRound = firstKnockoutRound
                 };
                 // Sort all relevant sheets by score before any knockout logic
-                SortStandingSheetByScore(shtIndStand, IS);
-                //SortStandingSheetByScore(shtTeamStanding, TS);
-                SortStandingSheetByScore(shtFStanding, FS);
-                SortStandingSheetByScore(shtJStanding, JS);
-                SortStandingSheetByScore(shtMStanding, MS);
+                SortCategorySheetByScoreWithTieBreakers(shtIndStand, IS);
+                SortCategorySheetByScoreWithTieBreakers(shtFStanding, FS);
+                SortCategorySheetByScoreWithTieBreakers(shtJStanding, JS);
+                SortCategorySheetByScoreWithTieBreakers(shtMStanding, MS);
+                SortTeamSheetByScoreWithTieBreakers(shtTeamStanding, shtIndStand, TS, Plts);
+ 
 
                 // ✅ Get top teams first
                 var topTeams = this.GetTop6Teams();
@@ -540,10 +541,7 @@ namespace myFirst
                 }
             }
         }
-        private List<string> GetPilotIDsFromTop6TeamsOnly(
-    ExcelWorksheet pilotSheet,
-    HashSet<string> topTeams,
-    List<string> alreadyQualified)
+        private List<string> GetPilotIDsFromTop6TeamsOnly(ExcelWorksheet pilotSheet, HashSet<string> topTeams, List<string> alreadyQualified)
         {
             var ids = new List<string>();
 
@@ -563,40 +561,240 @@ namespace myFirst
 
             return ids;
         }
-        private void SortStandingSheetByScore(ExcelWorksheet sheet, IStandingFormat format)
+
+        private void SortTeamSheetByScoreWithTieBreakers(
+    ExcelWorksheet teamSheet,
+    ExcelWorksheet indStandSheet,
+    TSFormat teamFormat,
+    PFormat pilotFormat,
+    int maxPrecision = 10)
         {
-            var rows = new List<(int RowIndex, string ID, double? Score)>();
+            var rows = new List<(List<object?> Data, int? Score, List<int> PrecisionCounts)>();
 
-            for (int r = 3; sheet.Cells[r, format.PilotID]?.Value != null; r++)
+            int lastRow = teamSheet.Dimension.End.Row;
+            int lastCol = teamSheet.Dimension.End.Column;
+
+            for (int r = 3; r <= lastRow; r++)
             {
-                string id = GetCellText(sheet, r, format.PilotID);
-                double? score = null;
+                if (teamSheet.Cells[r, teamFormat.Team]?.Value == null)
+                    continue;
 
-                var scoreVal = sheet.Cells[r, format.Score]?.Value?.ToString();
-                if (double.TryParse(scoreVal, out double parsed))
-                    score = parsed;
+                var data = new List<object?>();
+                for (int c = 1; c <= lastCol; c++)
+                {
+                    data.Add(teamSheet.Cells[r, c].Value);
+                }
 
-                rows.Add((r, id, score));
+                int? score = null;
+                if (int.TryParse(GetCellText(teamSheet, r, teamFormat.Score), out int parsedScore))
+                {
+                    score = parsedScore;
+                }
+
+                string teamName = GetCellText(teamSheet, r, teamFormat.Team);
+                var counts = CountTeamPrecisionScores(indStandSheet, pilotFormat, teamName, maxPrecision);
+
+                rows.Add((data, score, counts));
             }
+
+            //System.Diagnostics.Debug.WriteLine("Before sort");
+            //foreach (var row in rows)
+            //{
+            //    System.Diagnostics.Debug.WriteLine($"Team: {row.Data[teamFormat.Team - 1]}, Score: {row.Score}, Counts: {string.Join(",", row.PrecisionCounts)}");
+            //}
 
             var sorted = rows
                 .OrderBy(t => t.Score.HasValue ? 0 : 1)
-                .ThenBy(t => t.Score ?? double.MaxValue)
+                .ThenBy(t => t.Score ?? int.MaxValue)
+                .ThenByDescending(t => t.PrecisionCounts, new StepwisePrecisionComparer())
                 .ToList();
 
-            for (int i = 0; i < sorted.Count; i++)
-            {
-                int targetRow = i + 3;
-                int sourceRow = sorted[i].RowIndex;
+            //System.Diagnostics.Debug.WriteLine("After sort");
+            //foreach (var row in sorted)
+            //{
+            //    System.Diagnostics.Debug.WriteLine($"Team: {row.Data[teamFormat.Team - 1]}, Score: {row.Score}, Counts: {string.Join(",", row.PrecisionCounts)}");
+            //}
 
-                for (int c = 1; c <= 30; c++) // extend this if more columns are used
+            // Clear existing rows
+            for (int r = 3; r <= lastRow; r++)
+            {
+                for (int c = 1; c <= lastCol; c++)
                 {
-                    sheet.Cells[targetRow, c].Value = sheet.Cells[sourceRow, c].Value;
+                    teamSheet.Cells[r, c].Clear();
                 }
+            }
+
+            // Write sorted rows + update Rank
+            int rowIndex = 3;
+            foreach (var row in sorted)
+            {
+                teamSheet.Cells[rowIndex, 1].Value = rowIndex - 2; // Rank
+                for (int c = 2; c <= row.Data.Count; c++)
+                {
+                    teamSheet.Cells[rowIndex, c].Value = row.Data[c - 1];
+                }
+                rowIndex++;
             }
         }
 
 
+        private List<int> CountTeamPrecisionScores(
+    ExcelWorksheet indStandSheet,
+    PFormat pilotFormat,
+    string teamName,
+    int maxPrecision)
+        {
+            var counts = Enumerable.Repeat(0, maxPrecision + 1).ToList();
+
+            int lastRow = indStandSheet.Dimension.End.Row;
+            int lastCol = indStandSheet.Dimension.End.Column;
+
+            for (int r = 3; r <= lastRow; r++)
+            {
+                string pilotID = GetCellText(indStandSheet, r, IS.PilotID);
+                if (string.IsNullOrWhiteSpace(pilotID))
+                    continue;
+
+                int pilotRow = FindRowByPilotID(shtPilots, pilotFormat.PilotID, pilotID);
+                if (pilotRow <= 0)
+                    continue;
+
+                string pilotTeam = GetCellText(shtPilots, pilotRow, pilotFormat.Team);
+                if (!pilotTeam.Equals(teamName, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                for (int c = IS.Score + 1; c <= lastCol; c++)
+                {
+                    if (int.TryParse(GetCellText(indStandSheet, r, c), out int val))
+                    {
+                        if (val >= 0 && val <= maxPrecision)
+                            counts[val]++;
+                    }
+                }
+            }
+
+            return counts;
+        }
+
+        private class StepwisePrecisionComparer : IComparer<List<int>>
+        {
+            public int Compare(List<int>? x, List<int>? y)
+            {
+                if (x == null || y == null) return 0;
+
+                for (int i = 0; i < Math.Min(x.Count, y.Count); i++)
+                {
+                    int cmp = y[i].CompareTo(x[i]); // More is better
+                    if (cmp != 0)
+                        return cmp;
+                }
+
+                return 0; // Fully tied
+            }
+        }
+
+
+        private void SortCategorySheetByScoreWithTieBreakers(ExcelWorksheet sheet, IStandingFormat format, int maxPrecision = 10)
+        {
+            var rows = new List<(List<object?> Data, double? Score, List<int> PrecisionCounts)>();
+
+            int lastRow = sheet.Dimension.End.Row;
+            int lastCol = sheet.Dimension.End.Column;
+
+            // Read data and collect scores + precision counts
+            for (int r = 3; r <= lastRow; r++)
+            {
+                if (sheet.Cells[r, format.PilotID]?.Value == null)
+                    continue;
+
+                var data = new List<object?>();
+                for (int c = 1; c <= lastCol; c++)
+                {
+                    data.Add(sheet.Cells[r, c].Value);
+                }
+
+                double? score = null;
+                var scoreVal = sheet.Cells[r, format.Score]?.Value?.ToString();
+                if (double.TryParse(scoreVal, out double parsedScore))
+                {
+                    score = parsedScore;
+                }
+
+                var counts = CountPilotPrecisionScores(sheet, format, r, maxPrecision);
+
+                rows.Add((data, score, counts));
+            }
+
+            // Sort using composite comparer
+            rows.Sort(new CompositeComparer());
+
+            // Clear existing data rows
+            for (int r = 3; r <= lastRow; r++)
+            {
+                for (int c = 1; c <= lastCol; c++)
+                {
+                    sheet.Cells[r, c].Clear();
+                }
+            }
+
+            // Write sorted rows, update Rank
+            int rowIndex = 3;
+            int rank = 1;
+            foreach (var row in rows)
+            {
+                // Set Rank (assumed to be column 1)
+                sheet.Cells[rowIndex, 1].Value = rank;
+
+                // Write rest of data starting from column 2
+                for (int c = 2; c <= row.Data.Count; c++)
+                {
+                    sheet.Cells[rowIndex, c].Value = row.Data[c - 1];
+                }
+
+                rowIndex++;
+                rank++;
+            }
+        }
+
+
+
+        private List<int> CountPilotPrecisionScores(ExcelWorksheet sheet, IStandingFormat format, int pilotRow, int maxPrecision)
+        {
+            var counts = Enumerable.Repeat(0, maxPrecision + 1).ToList();
+
+            for (int c = format.Score + 1; c <= sheet.Dimension.End.Column; c++)
+            {
+                if (int.TryParse(GetCellText(sheet, pilotRow, c), out int val))
+                {
+                    if (val >= 0 && val <= maxPrecision)
+                        counts[val]++;
+                }
+            }
+
+            return counts;
+        }
+        private class CompositeComparer : IComparer<(List<object?> Data, double? Score, List<int> PrecisionCounts)>
+        {
+            private readonly StepwisePrecisionComparer _precisionComparer = new StepwisePrecisionComparer();
+
+            public int Compare(
+                (List<object?> Data, double? Score, List<int> PrecisionCounts) x,
+                (List<object?> Data, double? Score, List<int> PrecisionCounts) y)
+            {
+                int scoreCmp = Nullable.Compare(x.Score, y.Score);
+                if (scoreCmp != 0)
+                    return scoreCmp;
+
+                return _precisionComparer.Compare(x.PrecisionCounts, y.PrecisionCounts);
+            }
+        }
+
+        public class PilotRow
+        {
+            public int Pilot { get; set; }
+            public double? Score { get; set; }
+            public List<int> PrecisionCounts { get; set; } = new List<int>();
+        }
 
         private static string GetCellText(ExcelWorksheet sheet, int row, int col) =>
             sheet?.Cells[row, col]?.Value?.ToString()?.Trim() ?? "";

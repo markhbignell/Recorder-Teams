@@ -79,7 +79,7 @@ namespace myFirst
 
         public static void CreateWorkbookStructure(string filePath, Form parentForm)
         {
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
 
             using var package = new ExcelPackage(filePath);
 
