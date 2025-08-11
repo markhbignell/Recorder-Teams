@@ -5,6 +5,7 @@ using Microsoft.VisualBasic.Logging;
 using MigraDoc;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
+using DocColor = MigraDoc.DocumentObjectModel.Color;
 using MigraDoc.Rendering;
 using PdfSharp.Fonts;
 using MigraDoc.DocumentObjectModel.Shapes;
@@ -33,7 +34,10 @@ using Windows.ApplicationModel.Calls;
 using static OfficeOpenXml.ExcelErrorValue;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static System.Windows.Forms.DataFormats;
-using DocColor = MigraDoc.DocumentObjectModel.Color;
+
+
+
+
 // Aliases for clarity
 using DrawingColor = System.Drawing.Color;
 using Timer = System.Timers.Timer;
@@ -232,7 +236,8 @@ namespace myFirst
                     SetFlyingOrderByPilot();
                 }
             }
-        }
+        } 
+ 
         private bool AreFlyingOrderSheetsLoaded()
         {
             return shtPilots != null && shtCountry != null && shtFlyingOrder != null &&
@@ -1118,7 +1123,7 @@ namespace myFirst
                 if (TxtScore.Text.Length >= 1)
                 {
                     int pilotId = Convert.ToInt32(txtPilotNumber.Text);
-                    int round = Convert.ToInt32(theRound.Value);
+                    //int round = Convert.ToInt32(theRound.Value);
 
                     if (!chkReFlight.Checked)
                     {
@@ -1270,7 +1275,7 @@ namespace myFirst
             int pilotID = Convert.ToInt32(txtPilotNumber.Text);
             int round = Convert.ToInt32(theRound.Value);
             int newScore = Convert.ToInt32(TxtScore.Text);
-            string pilotIdStr = pilotID.ToString();
+            //string pilotIdStr = pilotID.ToString();
 
             int formRow = FindPilotRowInForm(pilotID);
             frmStanding.DgStanding[ROUND_INPUT_COLUMN_OFFSET + round, formRow].Value = newScore;
@@ -1324,14 +1329,14 @@ namespace myFirst
         //    return !string.Equals(cellValue, "DNQ", StringComparison.OrdinalIgnoreCase);
         // }
 
-        private int GetCutoffForRound(int round)
+/*        private int GetCutoffForRound(int round)
         {
             if (round <= 6) return int.MaxValue;
             if (round <= 8) return _settings.CutoffR7R8;
             if (round <= 10) return _settings.CutoffR9R10;
             return _settings.CutoffR11R12;
         }
-        private void WriteScoreToSheet(ExcelWorksheet sheet, int pilotID, int round, int score)
+        private static void WriteScoreToSheet(ExcelWorksheet sheet, int pilotID, int round, int score)
         {
             int row = FindPilotRowInSheet(pilotID, sheet);
             if (row > 0)
@@ -1379,7 +1384,8 @@ namespace myFirst
             }
             return false;
         }
-        private int FindPilotRowInSheet(int pilotID, ExcelWorksheet sheet)
+*/
+        private static int FindPilotRowInSheet(int pilotID, ExcelWorksheet sheet)
         {
             int row = EXCEL_START_ROW;
             while (sheet?.Cells[row, IS.PilotID]?.Value != null)
@@ -2843,7 +2849,7 @@ namespace myFirst
                 MessageBox.Show($"Import failed:\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
+   
         private static void ImportPilotsFromWorksheet(ExcelWorksheet source, ExcelWorksheet target)
         {
             int r = 2;
@@ -3004,7 +3010,7 @@ namespace myFirst
                 int h = (int)Properties.Settings.Default.LCSH;
                 string imageFile = Properties.Settings.Default.CLImage;
                 frmLanding.LoadLogo(frmLanding.CL, w, h, x, y, imageFile);
-
+ 
                 // Sponsor Logos 1 to 8
                 x = Properties.Settings.Default.PLogo1_X;
                 y = Properties.Settings.Default.PLogo1_Y;
@@ -3038,7 +3044,6 @@ namespace myFirst
                 frmLanding.LoadLogo(frmLanding.PLogo5, w, h, x, y, Properties.Settings.Default.L5Image);
 
                 x = Properties.Settings.Default.PLogo6_X;
-                y = Properties.Settings.Default.PLogo6_Y;
                 w = Properties.Settings.Default.PLogo6_Width;
                 h = Properties.Settings.Default.PLogo6_Height;
                 frmLanding.LoadLogo(frmLanding.PLogo6, w, h, x, y, Properties.Settings.Default.L6Image);
@@ -3048,12 +3053,12 @@ namespace myFirst
                 w = Properties.Settings.Default.PLogo7_Width;
                 h = Properties.Settings.Default.PLogo7_Height;
                 frmLanding.LoadLogo(frmLanding.PLogo7, w, h, x, y, Properties.Settings.Default.L7Image);
-
+  
                 x = Properties.Settings.Default.PLogo8_X;
                 y = Properties.Settings.Default.PLogo8_Y;
                 w = Properties.Settings.Default.PLogo8_Width;
                 h = Properties.Settings.Default.PLogo8_Height;
-                frmLanding.LoadLogo(frmLanding.PLogo8, w, h, x, y, Properties.Settings.Default.L8Image);
+               frmLanding.LoadLogo(frmLanding.PLogo8, w, h, x, y, Properties.Settings.Default.L8Image);
 
                 // Apply colors
                 string backColour = Properties.Settings.Default.LandingBackColour;
@@ -3141,7 +3146,7 @@ namespace myFirst
             {
                 frmJudgeDisplay.Hide();
             }
-        }
+         }
         #region CIVL Reports
         private void MakeCIVLReports()
         {
@@ -3681,7 +3686,7 @@ namespace myFirst
             _ = ToastManager.Show(this, $"✅ {count} junior pilots updated from Individual sheet.", 3000, "🧒");
         }
 
-        private void paraglidingAccuracyWebsiteToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ParaglidingAccuracyWebsiteToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Process.Start(new ProcessStartInfo
             {
@@ -3690,7 +3695,7 @@ namespace myFirst
             });
         }
 
-        private void overallRoundToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OverallRoundToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3700,7 +3705,7 @@ namespace myFirst
 
         }
 
-        private void overallFemaleToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OverallFemaleToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3709,7 +3714,7 @@ namespace myFirst
             _ = ToastManager.Show(this, $"CIVLOverallFemaleR{round}.xlsx created.", 3000, "🧒");
         }
 
-        private void overallJuniorToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OverallJuniorToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3718,7 +3723,7 @@ namespace myFirst
             _ = ToastManager.Show(this, $"CIVLOverallJuniorR{round}.xlsx created.", 3000, "🧒");
         }
 
-        private void overallMasterToolStripMenuItem_Click(object sender, EventArgs e)
+        private void OverallMasterToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3727,7 +3732,7 @@ namespace myFirst
             _ = ToastManager.Show(this, $"CIVLOverallMasterR{round}.xlsx created.", 3000, "🧒");
         }
 
-        private void competitionOverallToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CompetitionOverallToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3736,16 +3741,16 @@ namespace myFirst
             _ = ToastManager.Show(this, $"CIVLOverallR{round}.xlsx created.", 3000, "🧒");
         }
 
-        private void competitionTeamToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CompetitionTeamToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
 
-            CIVLReports.ExportCIVLTeamOverallFinalFormat(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLTeamOverallFinalFormat(shtIndStand!, shtPilots!, shtTeamStanding!, round, compFolder);
             _ = ToastManager.Show(this, $"CIVLOverallTeamR{round}.xlsx created.", 3000, "🧒");
         }
 
-        private void competitionFemaleToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CompetitionFemaleToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3754,7 +3759,7 @@ namespace myFirst
             _ = ToastManager.Show(this, $"CIVLOverallFemaleR{round}.xlsx created.", 3000, "🧒");
         }
 
-        private void competitionJuniorToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CompetitionJuniorToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3763,7 +3768,7 @@ namespace myFirst
             _ = ToastManager.Show(this, $"CIVLOverallJuniorR{round}.xlsx created.", 3000, "🧒");
         }
 
-        private void competitionMasterToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CompetitionMasterToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3772,7 +3777,7 @@ namespace myFirst
             _ = ToastManager.Show(this, $"CIVLOverallMasterR{round}.xlsx created.", 3000, "🧒");
         }
 
-        private void createAllToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CreateAllToolStripMenuItem_Click(object sender, EventArgs e)
         {
             int round = (int)theRound.Value;
             string compFolder = Path.GetDirectoryName(TxtDataFile.Text)!;
@@ -3782,7 +3787,7 @@ namespace myFirst
             CIVLReports.ExportCIVLOverallJuniorToFile(shtIndStand!, shtPilots!, round, compFolder);
             CIVLReports.ExportCIVLOverallMasterToFile(shtIndStand!, shtPilots!, round, compFolder);
             CIVLReports.ExportCIVLOverallLongToFile(shtIndStand!, shtPilots!, round, compFolder);
-            CIVLReports.ExportCIVLTeamOverallFinalFormat(shtIndStand!, shtPilots!, round, compFolder);
+            CIVLReports.ExportCIVLTeamOverallFinalFormat(shtIndStand!, shtPilots!, shtTeamStanding!, round, compFolder);
             CIVLReports.ExportCIVLOverallLongFemaleToFile(shtIndStand!, shtPilots!, round, compFolder);
             CIVLReports.ExportCIVLOverallLongJuniorToFile(shtIndStand!, shtPilots!, round, compFolder);
             CIVLReports.ExportCIVLOverallLongMasterToFile(shtIndStand!, shtPilots!, round, compFolder);
@@ -3792,52 +3797,87 @@ namespace myFirst
 
         }
 
+        
         private void PrintToolStripMenuItem_Click(object sender, EventArgs e)
         {
             try
             {
                 if (shtFlyingOrder == null)
                 {
-                    MessageBox.Show("Flying order sheet not loaded.", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Flying order sheet not loaded.", "Print Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                // Set error font fallback
+                // Font fallback (your existing setup)
                 PredefinedFontsAndChars.ErrorFontName = "Arial";
 
-                // Generate PDF
+                // Build PDF
                 Document doc = BuildFlyingOrderPdf();
 
-                string tempPdfPath = Path.Combine(Path.GetTempPath(), $"FlyingOrder_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
-                PdfDocumentRenderer renderer = new PdfDocumentRenderer(true);
-                renderer.Document = doc;
+                string tempPdfPath = Path.Combine(
+                    Path.GetTempPath(),
+                    $"FlyingOrder_{DateTime.Now:yyyyMMdd_HHmmss}.pdf"
+                );
+
+                var renderer = new PdfDocumentRenderer(true)
+                {
+                    Document = doc
+                }; // Unicode on
+                renderer.RenderDocument();
+
+                //renderer.Unicode = true; // for extra clarity
                 renderer.RenderDocument();
                 renderer.PdfDocument.Save(tempPdfPath);
 
-                // Print the PDF directly using PdfiumViewer
+                // Sanity check: printers available?
+                if (PrinterSettings.InstalledPrinters == null || PrinterSettings.InstalledPrinters.Count == 0)
+                    throw new InvalidOperationException("No printers are installed on this system.");
+
+                // Print with PdfiumViewer (silent)
                 using (var pdfDoc = PdfiumViewer.PdfDocument.Load(tempPdfPath))
+                using (var printDoc = pdfDoc.CreatePrintDocument())
                 {
-                    using (var printDoc = pdfDoc.CreatePrintDocument())
+                    // Use default printer; or set a specific one:
+                    // printDoc.PrinterSettings.PrinterName = "Your Printer Name";
+
+                    // Validate printer setting
+                    var ps = new PrinterSettings();
+                    if (!string.IsNullOrEmpty(printDoc.PrinterSettings.PrinterName))
                     {
-                        printDoc.PrinterSettings = new PrinterSettings(); // Default printer
-                        printDoc.DefaultPageSettings.Landscape = false; // Portrait
-                        printDoc.PrintController = new StandardPrintController(); // Suppress print dialog
-                        printDoc.Print();
+                        ps.PrinterName = printDoc.PrinterSettings.PrinterName;
+                        if (!ps.IsValid)
+                            throw new InvalidOperationException($"Printer not found: {ps.PrinterName}");
                     }
+                    printDoc.PrinterSettings = ps;
+
+                    // Page setup
+                    printDoc.DefaultPageSettings.Landscape = false; // Portrait
+                    printDoc.OriginAtMargins = true;                // Respect margins
+                    var margins = printDoc.DefaultPageSettings.Margins;
+                    margins.Left = margins.Right = margins.Top = margins.Bottom = 20; // ~20 hundredths of an inch (5mm-ish)
+                    printDoc.DefaultPageSettings.Margins = margins;
+
+                    // Suppress UI
+                    printDoc.PrintController = new StandardPrintController();
+
+                    printDoc.Print();
                 }
 
-                // Optionally delete temp file (clean up)
-                try { File.Delete(tempPdfPath); } catch { /* Ignore errors */ }
+                // Clean up the temp file
+                try { File.Delete(tempPdfPath); } catch { /* ignore */ }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Printing failed: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Printing failed: {ex.Message}", "Print Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
+
         private Document BuildFlyingOrderPdf()
         {
-            Document doc = new Document();
+            Document doc = new();
 
             var normalStyle = doc.Styles["Normal"];
             if (normalStyle != null)
@@ -3854,7 +3894,7 @@ namespace myFirst
                 if (range.Start.Row == 1)
                 {
                     string text = range[1, 1].Text;
-                    if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith("#"))
+                    if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith('#'))
                     {
                         pageTitle = text;
                         break;
@@ -3869,7 +3909,7 @@ namespace myFirst
                 for (int col = 1; col <= lastCol; col++)
                 {
                     var text = shtFlyingOrder.Cells[1, col].Text;
-                    if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith("#"))
+                    if (!string.IsNullOrWhiteSpace(text) && !text.StartsWith('#'))
                     {
                         pageTitle = text;
                         break;
@@ -3888,7 +3928,7 @@ namespace myFirst
             Table table = section.AddTable();
             table.Borders.Width = 0.5;
 
-            double[] colWidths = { 1.5, 4.0, 3.0, 1.5, 1.5, 1.5, 1.5, 1.5 };
+            double[] colWidths = [1.5, 4.0, 3.0, 1.5, 1.5, 1.5, 1.5, 1.5];
             int colCount = colWidths.Length;
 
             for (int c = 0; c < colCount; c++)

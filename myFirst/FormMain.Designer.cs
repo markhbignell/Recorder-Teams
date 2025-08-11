@@ -390,70 +390,70 @@
             overallRoundToolStripMenuItem.Name = "overallRoundToolStripMenuItem";
             overallRoundToolStripMenuItem.Size = new Size(227, 26);
             overallRoundToolStripMenuItem.Text = "Overall Round";
-            overallRoundToolStripMenuItem.Click += overallRoundToolStripMenuItem_Click;
+            overallRoundToolStripMenuItem.Click += OverallRoundToolStripMenuItem_Click;
             // 
             // overallFemaleToolStripMenuItem
             // 
             overallFemaleToolStripMenuItem.Name = "overallFemaleToolStripMenuItem";
             overallFemaleToolStripMenuItem.Size = new Size(227, 26);
             overallFemaleToolStripMenuItem.Text = "Overall Female";
-            overallFemaleToolStripMenuItem.Click += overallFemaleToolStripMenuItem_Click;
+            overallFemaleToolStripMenuItem.Click += OverallFemaleToolStripMenuItem_Click;
             // 
             // overallJuniorToolStripMenuItem
             // 
             overallJuniorToolStripMenuItem.Name = "overallJuniorToolStripMenuItem";
             overallJuniorToolStripMenuItem.Size = new Size(227, 26);
             overallJuniorToolStripMenuItem.Text = "Overall Junior";
-            overallJuniorToolStripMenuItem.Click += overallJuniorToolStripMenuItem_Click;
+            overallJuniorToolStripMenuItem.Click += OverallJuniorToolStripMenuItem_Click;
             // 
             // overallMasterToolStripMenuItem
             // 
             overallMasterToolStripMenuItem.Name = "overallMasterToolStripMenuItem";
             overallMasterToolStripMenuItem.Size = new Size(227, 26);
             overallMasterToolStripMenuItem.Text = "Overall Master";
-            overallMasterToolStripMenuItem.Click += overallMasterToolStripMenuItem_Click;
+            overallMasterToolStripMenuItem.Click += OverallMasterToolStripMenuItem_Click;
             // 
             // competitionOverallToolStripMenuItem
             // 
             competitionOverallToolStripMenuItem.Name = "competitionOverallToolStripMenuItem";
             competitionOverallToolStripMenuItem.Size = new Size(227, 26);
             competitionOverallToolStripMenuItem.Text = "Competition Overall";
-            competitionOverallToolStripMenuItem.Click += competitionOverallToolStripMenuItem_Click;
+            competitionOverallToolStripMenuItem.Click += CompetitionOverallToolStripMenuItem_Click;
             // 
             // competitionTeamToolStripMenuItem
             // 
             competitionTeamToolStripMenuItem.Name = "competitionTeamToolStripMenuItem";
             competitionTeamToolStripMenuItem.Size = new Size(227, 26);
             competitionTeamToolStripMenuItem.Text = "Competition Team";
-            competitionTeamToolStripMenuItem.Click += competitionTeamToolStripMenuItem_Click;
+            competitionTeamToolStripMenuItem.Click += CompetitionTeamToolStripMenuItem_Click;
             // 
             // competitionFemaleToolStripMenuItem
             // 
             competitionFemaleToolStripMenuItem.Name = "competitionFemaleToolStripMenuItem";
             competitionFemaleToolStripMenuItem.Size = new Size(227, 26);
             competitionFemaleToolStripMenuItem.Text = "Competition Female";
-            competitionFemaleToolStripMenuItem.Click += competitionFemaleToolStripMenuItem_Click;
+            competitionFemaleToolStripMenuItem.Click += CompetitionFemaleToolStripMenuItem_Click;
             // 
             // competitionJuniorToolStripMenuItem
             // 
             competitionJuniorToolStripMenuItem.Name = "competitionJuniorToolStripMenuItem";
             competitionJuniorToolStripMenuItem.Size = new Size(227, 26);
             competitionJuniorToolStripMenuItem.Text = "Competition Junior";
-            competitionJuniorToolStripMenuItem.Click += competitionJuniorToolStripMenuItem_Click;
+            competitionJuniorToolStripMenuItem.Click += CompetitionJuniorToolStripMenuItem_Click;
             // 
             // competitionMasterToolStripMenuItem
             // 
             competitionMasterToolStripMenuItem.Name = "competitionMasterToolStripMenuItem";
             competitionMasterToolStripMenuItem.Size = new Size(227, 26);
             competitionMasterToolStripMenuItem.Text = "Competition Master";
-            competitionMasterToolStripMenuItem.Click += competitionMasterToolStripMenuItem_Click;
+            competitionMasterToolStripMenuItem.Click += CompetitionMasterToolStripMenuItem_Click;
             // 
             // createAllToolStripMenuItem
             // 
             createAllToolStripMenuItem.Name = "createAllToolStripMenuItem";
             createAllToolStripMenuItem.Size = new Size(227, 26);
             createAllToolStripMenuItem.Text = "Create all";
-            createAllToolStripMenuItem.Click += createAllToolStripMenuItem_Click;
+            createAllToolStripMenuItem.Click += CreateAllToolStripMenuItem_Click;
             // 
             // importToolStripMenuItem
             // 
@@ -474,7 +474,7 @@
             paraglidingAccuracyWebsiteToolStripMenuItem.Name = "paraglidingAccuracyWebsiteToolStripMenuItem";
             paraglidingAccuracyWebsiteToolStripMenuItem.Size = new Size(287, 26);
             paraglidingAccuracyWebsiteToolStripMenuItem.Text = "Paragliding Accuracy Website";
-            paraglidingAccuracyWebsiteToolStripMenuItem.Click += paraglidingAccuracyWebsiteToolStripMenuItem_Click;
+            paraglidingAccuracyWebsiteToolStripMenuItem.Click += ParaglidingAccuracyWebsiteToolStripMenuItem_Click;
             // 
             // statusBar
             // 
@@ -1893,7 +1893,7 @@
         private TextBox TxtWDirection;
         private TextBox TxtWSpeed;
         private CheckBox ChkLogWindHistory;
-        private CompassControl Compass;
+        //private CompassControl Compass;
         private CheckBox ChkPlotWind;
         private CheckBox ChkKnockout;
         private Label label29;

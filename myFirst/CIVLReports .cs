@@ -1,6 +1,8 @@
 ﻿using OfficeOpenXml;
+using OfficeOpenXml.Style;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -11,6 +13,8 @@ namespace myFirst
         private static readonly PFormat Plts = new();
         private static readonly CIVLShortOverall CO = new();
         private static readonly ISFormat IS = new();
+        // TSFormat holds column indexes for the TeamStanding sheet (team name, score, rounds, etc.)
+        private static readonly TSFormat TS = new();
         public static void ExportCIVLOverallToFile(ExcelWorksheet shtIndStand, ExcelWorksheet shtPilots, int round, string compFolder)
         {
             if (shtIndStand == null || shtPilots == null)
@@ -56,15 +60,15 @@ namespace myFirst
 
             // Write headers
             sheet.Cells[1, CO.Rank].Value = "Rank";
-            sheet.Cells[1, CO.PilotID].Value = "PilotNumber";
+            sheet.Cells[1, CO.PilotID].Value = "Number";
             sheet.Cells[1, CO.Score].Value = "Score";
-            sheet.Cells[1, CO.FName].Value = "FirstName";
-            sheet.Cells[1, CO.LName].Value = "LastName";
-            sheet.Cells[1, CO.Nation].Value = "Nation";
+            sheet.Cells[1, CO.FName].Value = "First Name";
+            sheet.Cells[1, CO.LName].Value = "Last Name";
+            sheet.Cells[1, CO.Nation].Value = "Nat";
             sheet.Cells[1, CO.Gender].Value = "Gender";
             sheet.Cells[1, CO.Glider].Value = "Glider";
             sheet.Cells[1, CO.Sponsor].Value = "Sponsor";
-            sheet.Cells[1, CO.CIVLId].Value = "CIVLid";
+            sheet.Cells[1, CO.CIVLId].Value = "CIVL ID";
 
             // Write data
             int row = 2;
@@ -162,15 +166,15 @@ namespace myFirst
 
             // Write headers
             sheet.Cells[1, CO.Rank].Value = "Rank";
-            sheet.Cells[1, CO.PilotID].Value = "PilotNumber";
+            sheet.Cells[1, CO.PilotID].Value = "Number";
             sheet.Cells[1, CO.Score].Value = "Score";
-            sheet.Cells[1, CO.FName].Value = "FirstName";
-            sheet.Cells[1, CO.LName].Value = "LastName";
-            sheet.Cells[1, CO.Nation].Value = "Nation";
+            sheet.Cells[1, CO.FName].Value = "First Name";
+            sheet.Cells[1, CO.LName].Value = "Last Name";
+            sheet.Cells[1, CO.Nation].Value = "Nat";
             sheet.Cells[1, CO.Gender].Value = "Gender";
             sheet.Cells[1, CO.Glider].Value = "Glider";
             sheet.Cells[1, CO.Sponsor].Value = "Sponsor";
-            sheet.Cells[1, CO.CIVLId].Value = "CIVLid";
+            sheet.Cells[1, CO.CIVLId].Value = "CIVL ID";
 
             // Write data
             int row = 2;
@@ -259,15 +263,15 @@ namespace myFirst
 
             // Headers
             sheet.Cells[1, CO.Rank].Value = "Rank";
-            sheet.Cells[1, CO.PilotID].Value = "PilotNumber";
+            sheet.Cells[1, CO.PilotID].Value = "Number";
             sheet.Cells[1, CO.Score].Value = "Score";
-            sheet.Cells[1, CO.FName].Value = "FirstName";
-            sheet.Cells[1, CO.LName].Value = "LastName";
-            sheet.Cells[1, CO.Nation].Value = "Nation";
+            sheet.Cells[1, CO.FName].Value = "First Name";
+            sheet.Cells[1, CO.LName].Value = "Last Name";
+            sheet.Cells[1, CO.Nation].Value = "Nat";
             sheet.Cells[1, CO.Gender].Value = "Gender";
             sheet.Cells[1, CO.Glider].Value = "Glider";
             sheet.Cells[1, CO.Sponsor].Value = "Sponsor";
-            sheet.Cells[1, CO.CIVLId].Value = "CIVLid";
+            sheet.Cells[1, CO.CIVLId].Value = "CIVL ID";
 
             // Data
             int row = 2;
@@ -356,15 +360,15 @@ namespace myFirst
 
             // Headers
             sheet.Cells[1, CO.Rank].Value = "Rank";
-            sheet.Cells[1, CO.PilotID].Value = "PilotNumber";
+            sheet.Cells[1, CO.PilotID].Value = "Number";
             sheet.Cells[1, CO.Score].Value = "Score";
-            sheet.Cells[1, CO.FName].Value = "FirstName";
-            sheet.Cells[1, CO.LName].Value = "LastName";
-            sheet.Cells[1, CO.Nation].Value = "Nation";
+            sheet.Cells[1, CO.FName].Value = "First Name";
+            sheet.Cells[1, CO.LName].Value = "Last Name";
+            sheet.Cells[1, CO.Nation].Value = "Nat";
             sheet.Cells[1, CO.Gender].Value = "Gender";
             sheet.Cells[1, CO.Glider].Value = "Glider";
             sheet.Cells[1, CO.Sponsor].Value = "Sponsor";
-            sheet.Cells[1, CO.CIVLId].Value = "CIVLid";
+            sheet.Cells[1, CO.CIVLId].Value = "CIVL ID";
 
             // Data
             int row = 2;
@@ -431,10 +435,9 @@ namespace myFirst
                     Sponsor = shtPilots.Cells[pRow, Plts.Sponsor]?.Value?.ToString(),
                     CIVLid = int.TryParse(shtPilots.Cells[pRow, Plts.CIVLId]?.Value?.ToString(), out int cid) ? cid : 0,
                     Score = (int)Math.Round(score),
-                    RoundScores = IS.Rounds
+                    RoundScores = [.. IS.Rounds
                         .Take(round)
-                        .Select(col => shtIndStand.Cells[r, col]?.Value)
-                        .ToArray()
+                        .Select(col => shtIndStand.Cells[r, col]?.Value)]
                 };
 
                 list.Add(pilot);
@@ -452,14 +455,14 @@ namespace myFirst
 
             // Headers
             sheet.Cells[1, LF.Rank].Value = "Rank";
-            sheet.Cells[1, LF.PilotID].Value = "PilotNumber";
-            sheet.Cells[1, LF.FName].Value = "FirstName";
-            sheet.Cells[1, LF.LName].Value = "LastName";
-            sheet.Cells[1, LF.Nation].Value = "Nation";
+            sheet.Cells[1, LF.PilotID].Value = "Number";
+            sheet.Cells[1, LF.FName].Value = "First Name";
+            sheet.Cells[1, LF.LName].Value = "Last Name";
+            sheet.Cells[1, LF.Nation].Value = "Nat";
             sheet.Cells[1, LF.Gender].Value = "Gender";
             sheet.Cells[1, LF.Glider].Value = "Glider";
             sheet.Cells[1, LF.Sponsor].Value = "Sponsor";
-            sheet.Cells[1, LF.CIVLId].Value = "CIVLId";
+            sheet.Cells[1, LF.CIVLId].Value = "CIVL ID";
             sheet.Cells[1, LF.Score].Value = "Score";
 
             // Round headers
@@ -545,20 +548,20 @@ namespace myFirst
                 double score = double.TryParse(shtIndStand.Cells[r, IS.Score]?.Value?.ToString(), out double scr) ? scr : double.MaxValue;
 
                 string[] pilotData =
-                {
-            shtPilots.Cells[pRow, Plts.FName]?.Value?.ToString() ?? "",
-            shtPilots.Cells[pRow, Plts.LName]?.Value?.ToString() ?? "",
-            nation,
-            shtPilots.Cells[pRow, Plts.Gender]?.Value?.ToString() ?? "",
-            shtPilots.Cells[pRow, Plts.ParaModel]?.Value?.ToString() ?? "",
-            shtPilots.Cells[pRow, Plts.Sponsor]?.Value?.ToString() ?? "",
-            shtPilots.Cells[pRow, Plts.CIVLId]?.Value?.ToString() ?? "",
-            pilotID.ToString(),
-            score.ToString()
-        };
+                [
+                    shtPilots.Cells[pRow, Plts.FName]?.Value?.ToString() ?? "",
+                    shtPilots.Cells[pRow, Plts.LName]?.Value?.ToString() ?? "",
+                    nation,
+                    shtPilots.Cells[pRow, Plts.Gender]?.Value?.ToString() ?? "",
+                    shtPilots.Cells[pRow, Plts.ParaModel]?.Value?.ToString() ?? "",
+                    shtPilots.Cells[pRow, Plts.Sponsor]?.Value?.ToString() ?? "",
+                    shtPilots.Cells[pRow, Plts.CIVLId]?.Value?.ToString() ?? "",
+                    pilotID.ToString(),
+                    score.ToString()
+                 ];
 
                 if (!teamPilotMap.ContainsKey(nation))
-                    teamPilotMap[nation] = new List<(int, double, string[])>();
+                    teamPilotMap[nation] = [];
 
                 teamPilotMap[nation].Add((pilotID, score, pilotData));
                 r++;
@@ -589,10 +592,10 @@ namespace myFirst
             var sheet = pkg.Workbook.Worksheets.Add($"R{round}_Teams");
 
             // Header row
-            string[] headers = {
-        "Rank", "Nation/Team", "Number", "First Name", "Last Name", "Nat",
-        "Gender", "Glider", "Sponsor", "CIVL ID", "Score", "T1"
-    };
+            string[] headers = [
+                                "Rank", "Nation/Team", "Number", "First Name", "Last Name", "Nat",
+                                "Gender", "Glider", "Sponsor", "CIVL ID", "Score", "T1" 
+                                ];
             for (int i = 0; i < headers.Length; i++)
                 sheet.Cells[1, i + 1].Value = headers[i];
 
@@ -602,14 +605,14 @@ namespace myFirst
             foreach (var team in teamList)
             {
                 bool isFirstPilot = true;
-                foreach (var pilot in team.Pilots)
+                foreach (var (PilotID, Score, PilotInfo) in team.Pilots)
                 {
                     int col = 1;
 
                     sheet.Cells[row, col++].Value = isFirstPilot ? teamRank : null;
                     sheet.Cells[row, col++].Value = isFirstPilot ? team.TeamName : null;
 
-                    string[] p = pilot.PilotInfo;
+                    string[] p = PilotInfo;
                     sheet.Cells[row, col++].Value = p[7];  // Number
                     sheet.Cells[row, col++].Value = p[0];  // First Name
                     sheet.Cells[row, col++].Value = p[1];  // Last Name
@@ -618,7 +621,7 @@ namespace myFirst
                     sheet.Cells[row, col++].Value = p[4];  // Glider
                     sheet.Cells[row, col++].Value = p[5];  // Sponsor
                     sheet.Cells[row, col++].Value = p[6];  // CIVL ID
-                    sheet.Cells[row, col++].Value = pilot.Score;
+                    sheet.Cells[row, col++].Value = Score;
                     sheet.Cells[row, col++].Value = isFirstPilot ? team.TotalScore : null;
 
                     row++;
@@ -631,119 +634,239 @@ namespace myFirst
             pkg.SaveAs(new FileInfo(outPath));
 
         }
-        public static void ExportCIVLTeamOverallFinalFormat(
+       
+
+public static void ExportCIVLTeamOverallFinalFormat(
     ExcelWorksheet shtIndStand,
     ExcelWorksheet shtPilots,
+    ExcelWorksheet shtTeamStanding,
     int round,
     string compFolder,
     int teamSize = 3)
+    {
+        if (shtIndStand == null || shtPilots == null || shtTeamStanding == null)
         {
-            if (shtIndStand == null || shtPilots == null)
+            MessageBox.Show("Required sheets missing.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+        if (round < 1) round = 1;
+
+        // Build PilotID -> row index map
+        var pilotRowById = new Dictionary<int, int>();
+        int prow = 3;
+        while (shtPilots.Cells[prow, Plts.PilotID]?.Value != null)
+        {
+            if (int.TryParse(shtPilots.Cells[prow, Plts.PilotID]?.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid))
+                pilotRowById[pid] = prow;
+            prow++;
+        }
+
+        // Official totals + per-round totals from TeamStanding
+        var teamOfficial = new Dictionary<string, (double? Total, string TotalLabel, double?[] Rounds)>(StringComparer.OrdinalIgnoreCase);
+        int tsRow = 3;
+        while (shtTeamStanding.Cells[tsRow, TS.Team]?.Value != null)
+        {
+            string? tName = shtTeamStanding.Cells[tsRow, TS.Team]?.Value?.ToString()?.Trim();
+            if (!string.IsNullOrEmpty(tName))
             {
-                MessageBox.Show("Required sheets missing.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+                var totalObj = shtTeamStanding.Cells[tsRow, TS.Score]?.Value?.ToString();
+                double? totalNum = null;
+                string totalLabel = totalObj ?? "";
+                if (double.TryParse(totalObj, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedTotal))
+                    totalNum = parsedTotal;
 
-            var teamToPilots = new Dictionary<string, List<(double Score, Dictionary<string, object?> Info, double[] Rounds)>>();
-
-            int r = 3;
-            while (shtIndStand.Cells[r, IS.PilotID]?.Value != null)
-            {
-                int pilotID = int.TryParse(shtIndStand.Cells[r, IS.PilotID]?.Value?.ToString(), out int pid) ? pid : 0;
-                int pRow = FindPilotRowInSheet(pilotID, shtPilots);
-
-                string? team = shtPilots.Cells[pRow, Plts.Nation]?.Value?.ToString()?.Trim();
-                if (string.IsNullOrEmpty(team)) { r++; continue; }
-
-                double score = double.TryParse(shtIndStand.Cells[r, IS.Score]?.Value?.ToString(), out double scr) ? scr : double.MaxValue;
-
-                var roundScores = IS.Rounds.Take(round)
-                    .Select(col => double.TryParse(shtIndStand.Cells[r, col]?.Value?.ToString(), out double val) ? val : double.MaxValue)
-                    .ToArray();
-
-                var pilotInfo = new Dictionary<string, object?>
+                int useRoundsT = Math.Min(round, TS.Rounds.Count);
+                var roundsArr = new double?[useRoundsT];
+                for (int i = 0; i < useRoundsT; i++)
                 {
-                    ["Number"] = pilotID,
-                    ["FirstName"] = shtPilots.Cells[pRow, Plts.FName]?.Value,
-                    ["LastName"] = shtPilots.Cells[pRow, Plts.LName]?.Value,
-                    ["Nat"] = team,
-                    ["Gender"] = shtPilots.Cells[pRow, Plts.Gender]?.Value,
-                    ["Glider"] = shtPilots.Cells[pRow, Plts.ParaModel]?.Value,
-                    ["Sponsor"] = shtPilots.Cells[pRow, Plts.Sponsor]?.Value,
-                    ["CIVLID"] = shtPilots.Cells[pRow, Plts.CIVLId]?.Value
-                };
-
-                if (!teamToPilots.ContainsKey(team))
-                    teamToPilots[team] = new();
-
-                teamToPilots[team].Add((score, pilotInfo, roundScores));
-                r++;
-            }
-
-            // Rank teams by total of best N scores
-            var teamList = teamToPilots
-                .Select(kvp =>
-                {
-                    double total = kvp.Value.Select(p => p.Score).OrderBy(s => s).Take(teamSize).Sum();
-                    return new
-                    {
-                        Team = kvp.Key,
-                        Pilots = kvp.Value.OrderBy(p => p.Score).ToList(),
-                        TotalScore = total
-                    };
-                })
-                .OrderBy(t => t.TotalScore)
-                .ToList();
-
-            string outPath = Path.Combine(compFolder, $"CIVLTeamOverallR{round}.xlsx");
-            ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
-            using var pkg = new ExcelPackage();
-            var sheet = pkg.Workbook.Worksheets.Add($"R{round}_Teams");
-
-            // Header row
-            string[] baseHeaders = { "Rank", "Nation/Team", "Number", "First Name", "Last Name", "Nat", "Gender", "Glider", "Sponsor", "CIVL ID", "Score" };
-            for (int i = 0; i < baseHeaders.Length; i++)
-                sheet.Cells[1, i + 1].Value = baseHeaders[i];
-
-            for (int i = 1; i <= round; i++)
-                sheet.Cells[1, baseHeaders.Length + i].Value = $"T{i}";
-
-            // Write data
-            int row = 2;
-            int teamRank = 1;
-            foreach (var team in teamList)
-            {
-                bool first = true;
-                foreach (var (score, info, rounds) in team.Pilots)
-                {
-                    int col = 1;
-                    sheet.Cells[row, col++].Value = first ? teamRank : null;
-                    sheet.Cells[row, col++].Value = first ? team.Team : null;
-                    sheet.Cells[row, col++].Value = info["Number"];
-                    sheet.Cells[row, col++].Value = info["FirstName"];
-                    sheet.Cells[row, col++].Value = info["LastName"];
-                    sheet.Cells[row, col++].Value = info["Nat"];
-                    sheet.Cells[row, col++].Value = info["Gender"];
-                    sheet.Cells[row, col++].Value = info["Glider"];
-                    sheet.Cells[row, col++].Value = info["Sponsor"];
-                    sheet.Cells[row, col++].Value = info["CIVLID"];
-                    sheet.Cells[row, col++].Value = first ? team.TotalScore : null;
-
-                    for (int i = 0; i < round; i++)
-                        sheet.Cells[row, col++].Value = rounds[i];
-
-                    row++;
-                    first = false;
+                    var rStr = shtTeamStanding.Cells[tsRow, TS.Rounds[i]]?.Value?.ToString();
+                    if (double.TryParse(rStr, NumberStyles.Float, CultureInfo.InvariantCulture, out double rVal))
+                        roundsArr[i] = rVal;
+                    else
+                        roundsArr[i] = null;
                 }
 
-                teamRank++;
+                teamOfficial[tName] = (totalNum, string.IsNullOrWhiteSpace(totalLabel) ? "" : totalLabel, roundsArr);
+            }
+            tsRow++;
+        }
+
+        // Team -> pilots (from IndividualStanding)
+        var teamToPilots = new Dictionary<string, List<(double Score, Dictionary<string, object?> Info)>>();
+        int r = 3;
+        while (shtIndStand.Cells[r, IS.PilotID]?.Value != null)
+        {
+            if (!int.TryParse(shtIndStand.Cells[r, IS.PilotID]?.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int pilotID))
+            { r++; continue; }
+
+            if (!pilotRowById.TryGetValue(pilotID, out int pRow))
+            { r++; continue; }
+
+            string? team = shtPilots.Cells[pRow, Plts.Team]?.Value?.ToString()?.Trim();
+            if (string.IsNullOrEmpty(team)) { r++; continue; }
+
+            double score = double.TryParse(shtIndStand.Cells[r, IS.Score]?.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double scr)
+                ? scr : double.MaxValue;
+
+            var pilotInfo = new Dictionary<string, object?>
+            {
+                ["Number"] = pilotID,
+                ["FirstName"] = shtPilots.Cells[pRow, Plts.FName]?.Value,
+                ["LastName"] = shtPilots.Cells[pRow, Plts.LName]?.Value,
+                ["Nat"] = team,
+                ["Gender"] = shtPilots.Cells[pRow, Plts.Gender]?.Value,
+                ["Glider"] = shtPilots.Cells[pRow, Plts.ParaModel]?.Value,
+                ["Sponsor"] = shtPilots.Cells[pRow, Plts.Sponsor]?.Value,
+                ["CIVLID"] = shtPilots.Cells[pRow, Plts.CIVLId]?.Value
+            };
+
+            if (!teamToPilots.TryGetValue(team, out var list))
+                teamToPilots[team] = list = [];
+            list.Add((score, pilotInfo));
+
+            r++;
+        }
+
+        int useRoundsFinal = Math.Min(round, IS.Rounds.Count);
+
+        // Build ranked team list (official totals preferred; DNQ -> last)
+        var teamList = teamToPilots
+            .Select(kvp =>
+            {
+                string teamName = kvp.Key;
+                bool hasOfficial = teamOfficial.TryGetValue(teamName, out var off);
+
+                double rankKey = hasOfficial && off.Total.HasValue
+                    ? off.Total.Value
+                    : kvp.Value.Select(p => p.Score).OrderBy(s => s).Take(teamSize).Sum();
+
+                string scoreLabel = hasOfficial
+                    ? (off.Total.HasValue ? off.Total.Value.ToString(CultureInfo.InvariantCulture)
+                                          : (string.IsNullOrWhiteSpace(off.TotalLabel) ? "DNQ" : off.TotalLabel))
+                    : rankKey.ToString(CultureInfo.InvariantCulture);
+
+                var teamRounds = hasOfficial ? off.Rounds : null;
+
+                return new
+                {
+                    Team = teamName,
+                    Pilots = kvp.Value.OrderBy(p => p.Score).ToList(),
+                    RankKey = hasOfficial && !off.Total.HasValue ? double.MaxValue : rankKey,
+                    ScoreLabel = scoreLabel,
+                    TeamRounds = teamRounds
+                };
+            })
+            .OrderBy(t => t.RankKey)
+            .ToList();
+
+        // Ensure out folder
+        try { Directory.CreateDirectory(compFolder); } catch { }
+
+        string outPath = Path.Combine(compFolder, $"CIVLTeamOverallR{round}.xlsx");
+
+        ExcelPackage.License.SetNonCommercialPersonal("Mark Bignell");
+        using var pkg = new ExcelPackage();
+        var sheet = pkg.Workbook.Worksheets.Add($"R{round}_Teams");
+
+        // Header
+        string[] baseHeaders = ["Rank", "Nation/Team", "Number", "First Name", "Last Name", "Nat", "Gender", "Glider", "Sponsor", "CIVL ID", "Score"];
+        for (int i = 0; i < baseHeaders.Length; i++)
+            sheet.Cells[1, i + 1].Value = baseHeaders[i];
+        for (int i = 1; i <= useRoundsFinal; i++)
+            sheet.Cells[1, baseHeaders.Length + i].Value = $"T{i}";
+
+        // Make header bold
+        using (var hdr = sheet.Cells[1, 1, 1, baseHeaders.Length + useRoundsFinal])
+        {
+            hdr.Style.Font.Bold = true;
+            hdr.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            hdr.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+        }
+
+        // Data rows + MERGES for A, B, K per team block
+        int row = 2;
+        int teamRank = 1;
+        foreach (var team in teamList)
+        {
+            int blockStart = row;   // start of this team block
+            bool first = true;
+
+            foreach (var (score, info) in team.Pilots)
+            {
+                int col = 1;
+                sheet.Cells[row, col++].Value = first ? teamRank : null;      // A: Rank
+                sheet.Cells[row, col++].Value = first ? team.Team : null;     // B: Team
+                sheet.Cells[row, col++].Value = info["Number"];                // C
+                sheet.Cells[row, col++].Value = info["FirstName"];             // D
+                sheet.Cells[row, col++].Value = info["LastName"];              // E
+                sheet.Cells[row, col++].Value = info["Nat"];                   // F
+                sheet.Cells[row, col++].Value = info["Gender"];                // G
+                sheet.Cells[row, col++].Value = info["Glider"];                // H
+                sheet.Cells[row, col++].Value = info["Sponsor"];               // I
+                sheet.Cells[row, col++].Value = info["CIVLID"];                // J
+
+                if (first)
+                    sheet.Cells[row, col].Value = team.ScoreLabel;             // K: Score (merged later)
+                col++;
+
+                // L.. per-round team totals
+                for (int i = 0; i < useRoundsFinal; i++)
+                {
+                    var tv = team.TeamRounds != null ? team.TeamRounds[i] : (double?)null;
+                    sheet.Cells[row, col++].Value = tv.HasValue ? tv.Value : null;
+                }
+
+                row++;
+                first = false;
             }
 
-            sheet.Cells[sheet.Dimension.Address].AutoFitColumns();
-            pkg.SaveAs(new FileInfo(outPath));
-            
+            int blockEnd = row - 1; // inclusive
+
+            // Merge A (Rank), B (Team), K (Score) across the team block
+            if (blockEnd >= blockStart)
+            {
+                // A
+                var rngA = sheet.Cells[blockStart, 1, blockEnd, 1];
+                rngA.Merge = true;
+                rngA.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                rngA.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+                // B
+                var rngB = sheet.Cells[blockStart, 2, blockEnd, 2];
+                rngB.Merge = true;
+                rngB.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                // team name usually left-aligned; keep default (or set Center if you prefer)
+                // rngB.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+                // K
+                var rngK = sheet.Cells[blockStart, 11, blockEnd, 11];
+                rngK.Merge = true;
+                rngK.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                rngK.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            }
+
+            teamRank++;
         }
-        public static void ExportCIVLOverallLongFemaleToFile(   ExcelWorksheet shtIndStand,
+
+        // Autofit and add THIN BORDERS (cell lines) to the whole used area
+        int lastCol = baseHeaders.Length + useRoundsFinal; // K + rounds
+        sheet.Cells[sheet.Dimension.Address].AutoFitColumns();
+
+        using (var all = sheet.Cells[1, 1, row - 1, lastCol])
+        {
+            all.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            all.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+            all.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+            all.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+        }
+
+        pkg.SaveAs(new FileInfo(outPath));
+    }
+
+
+
+
+    public static void ExportCIVLOverallLongFemaleToFile(   ExcelWorksheet shtIndStand,
                                                                 ExcelWorksheet shtPilots,
                                                                 int round,
                                                                 string compFolder)
@@ -804,14 +927,14 @@ namespace myFirst
 
             // Headers
             sheet.Cells[1, LF.Rank].Value = "Rank";
-            sheet.Cells[1, LF.PilotID].Value = "PilotNumber";
-            sheet.Cells[1, LF.FName].Value = "FirstName";
-            sheet.Cells[1, LF.LName].Value = "LastName";
-            sheet.Cells[1, LF.Nation].Value = "Nation";
+            sheet.Cells[1, LF.PilotID].Value = "Number";
+            sheet.Cells[1, LF.FName].Value = "First Name";
+            sheet.Cells[1, LF.LName].Value = "Last Name";
+            sheet.Cells[1, LF.Nation].Value = "Nat";
             sheet.Cells[1, LF.Gender].Value = "Gender";
             sheet.Cells[1, LF.Glider].Value = "Glider";
             sheet.Cells[1, LF.Sponsor].Value = "Sponsor";
-            sheet.Cells[1, LF.CIVLId].Value = "CIVLid";
+            sheet.Cells[1, LF.CIVLId].Value = "CIVL ID";
             sheet.Cells[1, LF.Score].Value = "Score";
 
             for (int i = 1; i <= round && i <= 12; i++)
@@ -895,7 +1018,7 @@ namespace myFirst
         { "Master", Plts.Master }
     };
 
-            if (!fieldMap.ContainsKey(groupField))
+            if (!fieldMap.TryGetValue(groupField, out int value))
                 throw new ArgumentException($"Unknown groupField '{groupField}'");
 
             var list = new List<CIVLOverall>();
@@ -906,7 +1029,7 @@ namespace myFirst
                 int pilotID = int.TryParse(shtIndStand.Cells[r, IS.PilotID]?.Value?.ToString(), out int pid) ? pid : 0;
                 int pRow = FindPilotRowInSheet(pilotID, shtPilots);
 
-                string? flag = shtPilots.Cells[pRow, fieldMap[groupField]]?.Value?.ToString();
+                string? flag = shtPilots.Cells[pRow, value]?.Value?.ToString();
                 if (!string.Equals(flag, "Y", StringComparison.OrdinalIgnoreCase))
                 {
                     r++;
@@ -950,14 +1073,14 @@ namespace myFirst
             var LF = new CIVLLongFormat();
 
             sheet.Cells[1, LF.Rank].Value = "Rank";
-            sheet.Cells[1, LF.PilotID].Value = "PilotNumber";
-            sheet.Cells[1, LF.FName].Value = "FirstName";
-            sheet.Cells[1, LF.LName].Value = "LastName";
-            sheet.Cells[1, LF.Nation].Value = "Nation";
+            sheet.Cells[1, LF.PilotID].Value = "Number";
+            sheet.Cells[1, LF.FName].Value = "First Name";
+            sheet.Cells[1, LF.LName].Value = "Last Name";
+            sheet.Cells[1, LF.Nation].Value = "Nat";
             sheet.Cells[1, LF.Gender].Value = "Gender";
             sheet.Cells[1, LF.Glider].Value = "Glider";
             sheet.Cells[1, LF.Sponsor].Value = "Sponsor";
-            sheet.Cells[1, LF.CIVLId].Value = "CIVLid";
+            sheet.Cells[1, LF.CIVLId].Value = "CIVL ID";
             sheet.Cells[1, LF.Score].Value = "Score";
 
             for (int i = 1; i <= round && i <= 12; i++)
