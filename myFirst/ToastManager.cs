@@ -79,5 +79,12 @@ namespace myFirst
                 toast.Dispose();
             }
         }
+
+        internal static Task Show(PatpadDeviceHandler patpadDeviceHandler, string v1, int v2, string v3)
+        {
+            _ = patpadDeviceHandler; _ = v1; _ = v2; _ = v3; // intent: unused (for now)
+            return Task.FromException(new NotImplementedException()); // or Task.CompletedTask
+        }
+
     }
 }

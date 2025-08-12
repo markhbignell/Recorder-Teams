@@ -6,7 +6,7 @@ namespace myFirst
 {
     public class PatpadDeviceHandler
     {
-        private SerialPort port;
+        private readonly SerialPort port;
         private readonly FormJudgesDisplay displayForm;
 
         public PatpadDeviceHandler(FormJudgesDisplay form, string portName = "COM3", int baudRate = 9600)
@@ -95,9 +95,10 @@ namespace myFirst
                     }));
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Optional: log or show error message
+                _ = ToastManager.Show(this, "Patpad data error", 3000, "🙈");
             }
         }
     }

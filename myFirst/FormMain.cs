@@ -16,7 +16,6 @@ using OxyPlot.Axes;
 using OxyPlot.WindowsForms;
 using PdfSharp.Pdf;
 using System;
-using System;
 using System.Diagnostics;
 using System.Drawing;  // For Graphics, Font, Brush, Pen
 using System.Drawing.Printing;
@@ -30,10 +29,11 @@ using System.Text.RegularExpressions;
 using System.Timers;
 using System.Windows.Forms;
 using System.Xml.Linq;
-using Windows.ApplicationModel.Calls;
 using static OfficeOpenXml.ExcelErrorValue;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static System.Windows.Forms.DataFormats;
+using PdfiumViewer;                 // add at top
+
 
 
 
@@ -67,7 +67,7 @@ namespace myFirst
         public string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
         public string flagsDirectory = "";
 
-        private readonly SerialPort? AmdPort = new();
+        private readonly SerialPort AmdPort = new();
         private readonly SerialPort AnePort = new();
         private readonly SerialPort beaconPort = new();
         public System.Threading.Timer? timer;
@@ -179,7 +179,7 @@ namespace myFirst
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             try
-            {
+            { 
                 // Cancel any async loops (like anemometer polling)
                 aneTokenSource?.Cancel();
                 aneTokenSource?.Dispose();
@@ -189,14 +189,11 @@ namespace myFirst
                 //timer?.Change(Timeout.Infinite, Timeout.Infinite);
 
                 // Close serial port safely
-                if (AmdPort?.IsOpen == true)
-                {
-                    // Optionally unsubscribe events
-                    // p1.DataReceived -= p1_got_data;
-                    AmdPort.Close();
-                }
+                package?.Dispose();
+                if (AnePort.IsOpen) AnePort.Close();
+                
                 AmdPort?.Dispose();
-                //AmdPort = null;
+                
             }
             catch (Exception ex)
             {
@@ -998,7 +995,7 @@ namespace myFirst
                 return;
             }
 
-            if (!TryGetPilotRow(targetPilot, out int rowNumber))
+            if (!TryGetPilotRow(targetPilot, out _))
             {
                 MessageBox.Show("Pilot number not found!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 txtPilotNumber.Clear();
@@ -1122,7 +1119,7 @@ namespace myFirst
             {
                 if (TxtScore.Text.Length >= 1)
                 {
-                    int pilotId = Convert.ToInt32(txtPilotNumber.Text);
+                    //int pilotId = Convert.ToInt32(txtPilotNumber.Text);
                     //int round = Convert.ToInt32(theRound.Value);
 
                     if (!chkReFlight.Checked)
@@ -3797,9 +3794,19 @@ namespace myFirst
 
         }
 
-        
+
+
+
+    private bool _isPrinting;
+
         private void PrintToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            if (_isPrinting) return;
+            _isPrinting = true;
+            printToolStripMenuItem.Enabled = false;
+
+            string? tempPdfPath = null;
+
             try
             {
                 if (shtFlyingOrder == null)
@@ -3809,70 +3816,51 @@ namespace myFirst
                     return;
                 }
 
-                // Font fallback (your existing setup)
-                PredefinedFontsAndChars.ErrorFontName = "Arial";
-
-                // Build PDF
-                Document doc = BuildFlyingOrderPdf();
-
-                string tempPdfPath = Path.Combine(
-                    Path.GetTempPath(),
-                    $"FlyingOrder_{DateTime.Now:yyyyMMdd_HHmmss}.pdf"
-                );
-
-                var renderer = new PdfDocumentRenderer(true)
-                {
-                    Document = doc
-                }; // Unicode on
-                renderer.RenderDocument();
-
-                //renderer.Unicode = true; // for extra clarity
-                renderer.RenderDocument();
-                renderer.PdfDocument.Save(tempPdfPath);
-
-                // Sanity check: printers available?
                 if (PrinterSettings.InstalledPrinters == null || PrinterSettings.InstalledPrinters.Count == 0)
                     throw new InvalidOperationException("No printers are installed on this system.");
 
+                PredefinedFontsAndChars.ErrorFontName = "Arial";
+
+                // Build + render PDF with MigraDoc
+                var doc = BuildFlyingOrderPdf();
+                tempPdfPath = Path.Combine(Path.GetTempPath(), $"FlyingOrder_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+
+#pragma warning disable CS0618
+                var renderer = new MigraDoc.Rendering.PdfDocumentRenderer(true) { Document = doc };
+#pragma warning restore CS0618
+                renderer.RenderDocument();
+                renderer.PdfDocument.Save(tempPdfPath);
+
                 // Print with PdfiumViewer (silent)
-                using (var pdfDoc = PdfiumViewer.PdfDocument.Load(tempPdfPath))
-                using (var printDoc = pdfDoc.CreatePrintDocument())
-                {
-                    // Use default printer; or set a specific one:
-                    // printDoc.PrinterSettings.PrinterName = "Your Printer Name";
+                using var pdfDoc = PdfiumViewer.PdfDocument.Load(tempPdfPath);
+                using var printDoc = pdfDoc.CreatePrintDocument();
+                // optional: force a specific printer
+                // printDoc.PrinterSettings = new PrinterSettings { PrinterName = "Your Printer" };
 
-                    // Validate printer setting
-                    var ps = new PrinterSettings();
-                    if (!string.IsNullOrEmpty(printDoc.PrinterSettings.PrinterName))
-                    {
-                        ps.PrinterName = printDoc.PrinterSettings.PrinterName;
-                        if (!ps.IsValid)
-                            throw new InvalidOperationException($"Printer not found: {ps.PrinterName}");
-                    }
-                    printDoc.PrinterSettings = ps;
-
-                    // Page setup
-                    printDoc.DefaultPageSettings.Landscape = false; // Portrait
-                    printDoc.OriginAtMargins = true;                // Respect margins
-                    var margins = printDoc.DefaultPageSettings.Margins;
-                    margins.Left = margins.Right = margins.Top = margins.Bottom = 20; // ~20 hundredths of an inch (5mm-ish)
-                    printDoc.DefaultPageSettings.Margins = margins;
-
-                    // Suppress UI
-                    printDoc.PrintController = new StandardPrintController();
-
-                    printDoc.Print();
-                }
-
-                // Clean up the temp file
-                try { File.Delete(tempPdfPath); } catch { /* ignore */ }
+                printDoc.PrintController = new StandardPrintController(); // no UI
+                printDoc.DefaultPageSettings.Landscape = false;
+                printDoc.DefaultPageSettings.Margins = new Margins(20, 20, 20, 20); // hundredths of an inch
+                printDoc.Print();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Printing failed: {ex.Message}", "Print Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            finally
+            {
+                if (!string.IsNullOrWhiteSpace(tempPdfPath))
+                    try { File.Delete(tempPdfPath); } catch { /* ignore */ }
+
+                printToolStripMenuItem.Enabled = true;
+                _isPrinting = false;
+            }
         }
+
+
+
+
+
 
 
         private Document BuildFlyingOrderPdf()
