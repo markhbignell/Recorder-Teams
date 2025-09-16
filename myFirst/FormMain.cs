@@ -4,26 +4,29 @@ using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.Logging;
 using MigraDoc;
 using MigraDoc.DocumentObjectModel;
-using MigraDoc.DocumentObjectModel.Tables;
-using DocColor = MigraDoc.DocumentObjectModel.Color;
-using MigraDoc.Rendering;
-using PdfSharp.Fonts;
 using MigraDoc.DocumentObjectModel.Shapes;
+using MigraDoc.DocumentObjectModel.Tables;
+using MigraDoc.Rendering;
 using OfficeOpenXml;
+using System.Globalization;
+using System.Security.Cryptography;
 using OfficeOpenXml.Style;
 using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.WindowsForms;
+using PdfiumViewer;                 // add at top
+using PdfSharp.Fonts;
 using PdfSharp.Pdf;
 using System;
 using System.Diagnostics;
 using System.Drawing;  // For Graphics, Font, Brush, Pen
 using System.Drawing.Printing;
 using System.Drawing.Text;
-using System.Globalization;
+
 using System.IO;
 using System.IO.Ports;
 using System.Runtime.InteropServices;
+
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Timers;
@@ -32,16 +35,11 @@ using System.Xml.Linq;
 using static OfficeOpenXml.ExcelErrorValue;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static System.Windows.Forms.DataFormats;
-using PdfiumViewer;                 // add at top
-
-
-
-
-
+using DocColor = MigraDoc.DocumentObjectModel.Color;
 // Aliases for clarity
 using DrawingColor = System.Drawing.Color;
-using Timer = System.Timers.Timer;
 using Image = System.Drawing.Image;
+using Timer = System.Timers.Timer;
 
 namespace myFirst
 {
@@ -179,7 +177,7 @@ namespace myFirst
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             try
-            { 
+            {
                 // Cancel any async loops (like anemometer polling)
                 aneTokenSource?.Cancel();
                 aneTokenSource?.Dispose();
@@ -191,9 +189,9 @@ namespace myFirst
                 // Close serial port safely
                 package?.Dispose();
                 if (AnePort.IsOpen) AnePort.Close();
-                
+
                 AmdPort?.Dispose();
-                
+
             }
             catch (Exception ex)
             {
@@ -233,8 +231,8 @@ namespace myFirst
                     SetFlyingOrderByPilot();
                 }
             }
-        } 
- 
+        }
+
         private bool AreFlyingOrderSheetsLoaded()
         {
             return shtPilots != null && shtCountry != null && shtFlyingOrder != null &&
@@ -1326,62 +1324,62 @@ namespace myFirst
         //    return !string.Equals(cellValue, "DNQ", StringComparison.OrdinalIgnoreCase);
         // }
 
-/*        private int GetCutoffForRound(int round)
-        {
-            if (round <= 6) return int.MaxValue;
-            if (round <= 8) return _settings.CutoffR7R8;
-            if (round <= 10) return _settings.CutoffR9R10;
-            return _settings.CutoffR11R12;
-        }
-        private static void WriteScoreToSheet(ExcelWorksheet sheet, int pilotID, int round, int score)
-        {
-            int row = FindPilotRowInSheet(pilotID, sheet);
-            if (row > 0)
-            {
-                sheet.Cells[row, IS.Score + round].Value = score;
-            }
-        }
-        private bool IsPilotQualified(int pilotID, int round)
-        {
-            if (shtIndStand == null || shtIndividualRaw == null)
-                return false;
+        /*        private int GetCutoffForRound(int round)
+                {
+                    if (round <= 6) return int.MaxValue;
+                    if (round <= 8) return _settings.CutoffR7R8;
+                    if (round <= 10) return _settings.CutoffR9R10;
+                    return _settings.CutoffR11R12;
+                }
+                private static void WriteScoreToSheet(ExcelWorksheet sheet, int pilotID, int round, int score)
+                {
+                    int row = FindPilotRowInSheet(pilotID, sheet);
+                    if (row > 0)
+                    {
+                        sheet.Cells[row, IS.Score + round].Value = score;
+                    }
+                }
+                private bool IsPilotQualified(int pilotID, int round)
+                {
+                    if (shtIndStand == null || shtIndividualRaw == null)
+                        return false;
 
-            int row = FindPilotRowInSheet(pilotID, shtIndStand);
-            if (row <= 0)
-                return false;
+                    int row = FindPilotRowInSheet(pilotID, shtIndStand);
+                    if (row <= 0)
+                        return false;
 
-            // 1. Is the pilot DNQ?
-            var cellValue = shtIndStand.Cells[row, IS.Score + round]?.Value?.ToString()?.Trim();
-            bool isDNQ = string.Equals(cellValue, "DNQ", StringComparison.OrdinalIgnoreCase);
+                    // 1. Is the pilot DNQ?
+                    var cellValue = shtIndStand.Cells[row, IS.Score + round]?.Value?.ToString()?.Trim();
+                    bool isDNQ = string.Equals(cellValue, "DNQ", StringComparison.OrdinalIgnoreCase);
 
-            if (isDNQ)
-            {
-                // 2. If DNQ, check if pilot has flown (in IndividualRaw)
-                int rawRow = FindPilotRowInSheet(pilotID, shtIndividualRaw);
-                var rawScore = shtIndividualRaw.Cells[rawRow, IS.Score + round]?.Value?.ToString()?.Trim();
-                bool hasFlown = !string.IsNullOrWhiteSpace(rawScore);
+                    if (isDNQ)
+                    {
+                        // 2. If DNQ, check if pilot has flown (in IndividualRaw)
+                        int rawRow = FindPilotRowInSheet(pilotID, shtIndividualRaw);
+                        var rawScore = shtIndividualRaw.Cells[rawRow, IS.Score + round]?.Value?.ToString()?.Trim();
+                        bool hasFlown = !string.IsNullOrWhiteSpace(rawScore);
 
-                if (hasFlown)
-                    return true; // ✅ allow DNQ pilot who has flown
+                        if (hasFlown)
+                            return true; // ✅ allow DNQ pilot who has flown
 
-                // 3. Check if pilot is in flying order (team-qualified)
-                return IsPilotInOrderSheet(pilotID);
-            }
+                        // 3. Check if pilot is in flying order (team-qualified)
+                        return IsPilotInOrderSheet(pilotID);
+                    }
 
-            // 4. Not DNQ — always allowed
-            return true;
-        }
-
-        private bool IsPilotInOrderSheet(int pilotID)
-        {
-            for (int r = 3; shtFlyingOrder?.Cells[r, FO.PilotID]?.Value != null; r++)
-            {
-                if (int.TryParse(shtFlyingOrder.Cells[r, FO.PilotID]?.ToString(), out int id) && id == pilotID)
+                    // 4. Not DNQ — always allowed
                     return true;
-            }
-            return false;
-        }
-*/
+                }
+
+                private bool IsPilotInOrderSheet(int pilotID)
+                {
+                    for (int r = 3; shtFlyingOrder?.Cells[r, FO.PilotID]?.Value != null; r++)
+                    {
+                        if (int.TryParse(shtFlyingOrder.Cells[r, FO.PilotID]?.ToString(), out int id) && id == pilotID)
+                            return true;
+                    }
+                    return false;
+                }
+        */
         private static int FindPilotRowInSheet(int pilotID, ExcelWorksheet sheet)
         {
             int row = EXCEL_START_ROW;
@@ -2846,7 +2844,7 @@ namespace myFirst
                 MessageBox.Show($"Import failed:\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-   
+
         private static void ImportPilotsFromWorksheet(ExcelWorksheet source, ExcelWorksheet target)
         {
             int r = 2;
@@ -3007,7 +3005,7 @@ namespace myFirst
                 int h = (int)Properties.Settings.Default.LCSH;
                 string imageFile = Properties.Settings.Default.CLImage;
                 frmLanding.LoadLogo(frmLanding.CL, w, h, x, y, imageFile);
- 
+
                 // Sponsor Logos 1 to 8
                 x = Properties.Settings.Default.PLogo1_X;
                 y = Properties.Settings.Default.PLogo1_Y;
@@ -3050,12 +3048,12 @@ namespace myFirst
                 w = Properties.Settings.Default.PLogo7_Width;
                 h = Properties.Settings.Default.PLogo7_Height;
                 frmLanding.LoadLogo(frmLanding.PLogo7, w, h, x, y, Properties.Settings.Default.L7Image);
-  
+
                 x = Properties.Settings.Default.PLogo8_X;
                 y = Properties.Settings.Default.PLogo8_Y;
                 w = Properties.Settings.Default.PLogo8_Width;
                 h = Properties.Settings.Default.PLogo8_Height;
-               frmLanding.LoadLogo(frmLanding.PLogo8, w, h, x, y, Properties.Settings.Default.L8Image);
+                frmLanding.LoadLogo(frmLanding.PLogo8, w, h, x, y, Properties.Settings.Default.L8Image);
 
                 // Apply colors
                 string backColour = Properties.Settings.Default.LandingBackColour;
@@ -3143,7 +3141,7 @@ namespace myFirst
             {
                 frmJudgeDisplay.Hide();
             }
-         }
+        }
         #region CIVL Reports
         private void MakeCIVLReports()
         {
@@ -3797,7 +3795,7 @@ namespace myFirst
 
 
 
-    private bool _isPrinting;
+        private bool _isPrinting;
 
         private void PrintToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -3856,10 +3854,6 @@ namespace myFirst
                 _isPrinting = false;
             }
         }
-
-
-
-
 
 
 
@@ -3951,9 +3945,104 @@ namespace myFirst
             return doc;
         }
 
-        
-        
+        private void RandomiseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!ChkDrawByPilot.Checked)
+                {
+                    // Get Pilots sheet
+                    ExcelWorksheet? wsPilots = shtPilots ?? package?.Workbook.Worksheets["Pilots"];
+                    if (wsPilots == null)
+                    {
+                        MessageBox.Show("Pilots sheet not loaded.", "Randomise", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
 
-    }
+                    // Read count from B1
+                    int count = GetCountFromB1(wsPilots, "Pilots");
+                    if (count <= 0)
+                    {
+                        MessageBox.Show("B1 on Pilots sheet does not contain a valid count.", "Randomise", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // Shuffle 1..count and write to column T
+                    var order = CreateShuffledOrder(count);
+                    WriteOrderColumn(wsPilots, 3, order, Plts.DrawNo);
+                }
+                else
+                {
+                    // Get Teams sheet
+                    ExcelWorksheet? wsTeams = shtCountry ?? package?.Workbook.Worksheets["Teams"];
+                    if (wsTeams == null)
+                    {
+                        MessageBox.Show("Teams sheet not loaded.", "Randomise", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // Read count from B1
+                    int count = GetCountFromB1(wsTeams, "Teams");
+                    if (count <= 0)
+                    {
+                        MessageBox.Show("B1 on Teams sheet does not contain a valid count.", "Randomise", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // Shuffle 1..count and write to column D
+                    var order = CreateShuffledOrder(count);
+                    WriteOrderColumn(wsTeams, 3, order, Teams.Drawn);
+                }
+
+                package?.Save();
+                MessageBox.Show("Draw updated.", "Randomise", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Randomise failed: {ex.Message}", "Randomise", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private static int GetCountFromB1(ExcelWorksheet ws, string sheetLabelForError)
+        {
+            var b1 = ws.Cells[1, 2]?.Value?.ToString(); // B1
+            if (int.TryParse(b1, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) && n >= 0)
+                return n;
+
+            // Some sheets store decimals/strings; try the .Text as a fallback
+            var text = ws.Cells[1, 2]?.Text;
+            if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0)
+                return n;
+
+            throw new InvalidOperationException($"{sheetLabelForError}!B1 is not a valid integer.");
+        }
+
+        private static int[] CreateShuffledOrder(int count)
+        {
+            var arr = Enumerable.Range(1, count).ToArray();
+
+            // Fisher–Yates with crypto seed
+            int seed = RandomNumberGenerator.GetInt32(int.MaxValue);
+            var rng = new Random(seed);
+
+            for (int i = arr.Length - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (arr[i], arr[j]) = (arr[j], arr[i]);
+            }
+            return arr;
+        }
+
+        private static void WriteOrderColumn(ExcelWorksheet ws, int startRow, int[] values, int targetCol)
+        {
+            for (int i = 0; i < values.Length; i++)
+                ws.Cells[startRow + i, targetCol].Value = values[i];
+
+            // Optional: formatting
+            ws.Column(targetCol).Style.Numberformat.Format = "0";
+            ws.Column(targetCol).AutoFit();
+        }
+
+}
     #endregion
 }

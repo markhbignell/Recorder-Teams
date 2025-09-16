@@ -62,6 +62,7 @@
             checkToolStripMenuItem = new ToolStripMenuItem();
             flyingOrderToolStripMenuItem = new ToolStripMenuItem();
             printToolStripMenuItem = new ToolStripMenuItem();
+            randomiseToolStripMenuItem = new ToolStripMenuItem();
             makeCIVLReportToolStripMenuItem = new ToolStripMenuItem();
             overallRoundToolStripMenuItem = new ToolStripMenuItem();
             overallFemaleToolStripMenuItem = new ToolStripMenuItem();
@@ -364,7 +365,7 @@
             // 
             // flyingOrderToolStripMenuItem
             // 
-            flyingOrderToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { printToolStripMenuItem });
+            flyingOrderToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { printToolStripMenuItem, randomiseToolStripMenuItem });
             flyingOrderToolStripMenuItem.Name = "flyingOrderToolStripMenuItem";
             flyingOrderToolStripMenuItem.Size = new Size(287, 26);
             flyingOrderToolStripMenuItem.Text = "&Flying Order";
@@ -376,6 +377,13 @@
             printToolStripMenuItem.Size = new Size(224, 26);
             printToolStripMenuItem.Text = "Print";
             printToolStripMenuItem.Click += PrintToolStripMenuItem_Click;
+            // 
+            // randomiseToolStripMenuItem
+            // 
+            randomiseToolStripMenuItem.Name = "randomiseToolStripMenuItem";
+            randomiseToolStripMenuItem.Size = new Size(224, 26);
+            randomiseToolStripMenuItem.Text = "Random Draw";
+            randomiseToolStripMenuItem.Click += RandomiseToolStripMenuItem_Click;
             // 
             // makeCIVLReportToolStripMenuItem
             // 
@@ -1920,5 +1928,6 @@
         private Button BtnApplyKnockout;
         private Button BtnEndRound;
         private ToolStripMenuItem printToolStripMenuItem;
+        private ToolStripMenuItem randomiseToolStripMenuItem;
     }
 }
