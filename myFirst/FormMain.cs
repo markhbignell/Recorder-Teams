@@ -41,6 +41,7 @@ using DrawingColor = System.Drawing.Color;
 using Image = System.Drawing.Image;
 using Timer = System.Timers.Timer;
 
+
 namespace myFirst
 {
 
@@ -1111,7 +1112,7 @@ namespace myFirst
             const char Delete = (char)8;
             e.Handled = !Char.IsDigit(e.KeyChar) && e.KeyChar != Delete;
         }
-        private void TxtScore_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
+        private void TxtScore_PreviewKeyDown_old(object sender, PreviewKeyDownEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)
             {
@@ -1167,6 +1168,76 @@ namespace myFirst
             }
 
         }
+        void TxtScore_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter)
+                return;
+
+            if (TxtScore.Text.Length < 1)
+            {
+                TxtScore.Clear();
+                return;
+            }
+
+            // If not a reflight, clear judge/landing pad highlights and process the AMD code
+            if (!chkReFlight.Checked)
+            {
+                frmLanding.PadLS.ClearAllShades();
+                frmJudgeDisplay.CtrlJudgePad.ClearAllShades();
+                ProcessAMDCode(Convert.ToInt32(TxtScore.Text));
+                UpdateScore();
+                if (!string.IsNullOrEmpty(txtCountry.Text)
+                    && !txtCountry.Text.StartsWith("Indiv"))
+                {
+                    UpdateTeamScore();
+                }
+                UpdateCategoryScore(chkFemale.Checked, frmFStanding.dgFStanding, shtFStanding!, [4, 7], "Female");
+                UpdateCategoryScore(chkJunior.Checked, frmJStanding.dgJStanding, shtJStanding!, [4, 7], "Junior");
+                UpdateCategoryScore(ChkMaster.Checked, frmMStanding.dgMStanding, shtMStanding!, [4, 7], "Master");
+
+                if (shtFlyingOrder != null)
+                    UpdateLandingScore(shtF: shtFlyingOrder);
+            }
+
+            // Always write to ScoreHistory (handles reflight + status/note/wind etc.)
+            UpdateScoreDatabase();
+
+            // --- Safe save + scoreboard copy ---
+            if (ChkScoreBoard.Checked)
+            {
+                try
+                {
+                    lock (_saveGate)
+                    {
+                        SaveWorkbook();
+
+                        UpdateScoreboardFile();
+
+                        string tfileName = Path.Combine(TxtScrBrdFolder.Text, Path.GetFileName(TxtDataFile.Text));
+                        File.Copy(TxtDataFile.Text, tfileName, true);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Unable to update scoreboard file:\n{ex.Message}",
+                                    "Scoreboard Copy", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+
+            // Reset UI for next entry
+            TxtScore.Clear();
+            txtPilotNumber.Clear();
+            //txtName.Clear();
+            txtCountry.Clear();
+            chkFemale.Checked = false;
+            chkJunior.Checked = false;
+            ChkMaster.Checked = false;
+            chkReFlight.Checked = false;
+            txtNote.Clear();
+            comboStatus.Text = "Normal";
+            txtPilotNumber.Focus();
+        }
+
 
         private void ProcessAMDCode(int score)
         {
@@ -1465,31 +1536,45 @@ namespace myFirst
 
 
 
+        private static readonly Lock _saveGate = new();
+
         public void SaveWorkbook()
         {
-            string filePath = TxtDataFile.Text;
-
-            if (string.IsNullOrWhiteSpace(filePath))
+            if (string.IsNullOrWhiteSpace(TxtDataFile.Text))
             {
                 MessageBox.Show("No file path set.", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (IsFileLocked(filePath))
+            // Serialize all write operations to the workbook in-process
+            lock (_saveGate)
             {
-                MessageBox.Show("The file is open in another program. Please close it and try again.", "File Locked", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+                const int maxAttempts = 5;
+                for (int attempt = 1; attempt <= maxAttempts; attempt++)
+                {
+                    try
+                    {
+                        package?.Save();
+                        return; // success
+                    }
+                    catch (IOException) when (attempt < maxAttempts)
+                    {
+                        // brief backoff for transient locks (e.g., another thread just touched the file)
+                        System.Threading.Thread.Sleep(120);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Failed to save workbook:\n{ex.Message}", "Save Error",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                }
 
-            try
-            {
-                package?.Save(); // assuming EPPlus
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to save workbook:\n{ex.Message}", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Failed to save workbook due to a sharing violation.",
+                                "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
 
         private static bool IsFileLocked(string filePath)
         {
@@ -3449,7 +3534,7 @@ namespace myFirst
             windWriter.Flush();
         }
 
-        private void StartWindLogging()
+        private void StartWindLogging_old()
         {
             string name = "WindHistory-" + DateTime.Now.ToString("yyyyMMdd") + ".CSV";
             string? dname = Path.GetDirectoryName(TxtDataFile.Text);
@@ -3472,6 +3557,55 @@ namespace myFirst
                 windCsv.NextRecord();
             }
 
+        }
+        private void StartWindLogging()
+        {
+            try
+            {
+                string? dname = Path.GetDirectoryName(TxtDataFile.Text);
+                if (string.IsNullOrWhiteSpace(dname))
+                {
+                    MessageBox.Show("Please choose a data file first so I know where to put WindHistory-*.CSV.",
+                                    "Wind logging", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    ChkLogWindHistory.Checked = false;
+                    return;
+                }
+
+                string name = "WindHistory-" + DateTime.Now.ToString("yyyyMMdd") + ".CSV";
+                currentWindLogFile = Path.Combine(dname, name);
+
+                Directory.CreateDirectory(dname); // in case it doesn't exist
+                bool fileExists = File.Exists(currentWindLogFile);
+
+                // Load existing CSV into plot BEFORE we open for writing
+                windPlotForm?.ResumeXAxis();
+                if (windPlotForm != null && fileExists)
+                    LoadWindHistoryForToday(currentWindLogFile);
+
+                // Open for append with ReadWrite sharing so others can read while we log
+                var fs = new FileStream(currentWindLogFile, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+                windWriter = new StreamWriter(fs) { AutoFlush = true };
+                windCsv = new CsvWriter(windWriter, CultureInfo.InvariantCulture);
+
+                // Write header if it's a new/empty file
+                if (!fileExists || new FileInfo(currentWindLogFile).Length == 0)
+                {
+                    windCsv.WriteHeader<WindHistoryRecord>();
+                    windCsv.NextRecord();
+                }
+            }
+            catch (Exception ex)
+            {
+                // Clean up on failure and revert checkbox
+                try { windCsv?.Dispose(); } catch { /* ignore */ }
+                try { windWriter?.Dispose(); } catch { /* ignore */ }
+                windCsv = null;
+                windWriter = null;
+
+                MessageBox.Show($"Unable to start wind logging:\n{ex.Message}",
+                                "Wind logging", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ChkLogWindHistory.Checked = false;
+            }
         }
 
         private void StopWindLogging()
