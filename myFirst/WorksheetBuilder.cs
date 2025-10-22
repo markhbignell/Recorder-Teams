@@ -205,7 +205,7 @@ namespace myFirst
             }
 
             // Enable filter
-            sheet.Cells["B2:T2"].AutoFilter = true;
+            sheet.Cells["B2:U2"].AutoFilter = true;
 
             // Column widths
             sheet.Column(1).Width = 5; // A: unused or manual
@@ -517,7 +517,7 @@ namespace myFirst
             }
 
             // Enable filter
-            sheet.Cells["B2:T2"].AutoFilter = true;
+            sheet.Cells["B2:U2"].AutoFilter = true;
 
             // Column widths
             sheet.Column(1).Width = 5;

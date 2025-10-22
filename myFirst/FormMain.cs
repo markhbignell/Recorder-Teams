@@ -2950,7 +2950,8 @@ namespace myFirst
             string? lName = src.Cells[row, Pa.LName].Text;
             tgt.Cells[targetRow, Plts.FName].Value = fName;
             tgt.Cells[targetRow, Plts.LName].Value = lName;
-            tgt.Cells[targetRow, Plts.Name].Value = !string.IsNullOrEmpty(fName) ? fName[..1] + " " + lName : "";
+            //tgt.Cells[targetRow, Plts.Name].Value = !string.IsNullOrEmpty(fName) ? fName[..1] + " " + lName : "";
+            tgt.Cells[targetRow, Plts.Name].Value = !string.IsNullOrEmpty(fName) ? fName + " " + lName : "";
 
             tgt.Cells[targetRow, Plts.Nation].Value = src.Cells[row, Pa.FAINation].Value;
             tgt.Cells[targetRow, Plts.DOB].Value = src.Cells[row, Pa.DOB].Value;

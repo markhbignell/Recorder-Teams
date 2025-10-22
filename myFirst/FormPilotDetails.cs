@@ -156,7 +156,8 @@ namespace myFirst
             }
             pilotSheet.Cells[sheetRow, Plts.FName].Value = TxtFName.Text;
             pilotSheet.Cells[sheetRow, Plts.LName].Value = TxtLName.Text;
-            pilotSheet.Cells[sheetRow, Plts.Name].Value = TxtFName.Text[..1] + " " + TxtLName.Text;
+            //pilotSheet.Cells[sheetRow, Plts.Name].Value = TxtFName.Text[..1] + " " + TxtLName.Text;
+            pilotSheet.Cells[sheetRow, Plts.Name].Value = TxtFName.Text + " " + TxtLName.Text;
             pilotSheet.Cells[sheetRow, Plts.Team].Value = CmboTeam.Text;
             pilotSheet.Cells[sheetRow, Plts.Nation].Value = CmboCountry.Text;
             pilotSheet.Cells[sheetRow, Plts.TPos].Value = SpnTeamPos.Value;
