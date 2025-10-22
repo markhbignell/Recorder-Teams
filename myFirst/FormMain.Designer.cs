@@ -194,6 +194,7 @@
             label1 = new Label();
             theRound = new NumericUpDown();
             tabControl1 = new TabControl();
+            ChkFOR = new CheckBox();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -374,14 +375,14 @@
             // printToolStripMenuItem
             // 
             printToolStripMenuItem.Name = "printToolStripMenuItem";
-            printToolStripMenuItem.Size = new Size(224, 26);
+            printToolStripMenuItem.Size = new Size(187, 26);
             printToolStripMenuItem.Text = "Print";
             printToolStripMenuItem.Click += PrintToolStripMenuItem_Click;
             // 
             // randomiseToolStripMenuItem
             // 
             randomiseToolStripMenuItem.Name = "randomiseToolStripMenuItem";
-            randomiseToolStripMenuItem.Size = new Size(224, 26);
+            randomiseToolStripMenuItem.Size = new Size(187, 26);
             randomiseToolStripMenuItem.Text = "Random Draw";
             randomiseToolStripMenuItem.Click += RandomiseToolStripMenuItem_Click;
             // 
@@ -781,6 +782,7 @@
             // 
             // Competition
             // 
+            Competition.Controls.Add(ChkFOR);
             Competition.Controls.Add(BtnApplyKnockout);
             Competition.Controls.Add(BtnEndRound);
             Competition.Controls.Add(label31);
@@ -1224,7 +1226,7 @@
             // 
             TxtWPort.Location = new Point(344, 67);
             TxtWPort.Name = "TxtWPort";
-            TxtWPort.Size = new Size(77, 27);
+            TxtWPort.Size = new Size(108, 27);
             TxtWPort.TabIndex = 28;
             TxtWPort.Text = "COM5";
             TxtWPort.TextChanged += TxtWPort_TextChanged;
@@ -1719,6 +1721,16 @@
             tabControl1.Size = new Size(779, 364);
             tabControl1.TabIndex = 1;
             // 
+            // ChkFOR
+            // 
+            ChkFOR.AutoSize = true;
+            ChkFOR.Location = new Point(489, 277);
+            ChkFOR.Name = "ChkFOR";
+            ChkFOR.Size = new Size(143, 24);
+            ChkFOR.TabIndex = 42;
+            ChkFOR.Text = "Reverse by Score";
+            ChkFOR.UseVisualStyleBackColor = true;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -1929,5 +1941,6 @@
         private Button BtnEndRound;
         private ToolStripMenuItem printToolStripMenuItem;
         private ToolStripMenuItem randomiseToolStripMenuItem;
+        private CheckBox ChkFOR;
     }
 }

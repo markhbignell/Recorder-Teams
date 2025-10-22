@@ -648,7 +648,7 @@ namespace myFirst
         {
             frmStanding.DgStanding.Rows.Clear();
             lastPilotNumber = 1;
-
+       
             int r = 3;
             while (shtIndStand?.Cells[r, 1].Value != null)
             {
@@ -3747,8 +3747,8 @@ namespace myFirst
                 11 or 12 => (int)SpnCut3.Value,
                 _ => 0
             };
-
-            var result = processor.ApplyKnockout(cutoff, round, (int)SpnFirstKO.Value);
+            var result = processor.ApplyKnockout(cutoff, round, _settings.CutoffFirstKO);
+            //var result = processor.ApplyKnockout(cutoff, round);
 
             string icon = result.Success ? "✔" : "⚠";
             System.Drawing.Color color = result.Success ? System.Drawing.Color.SeaGreen : System.Drawing.Color.Firebrick;

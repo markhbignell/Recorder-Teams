@@ -12,11 +12,12 @@ namespace myFirst
         public int PilotID = 1;
         public int Name = 2;
         public int Team = 3;
-        public int Nation = 4;
-        public int Position = 5;
+        public int Position = 4;
+        public int Nation = 5;
         public int Gender = 6;
         public int Junior = 7;
         public int Master = 8;
+        public int Score = 9;
 
     }
 }

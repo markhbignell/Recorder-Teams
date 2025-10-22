@@ -45,6 +45,7 @@ namespace myFirst
             {
                 var pilot = new Pilots
                 {
+                    Number = sheet.Cells[r, Plts.PilotID].GetValue<int>(),
                     Name = sheet.Cells[r, Plts.Name].GetValue<string>(),
                     Team = sheet.Cells[r, Plts.Team].GetValue<string>(),
                     Nation = sheet.Cells[r, Plts.Nation].GetValue<string>(),
@@ -166,7 +167,7 @@ namespace myFirst
                 string name = country.Name?.Trim() ?? "";
 
                 if (!string.IsNullOrWhiteSpace(name) &&
-                    !name.StartsWith("Indi", StringComparison.OrdinalIgnoreCase))
+                    !name.StartsWith("Indiv", StringComparison.OrdinalIgnoreCase))
                 {
                     sht.Cells[row, TS.Rank].Value = rank++;
                     sht.Cells[row, TS.Team].Value = name;
