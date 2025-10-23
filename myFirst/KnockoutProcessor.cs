@@ -38,10 +38,9 @@ namespace myFirst
         public Action? LoadAllDataHook { get; set; }
 
 
-        public KnockoutResult ApplyKnockout(int cutoff, int round, int firstKnockoutRound)
+        public async Task<KnockoutResult> ApplyKnockout(int cutoff, int round, int firstKnockoutRound, bool sortByScoreDescending)
         {
             var result = new KnockoutResult();
-            bool sortByScoreDescending = false;
 
             if (cutoff == 0)
             {
@@ -74,7 +73,7 @@ namespace myFirst
                     FirstKnockoutRound = firstKnockoutRound
                 };
 
-                // ✅ Sort before knockout logic
+                // ✅ Sort standings before knockout logic
                 SortCategorySheetByScoreWithTieBreakers(shtIndStand, IS, round);
                 SortCategorySheetByScoreWithTieBreakers(shtFStanding, FS, round);
                 SortCategorySheetByScoreWithTieBreakers(shtJStanding, JS, round);
@@ -85,16 +84,19 @@ namespace myFirst
                 var topTeams = this.GetTop6Teams();
                 var qualification = GetQualifiedPilotIDs(input, topTeams, round);
 
-                var teamBonusIDs = this.GetPilotIDsFromTop6TeamsOnly(shtPilots, topTeams, qualification.AllQualified);
-                var finalFlyingOrderList = qualification.AllQualified.Union(teamBonusIDs).Distinct().ToList();
+                var teamBonusIDs = GetPilotIDsFromTop6TeamsOnly(shtPilots, topTeams, qualification.AllQualified);
+                var selectedPilotIDs = qualification.AllQualified
+                    .Union(teamBonusIDs)
+                    .Distinct()
+                    .ToList();
 
-                UpdateFlyingOrderAfterKO(finalFlyingOrderList, sortByScoreDescending);
+                // ✅ Update flying order — note the inversion for KO mode
+                await UpdateFlyingOrderAfterKO(selectedPilotIDs, !sortByScoreDescending);
+
+                // ✅ Update category sheets with DNQs
                 AugmentCategoriesWithOverall(qualification, shtPilots, Plts);
 
-                // ✅ Apply DNQs (Individual Overall handled separately)
-                //ApplyDNQToSheet(shtIndStand, qualification.Overall, IS, round);
                 ApplyCategoryDNQ(shtIndStand, IS, qualification.Overall, round, firstKnockoutRound);
-                // ✅ Use new helper for each category
                 ApplyCategoryDNQ(shtFStanding, FS, qualification.Female, round, firstKnockoutRound);
                 ApplyCategoryDNQ(shtJStanding, JS, qualification.Junior, round, firstKnockoutRound);
                 ApplyCategoryDNQ(shtMStanding, MS, qualification.Master, round, firstKnockoutRound);
@@ -102,7 +104,7 @@ namespace myFirst
                 // ✅ Teams
                 ApplyDNQToTeams(topTeams, round);
 
-                // ✅ Save & refresh
+                // ✅ Save and refresh
                 SaveWorkbookHook?.Invoke();
                 LoadAllDataHook?.Invoke();
 
@@ -118,11 +120,12 @@ namespace myFirst
             return result;
         }
 
+
         /// <summary>
         /// Applies DNQ markings for a category sheet (Individual, Female, Junior, Master) 
         /// based on the current knockout round and qualification results.
         /// </summary>
-        private void ApplyCategoryDNQ(
+        private static void ApplyCategoryDNQ(
     ExcelWorksheet sheet,
     IStandingFormat format,
     IEnumerable<string> qualifiedSet,
@@ -239,9 +242,9 @@ namespace myFirst
                     input.ShtMStanding, input.ShtTeamStanding, null!, input.ShtPilots, null!
                 );
 
-                result.Female = processor.GetTopNPilotIDs(input.FS, input.ShtFStanding, input.CategoryCount);
-                result.Junior = processor.GetTopNPilotIDs(input.JS, input.ShtJStanding, input.CategoryCount);
-                result.Master = processor.GetTopNPilotIDs(input.MS, input.ShtMStanding, input.CategoryCount);
+                result.Female = GetTopNPilotIDs(input.FS, input.ShtFStanding, input.CategoryCount);
+                result.Junior = GetTopNPilotIDs(input.JS, input.ShtJStanding, input.CategoryCount);
+                result.Master = GetTopNPilotIDs(input.MS, input.ShtMStanding, input.CategoryCount);
             }
             else
             {
@@ -278,7 +281,7 @@ namespace myFirst
             return qualified;
         }
 
-        private void AugmentCategoriesWithOverall(
+        private static void AugmentCategoriesWithOverall(
     QualificationResult qualification,
     ExcelWorksheet pilotsSheet,
     PFormat pilotFormat)
@@ -369,7 +372,7 @@ namespace myFirst
                 string id = GetCellText(sheet, r, format.PilotID);
                 if (string.IsNullOrWhiteSpace(id)) continue;
 
-                string cellText = sheet.Cells[r, col]?.Value?.ToString()?.Trim();
+                string? cellText = sheet.Cells[r, col]?.Value?.ToString()?.Trim();
                 if (string.Equals(cellText, "DNQ", StringComparison.OrdinalIgnoreCase))
                 {
                     dnqSet.Add(id);
@@ -383,117 +386,135 @@ namespace myFirst
 
 
 
-        private void UpdateFlyingOrderAfterKO_t(List<string> qualified)
-        {
-            var pilotScores = qualified
-                .Select(id =>
-                {
-                    int row = FindRowByPilotID(shtIndStand, IS.PilotID, id);
-                    int score = int.MaxValue;
-                    if (row > 0 && int.TryParse(GetCellText(shtIndStand, row, IS.Score), out int parsedScore))
-                    {
-                        score = parsedScore;
-                    }
-                    return (id, score); // 👈 Explicitly named tuple
-                })
-                .OrderByDescending(p => p.score)
-                .ToList();
-
-            int rowIdx = 3;
-            int index = 1;
-
-            foreach (var (id, _) in pilotScores)
-            {
-                int srcRow = FindRowByPilotID(shtPilots, Plts.PilotID, id);
-                if (srcRow <= 0) continue;
-
-                if (int.TryParse(id, out int intID))
-                    shtFlyingOrder.Cells[rowIdx, FO.PilotID].Value = intID;
-                else
-                    shtFlyingOrder.Cells[rowIdx, FO.PilotID].Value = id;
-                shtFlyingOrder.Cells[rowIdx, FO.Name].Value = GetCellText(shtPilots, srcRow, Plts.Name);
-                shtFlyingOrder.Cells[rowIdx, FO.Team].Value = GetCellText(shtPilots, srcRow, Plts.Team);
-                shtFlyingOrder.Cells[rowIdx, FO.Nation].Value = GetCellText(shtPilots, srcRow, Plts.Nation);
-                //shtFlyingOrder.Cells[rowIdx, FO.Position].Value = GetCellText(shtPilots, srcRow, Plts.TPos);
-                shtFlyingOrder.Cells[rowIdx, FO.Gender].Value = GetCellText(shtPilots, srcRow, Plts.Gender);
-                shtFlyingOrder.Cells[rowIdx, FO.Junior].Value = GetCellText(shtPilots, srcRow, Plts.Junior);
-                shtFlyingOrder.Cells[rowIdx, FO.Master].Value = GetCellText(shtPilots, srcRow, Plts.Master);
-
-                rowIdx++;
-                index++;
-            }
-
-            for (; rowIdx < 1000; rowIdx++)
-            {
-                if (shtFlyingOrder.Cells[rowIdx, FO.PilotID].Value == null) break;
-                for (int col = FO.PilotID; col <= FO.Master; col++)
-                    shtFlyingOrder.Cells[rowIdx, col].Clear();
-            }
-        }
-        private void UpdateFlyingOrderAfterKO(List<string> pilotIDs, bool sortByScoreDescending)
+        private Task UpdateFlyingOrderAfterKO(List<string> pilotIDs, bool reverseOrder)
         {
             int scoreColumn = IS.Score;
-            var pilotData = new List<(int pilotNo, double score, string name, string team, string nation, string gender, string junior, string master)>();
+            int maxCmToTrack = 15;
+            const int StartRow = 3;
 
-            // ✅ Gather pilot info
-            for (int r = 3; shtIndStand?.Cells[r, IS.PilotID]?.Value != null; r++)
+            var pilotData = new List<(int pilotNo, double score, string name, string team,
+                                      string nation, string gender, string junior, string master,
+                                      int[] cmCounts)>();
+
+            // --- Gather pilot data from Individual Standings ---
+            for (int r = StartRow; shtIndStand?.Cells[r, IS.PilotID]?.Value != null; r++)
             {
-                string idText = GetCellText(shtIndStand, r, IS.PilotID);
-                if (string.IsNullOrWhiteSpace(idText)) continue;
-                if (!pilotIDs.Contains(idText)) continue;
+                string? idText = GetCellText(shtIndStand, r, IS.PilotID)?.Trim();
+                if (string.IsNullOrWhiteSpace(idText) || !pilotIDs.Contains(idText))
+                    continue;
 
-                // ✅ Parse pilot ID as integer
                 int pilotNo = int.TryParse(idText, out int parsed) ? parsed : -1;
-
-                double score = double.TryParse(shtIndStand.Cells[r, scoreColumn]?.Value?.ToString(), out double s) ? s : double.MaxValue;
+                double score = double.TryParse(shtIndStand.Cells[r, scoreColumn]?.Value?.ToString(), out double s)
+                               ? s : double.MaxValue;
 
                 string name = GetCellText(shtIndStand, r, IS.Name);
                 string team = GetCellText(shtIndStand, r, IS.Team);
                 string nation = GetCellText(shtIndStand, r, ISFormat.Nation);
-                //string teamPos = GetCellText(shtIndStand, r, IS.TeamPos);
                 string gender = GetCellText(shtIndStand, r, ISFormat.Gender);
                 string junior = GetCellText(shtIndStand, r, ISFormat.Junior);
                 string master = GetCellText(shtIndStand, r, ISFormat.Master);
 
-                pilotData.Add((pilotNo, score, name, team, nation, gender, junior, master));
+                int[] counts = new int[maxCmToTrack + 1];
+                foreach (int col in IS.Rounds)
+                {
+                    string val = shtIndStand.Cells[r, col]?.Value?.ToString() ?? "";
+                    if (int.TryParse(val, out int cm) && cm >= 0 && cm <= maxCmToTrack)
+                        counts[cm]++;
+                }
+
+                pilotData.Add((pilotNo, score, name, team, nation, gender, junior, master, counts));
             }
 
-            // ✅ Sort
-            pilotData = sortByScoreDescending
-                ? pilotData.OrderByDescending(p => p.score).ToList()
-                : pilotData.OrderBy(p => p.score).ToList();
+            if (pilotData.Count == 0)
+                return Task.CompletedTask;
 
-            // ✅ Write to FlyingOrder sheet
-            int row = 3;
-            foreach (var p in pilotData)
+            // --- Sort pilots: score first, then tie-breaks correctly ---
+            IOrderedEnumerable<(int pilotNo, double score, string name, string team,
+                                string nation, string gender, string junior, string master,
+                                int[] cmCounts)> ordered;
+
+            int maxIndex = pilotData.Max(p => p.cmCounts.Length) - 1;
+
+            // For testing if needed:
+            // reverseOrder = true;
+
+            if (reverseOrder)
             {
-                shtFlyingOrder.Cells[row, FO.PilotID].Value = p.pilotNo;  // 👈 Now numeric
-                shtFlyingOrder.Cells[row, FO.Name].Value = p.name;
-                shtFlyingOrder.Cells[row, FO.Team].Value = p.team;
-                shtFlyingOrder.Cells[row, FO.Nation].Value = p.nation;
-                //shtFlyingOrder.Cells[row, FO.Position].Value = p.teamPos;
-                shtFlyingOrder.Cells[row, FO.Gender].Value = p.gender;
-                shtFlyingOrder.Cells[row, FO.Junior].Value = p.junior;
-                shtFlyingOrder.Cells[row, FO.Master].Value = p.master;
-                shtFlyingOrder.Cells[row, FO.Score].Value = p.score;
+                // ✅ Reverse order → lowest score first
+                // Within equal scores → worse pilots (more 0s, 1s, 2s) fly earlier
+                ordered = pilotData.OrderBy(p => p.score);
+
+                for (int cm = 0; cm <= maxIndex; cm++)
+                {
+                    int i = cm;
+                    ordered = ordered.ThenByDescending(p => i < p.cmCounts.Length ? p.cmCounts[i] : 0);
+                }
+            }
+            else
+            {
+                // ✅ Normal order → highest score first
+                // Within equal scores → better pilots (more 0s, fewer 1s, etc.) fly earlier
+                ordered = pilotData.OrderByDescending(p => p.score);
+
+                for (int cm = 0; cm <= maxIndex; cm++)
+                {
+                    int i = cm;
+                    ordered = ordered.ThenBy(p => i < p.cmCounts.Length ? p.cmCounts[i] : 0);
+                }
+            }
+
+            var sorted = ordered.ToList();
+
+            // --- Write heading so you know the mode ---
+            shtFlyingOrder.Cells[1, 1].Value =
+                reverseOrder ? "KNOCKOUT (Reverse Order)" : "NORMAL FLYING ORDER";
+
+            // --- Write sorted data to sheet ---
+            int row = StartRow;
+            foreach (var (pilotNo, score, name, team, nation, gender, junior, master, cmCounts) in sorted)
+            {
+                shtFlyingOrder.Cells[row, FO.PilotID].Value = pilotNo;
+                shtFlyingOrder.Cells[row, FO.Name].Value = name;
+                shtFlyingOrder.Cells[row, FO.Team].Value = team;
+                shtFlyingOrder.Cells[row, FO.Nation].Value = nation;
+                shtFlyingOrder.Cells[row, FO.Gender].Value = gender;
+                shtFlyingOrder.Cells[row, FO.Junior].Value = junior;
+                shtFlyingOrder.Cells[row, FO.Master].Value = master;
+                shtFlyingOrder.Cells[row, FO.Score].Value = score;
+                shtFlyingOrder.Cells[row, FO.Score].Style.Numberformat.Format = "0.00";
+
+                for (int cm = 0; cm <= maxIndex; cm++)
+                {
+                    int col = FO.Score + 1 + cm;
+                    shtFlyingOrder.Cells[row, col].Value =
+                        cm < cmCounts.Length ? cmCounts[cm] : 0;
+                }
+
                 row++;
             }
 
-            // ✅ Clear remaining rows
+            // --- Clear leftovers below last pilot ---
             while (shtFlyingOrder.Cells[row, FO.PilotID]?.Value != null)
             {
-                shtFlyingOrder.Cells[row, FO.PilotID].Value = null;
-                shtFlyingOrder.Cells[row, FO.Name].Value = null;
-                shtFlyingOrder.Cells[row, FO.Team].Value = null;
-                shtFlyingOrder.Cells[row, FO.Nation].Value = null;
-                //shtFlyingOrder.Cells[row, FO.Position].Value = null;
-                shtFlyingOrder.Cells[row, FO.Gender].Value = null;
-                shtFlyingOrder.Cells[row, FO.Junior].Value = null;
-                shtFlyingOrder.Cells[row, FO.Master].Value = null;
-                shtFlyingOrder.Cells[row, FO.Score].Value = null;
+                for (int c = FO.PilotID; c <= FO.Score + maxIndex + 1; c++)
+                    shtFlyingOrder.Cells[row, c].Value = null;
                 row++;
             }
+
+            return Task.CompletedTask;
         }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -542,7 +563,7 @@ namespace myFirst
                 .Select(t => t.Key)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
         }
-        public List<string> GetTopNPilotIDs(
+        public static List<string> GetTopNPilotIDs(
     IStandingFormat format,
     ExcelWorksheet sheet,
     int count,
@@ -565,11 +586,10 @@ namespace myFirst
                 }
             }
 
-            return scored
+            return [.. scored
                 .OrderBy(p => p.Score)
                 .Take(count)
-                .Select(p => p.ID)
-                .ToList();
+                .Select(p => p.ID)];
         }
 
 
@@ -625,7 +645,7 @@ namespace myFirst
                 }
             }
         }
-        private List<string> GetPilotIDsFromTop6TeamsOnly(ExcelWorksheet pilotSheet, HashSet<string> topTeams, List<string> alreadyQualified)
+        private static List<string> GetPilotIDsFromTop6TeamsOnly(ExcelWorksheet pilotSheet, HashSet<string> topTeams, List<string> alreadyQualified)
         {
             var ids = new List<string>();
 
@@ -720,7 +740,7 @@ namespace myFirst
                 rowIndex++;
             }
         }
-        private void SortTeamSheetByScoreWithTieBreakers(
+        private static void SortTeamSheetByScoreWithTieBreakers(
     ExcelWorksheet sheet,
     TSFormat format,
     int currentRoundIndex)
@@ -750,14 +770,13 @@ namespace myFirst
             }
 
             // 2️⃣ Sort only active teams ASCENDING (lower score is better ✅)
-            activeRows = activeRows
+            activeRows = [.. activeRows
                 .OrderBy(r =>
                 {
                     double.TryParse(r[format.Score - 1]?.ToString(), out var score);
                     return score;
                 })
-                .ThenBy(r => r[format.Team - 1]?.ToString()) // tie-breaker: alphabetical by team name
-                .ToList();
+                .ThenBy(r => r[format.Team - 1]?.ToString())];
 
             // 3️⃣ Combine: active first, DNQ teams below them
             var finalRows = activeRows.Concat(dnqRows).ToList();
@@ -841,107 +860,82 @@ namespace myFirst
         }
 
 
-        private void SortCategorySheetByScoreWithTieBreakers(
+        private static void SortCategorySheetByScoreWithTieBreakers(
     ExcelWorksheet sheet,
     IStandingFormat format,
     int currentRoundIndex)
         {
+            if (sheet == null) return;
+
             int startRow = 3;
             int endRow = sheet.Dimension.End.Row;
             int lastCol = sheet.Dimension.End.Column;
             int previousRoundCol = format.Rounds[currentRoundIndex - 2];
+            int maxCmToTrack = 15; // Adjust if larger scores possible
 
-            var activeRows = new List<List<object>>();
+            var activeRows = new List<(List<object> rowData, double score, int[] cmCounts)>();
             var dnqRows = new List<List<object>>();
 
-            // 1️⃣ Split active vs DNQ rows
+            // 1️⃣ Split active vs DNQ rows and precompute tie-break data
             for (int row = startRow; row <= endRow; row++)
             {
                 var rowData = new List<object>();
                 for (int col = 1; col <= lastCol; col++)
                     rowData.Add(sheet.Cells[row, col].Value);
 
-                var dnqValue = sheet.Cells[row, previousRoundCol].Text?.Trim().ToUpper();
+                string dnqValue = sheet.Cells[row, previousRoundCol].Text?.Trim().ToUpper() ?? "";
                 if (dnqValue == "DNQ")
+                {
                     dnqRows.Add(rowData);
-                else
-                    activeRows.Add(rowData);
+                    continue;
+                }
+
+                // total (cumulative) score
+                double.TryParse(sheet.Cells[row, format.Score]?.Value?.ToString(), out double score);
+
+                // Count 0 cm, 1 cm, 2 cm … occurrences from rounds
+                int[] cmCounts = new int[maxCmToTrack + 1];
+                foreach (int colIndex in format.Rounds)
+                {
+                    string val = sheet.Cells[row, colIndex]?.Value?.ToString() ?? "";
+                    if (int.TryParse(val, out int cm) && cm >= 0 && cm <= maxCmToTrack)
+                        cmCounts[cm]++;
+                }
+
+                activeRows.Add((rowData, score, cmCounts));
             }
 
-            // 2️⃣ Sort only active rows (ascending = lower score is better ✅)
-            activeRows = activeRows
-                .OrderBy(r =>
-                {
-                    double.TryParse(r[format.Score - 1]?.ToString(), out var score);
-                    return score;
-                })
-                .ThenBy(r => r[format.Name - 1]?.ToString()) // optional tiebreak
-                .ToList();
+            // 2️⃣ Sort active rows: lowest score first, then tie-break counts
+            activeRows = [.. activeRows
+                .OrderBy(p => p.score)
+                .ThenByDescending(p => p.cmCounts[0])
+                .ThenByDescending(p => p.cmCounts[1])
+                .ThenByDescending(p => p.cmCounts[2])
+                .ThenByDescending(p => p.cmCounts[3])
+                .ThenByDescending(p => p.cmCounts[4])
+                .ThenByDescending(p => p.cmCounts[5])
+                .ThenByDescending(p => p.cmCounts[6])
+                .ThenByDescending(p => p.cmCounts[7])
+                .ThenByDescending(p => p.cmCounts[8])
+                .ThenByDescending(p => p.cmCounts[9])];
 
-            // 3️⃣ Combine active first, DNQ below
-            var finalRows = activeRows.Concat(dnqRows).ToList();
+            // 3️⃣ Combine active first, DNQ rows below
+            var finalRows = activeRows.Select(a => a.rowData).Concat(dnqRows).ToList();
 
-            // 4️⃣ Write combined list back
+            // 4️⃣ Write combined data back
             int writeRow = startRow;
             foreach (var rowData in finalRows)
             {
                 for (int col = 1; col <= lastCol; col++)
-                {
                     sheet.Cells[writeRow, col].Value = rowData[col - 1];
-                }
+                sheet.Cells[writeRow, format.Rank].Value = writeRow - 2; // refresh rank numbers
                 writeRow++;
             }
 
-            // 5️⃣ Clear any leftover rows (optional)
+            // 5️⃣ Clear any leftover rows
             for (int row = writeRow; row <= endRow; row++)
-            {
                 for (int col = 1; col <= lastCol; col++)
-                {
                     sheet.Cells[row, col].Clear();
-                }
-            }
-        }
-
-
-
-
-
-        private List<int> CountPilotPrecisionScores(ExcelWorksheet sheet, IStandingFormat format, int pilotRow, int maxPrecision)
-        {
-            var counts = Enumerable.Repeat(0, maxPrecision + 1).ToList();
-
-            for (int c = format.Score + 1; c <= sheet.Dimension.End.Column; c++)
-            {
-                if (int.TryParse(GetCellText(sheet, pilotRow, c), out int val))
-                {
-                    if (val >= 0 && val <= maxPrecision)
-                        counts[val]++;
-                }
-            }
-
-            return counts;
-        }
-        private class CompositeComparer : IComparer<(List<object?> Data, double? Score, List<int> PrecisionCounts)>
-        {
-            private readonly StepwisePrecisionComparer _precisionComparer = new StepwisePrecisionComparer();
-
-            public int Compare(
-                (List<object?> Data, double? Score, List<int> PrecisionCounts) x,
-                (List<object?> Data, double? Score, List<int> PrecisionCounts) y)
-            {
-                int scoreCmp = Nullable.Compare(x.Score, y.Score);
-                if (scoreCmp != 0)
-                    return scoreCmp;
-
-                return _precisionComparer.Compare(x.PrecisionCounts, y.PrecisionCounts);
-            }
-        }
-
-        public class PilotRow
-        {
-            public int Pilot { get; set; }
-            public double? Score { get; set; }
-            public List<int> PrecisionCounts { get; set; } = new List<int>();
         }
 
         private static string GetCellText(ExcelWorksheet sheet, int row, int col) =>

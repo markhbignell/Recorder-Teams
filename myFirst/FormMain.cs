@@ -3730,7 +3730,7 @@ namespace myFirst
 
             var processor = new KnockoutProcessor(
                 shtIndStand, shtFStanding, shtJStanding,
-                shtMStanding,              // ✅ Fixed: Master standing in correct position
+                shtMStanding,              // ✅ Master standing in correct position
                 shtTeamStanding,
                 shtFlyingOrder,
                 shtPilots,
@@ -3748,14 +3748,16 @@ namespace myFirst
                 11 or 12 => (int)SpnCut3.Value,
                 _ => 0
             };
-            var result = processor.ApplyKnockout(cutoff, round, _settings.CutoffFirstKO);
-            //var result = processor.ApplyKnockout(cutoff, round);
+
+            // ✅ Await the async knockout method
+            var result = await processor.ApplyKnockout(cutoff, round, _settings.CutoffFirstKO, ChkFOR.Checked);
 
             string icon = result.Success ? "✔" : "⚠";
             System.Drawing.Color color = result.Success ? System.Drawing.Color.SeaGreen : System.Drawing.Color.Firebrick;
 
             await ToastManager.Show(this, result.Message, 3000, iconText: icon);
         }
+
 
 
 
