@@ -15,6 +15,7 @@ namespace myFirst
     ExcelWorksheet shtTeamStanding,
     ExcelWorksheet shtFlyingOrder,
     ExcelWorksheet shtPilots,
+    ExcelWorksheet shtIndividualRaw,
     ExcelWorksheet shtCountry)
     {
         private readonly ExcelWorksheet shtIndStand = shtIndStand;
@@ -24,6 +25,7 @@ namespace myFirst
         private readonly ExcelWorksheet shtTeamStanding = shtTeamStanding;
         private readonly ExcelWorksheet shtFlyingOrder = shtFlyingOrder;
         private readonly ExcelWorksheet shtPilots = shtPilots;
+        private readonly ExcelWorksheet shtIndividualRaw = shtIndividualRaw;
         private readonly ExcelWorksheet shtCountry = shtCountry;
 
         private static readonly ISFormat IS = new();
@@ -79,6 +81,12 @@ namespace myFirst
                 SortCategorySheetByScoreWithTieBreakers(shtJStanding, JS, round);
                 SortCategorySheetByScoreWithTieBreakers(shtMStanding, MS, round);
                 SortTeamSheetByScoreWithTieBreakers(shtTeamStanding, TS, round);
+
+                //UpdateAllCategoryRanks();
+                WriteRanksToCategoryStanding(shtIndStand, IS);
+                WriteRanksToCategoryStanding(shtFStanding, FS);
+                WriteRanksToCategoryStanding(shtJStanding, JS);
+                WriteRanksToCategoryStanding(shtMStanding, MS);
 
                 // ✅ Get qualification results
                 var topTeams = this.GetTop6Teams();
@@ -238,8 +246,15 @@ namespace myFirst
             {
                 // First knockout: compute fresh Top N for each category
                 var processor = new KnockoutProcessor(
-                    input.ShtIndStand!, input.ShtFStanding, input.ShtJStanding,
-                    input.ShtMStanding, input.ShtTeamStanding, null!, input.ShtPilots, null!
+                    input.ShtIndStand!,
+                    input.ShtFStanding,
+                    input.ShtJStanding,
+                    input.ShtMStanding,
+                    input.ShtTeamStanding,
+                    null!,              // shtFlyingOrder not needed here
+                    input.ShtPilots,
+                    input.ShtIndividualRaw!,
+                    null!               // shtCountry not needed here
                 );
 
                 result.Female = GetTopNPilotIDs(input.FS, input.ShtFStanding, input.CategoryCount);
@@ -481,7 +496,7 @@ namespace myFirst
                 shtFlyingOrder.Cells[row, FO.Junior].Value = junior;
                 shtFlyingOrder.Cells[row, FO.Master].Value = master;
                 shtFlyingOrder.Cells[row, FO.Score].Value = score;
-                shtFlyingOrder.Cells[row, FO.Score].Style.Numberformat.Format = "0.00";
+                shtFlyingOrder.Cells[row, FO.Score].Style.Numberformat.Format = "0";
 
                 for (int cm = 0; cm <= maxIndex; cm++)
                 {
@@ -937,11 +952,195 @@ namespace myFirst
                 for (int col = 1; col <= lastCol; col++)
                     sheet.Cells[row, col].Clear();
         }
+        // === Tie-break comparison logic (same as used in UpdateFlyingOrderAfterKO) ===
+        public static class PilotTieBreaker
+        {
+            /// <summary>
+            /// Compare two pilots: lowest total score wins, then by 0s, 1s, 2s, etc.
+            /// </summary>
+            public static int Compare((double Score, int[] Rounds) a, (double Score, int[] Rounds) b)
+            {
+                int cmp = a.Score.CompareTo(b.Score); // lower = better
+                if (cmp != 0) return cmp;
+
+                for (int val = 0; val <= 15; val++)
+                {
+                    int countA = a.Rounds.Count(x => x == val);
+                    int countB = b.Rounds.Count(x => x == val);
+                    if (countA != countB)
+                        return -countA.CompareTo(countB); // more 0s → better
+                }
+                return 0;
+            }
+        }
+
+
+        // === Rank + order update logic for any standings sheet ===
+        private static void WriteRanksToCategoryStanding(ExcelWorksheet sheet, IStandingFormat format)
+        {
+            if (sheet == null) return;
+
+            int startRow = 3;
+            int currentRank = 1;
+            int pilotsAtCurrentRank = 0;
+            double? lastScore = null;
+
+            // Loop over each pilot row
+            for (int r = startRow; sheet.Cells[r, format.PilotID].Value != null; r++)
+            {
+                string rankText = sheet.Cells[r, format.Rank]?.Value?.ToString()?.Trim() ?? "";
+                bool isDNQ = rankText.Equals("DNQ", StringComparison.OrdinalIgnoreCase);
+
+                string scoreText = sheet.Cells[r, format.Score]?.Value?.ToString()?.Trim() ?? "";
+                double score = double.TryParse(scoreText, out var s) ? s : double.MaxValue;
+
+                // ✅ Skip DNQs (keep previous rank)
+                if (isDNQ)
+                    continue;
+
+                if (lastScore == null)
+                {
+                    // First pilot
+                    sheet.Cells[r, format.Rank].Value = currentRank;
+                    pilotsAtCurrentRank = 1;
+                }
+                else if (Math.Abs(score - lastScore.Value) < 0.0001)
+                {
+                    // Same score -> same rank
+                    sheet.Cells[r, format.Rank].Value = currentRank;
+                    pilotsAtCurrentRank++;
+                }
+                else
+                {
+                    // Different score -> next competition rank
+                    currentRank += pilotsAtCurrentRank;
+                    sheet.Cells[r, format.Rank].Value = currentRank;
+                    pilotsAtCurrentRank = 1;
+                }
+
+                lastScore = score;
+            }
+        }
+
+
+
+
+
+
+
+        private void WriteRanksToTeamStanding(
+    ExcelWorksheet shtTeamStanding,
+    TSFormat TS,
+    ExcelWorksheet shtIndRaw,
+    ISFormat IS)
+        {
+            var teams = new List<(int Row, string TeamName, double TotalScore, Dictionary<int, int> RoundCounts)>();
+
+            // ✅ Build list of teams from Team Standing sheet
+            for (int r = 3; shtTeamStanding.Cells[r, TS.Team]?.Value != null; r++)
+            {
+                string teamName = shtTeamStanding.Cells[r, TS.Team].Value?.ToString()?.Trim() ?? "";
+                if (string.IsNullOrWhiteSpace(teamName)) continue;
+
+                double.TryParse(shtTeamStanding.Cells[r, TS.Score].Value?.ToString(), out double teamScore);
+
+                // ✅ Aggregate all pilot round scores for this team (using IndividualRaw)
+                var counts = new Dictionary<int, int>();
+
+                for (int pr = 3; shtIndRaw.Cells[pr, IS.Team]?.Value != null; pr++)
+                {
+                    string pilotTeam = shtIndRaw.Cells[pr, IS.Team].Value?.ToString()?.Trim() ?? "";
+                    if (!string.Equals(pilotTeam, teamName, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    // Count 0s, 1s, 2s... for each round
+                    foreach (var col in IS.Rounds)
+                    {
+                        if (int.TryParse(shtIndRaw.Cells[pr, col].Value?.ToString(), out int val))
+                        {
+                            if (!counts.ContainsKey(val))
+                                counts[val] = 0;
+                            counts[val]++;
+                        }
+                    }
+                }
+
+                teams.Add((r, teamName, teamScore, counts));
+            }
+
+            // ✅ Sort visually by tie-break rules
+            teams.Sort((a, b) => TeamTieBreaker.Compare(
+                (a.TotalScore, a.RoundCounts),
+                (b.TotalScore, b.RoundCounts)));
+
+            // ✅ Assign rank numbers: same total score → same rank
+            int currentRank = 1;
+            for (int i = 0; i < teams.Count; i++)
+            {
+                if (i > 0 && Math.Abs(teams[i].TotalScore - teams[i - 1].TotalScore) > 0.0001)
+                    currentRank = i + 1;
+
+                shtTeamStanding.Cells[teams[i].Row, TS.Rank].Value = currentRank;
+            }
+        }
+
+
+        
+
+        
 
         private static string GetCellText(ExcelWorksheet sheet, int row, int col) =>
             sheet?.Cells[row, col]?.Value?.ToString()?.Trim() ?? "";
 
-        
+        public static class TeamTieBreaker
+        {
+            /// <summary>
+            /// Compare two teams by total score (ascending), then by aggregated counts of 0s,1s,2s...
+            /// </summary>
+            public static int Compare(
+                (double Score, Dictionary<int, int> RoundCounts) a,
+                (double Score, Dictionary<int, int> RoundCounts) b)
+            {
+                int cmp = a.Score.CompareTo(b.Score); // lower = better
+                if (cmp != 0) return cmp;
+
+                for (int val = 0; val <= 15; val++)
+                {
+                    a.RoundCounts.TryGetValue(val, out int countA);
+                    b.RoundCounts.TryGetValue(val, out int countB);
+
+                    if (countA != countB)
+                        return -countA.CompareTo(countB); // more 0s → better
+                }
+
+                return 0;
+            }
+        }
+
+        private class RoundTieBreakerComparer : IComparer<int[]>
+        {
+            public int Compare(int[]? a, int[]? b)
+            {
+                if (a == null || b == null)
+                    return 0;
+
+                // Compare counts of 0s, 1s, 2s, etc.
+                for (int v = 0; v <= 999; v++)
+                {
+                    int countA = a.Count(x => x == v);
+                    int countB = b.Count(x => x == v);
+                    if (countA != countB)
+                        return -countA.CompareTo(countB); // more low scores → better
+                }
+
+                return 0;
+            }
+        }
+
+
+
+
+
     }
-    
+
 }

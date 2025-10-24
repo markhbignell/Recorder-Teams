@@ -1804,6 +1804,7 @@ namespace myFirst
                                                         shtTeamStanding!,           // ✅ Team
                                                         shtFlyingOrder!,            // ✅ Order
                                                         shtPilots!,                 // ✅ Pilots
+                                                        shtIndividualRaw!,
                                                         shtCountry!);               // ✅ Country
 
 
@@ -3722,7 +3723,7 @@ namespace myFirst
         {
             if (shtIndStand == null || shtFStanding == null || shtJStanding == null ||
                 shtMStanding == null || shtTeamStanding == null || shtFlyingOrder == null ||
-                shtPilots == null || shtCountry == null)
+                shtPilots == null || shtIndividualRaw == null || shtCountry == null)
             {
                 _ = ToastManager.Show(this, "One or more sheets are not loaded.", 3000, "⚠");
                 return;
@@ -3734,6 +3735,7 @@ namespace myFirst
                 shtTeamStanding,
                 shtFlyingOrder,
                 shtPilots,
+                shtIndividualRaw,
                 shtCountry)
             {
                 SaveWorkbookHook = SaveWorkbook,
@@ -3768,7 +3770,7 @@ namespace myFirst
         {
             var processor = new KnockoutProcessor(
     shtIndStand!, shtFStanding!, shtJStanding!,
-    shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtCountry!,
+    shtTeamStanding!, shtFlyingOrder!, shtPilots!, shtIndividualRaw!, shtCountry!,
     shtMStanding!);
 
             var teamNameMap = processor.LoadTeamNameMap();

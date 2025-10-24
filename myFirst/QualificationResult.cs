@@ -25,23 +25,25 @@ namespace myFirst
     }
     public class KnockoutInputs
     {
-        public ExcelWorksheet ShtIndStand { get; set; } = default!;
-        public ExcelWorksheet ShtFStanding { get; set; } = default!;
-        public ExcelWorksheet ShtJStanding { get; set; } = default!;
-        public ExcelWorksheet ShtMStanding { get; set; } = default!;
-        public ExcelWorksheet ShtPilots { get; set; } = default!;
-        public ExcelWorksheet ShtTeamStanding { get; set; } = default!;
+        public ExcelWorksheet ShtIndStand { get; set; } = null!;
+        public ExcelWorksheet ShtFStanding { get; set; } = null!;
+        public ExcelWorksheet ShtJStanding { get; set; } = null!;
+        public ExcelWorksheet ShtMStanding { get; set; } = null!;
+        public ExcelWorksheet ShtTeamStanding { get; set; } = null!;
+        public ExcelWorksheet ShtPilots { get; set; } = null!;
+        public ExcelWorksheet ShtIndividualRaw { get; set; } = null!;
+        public ExcelWorksheet ShtCountry { get; set; } = null!;
 
-        public IStandingFormat IS { get; set; } = default!;
-        public IStandingFormat FS { get; set; } = default!;
-        public IStandingFormat JS { get; set; } = default!;
-        public IStandingFormat MS { get; set; } = default!;
+        public ISFormat IS { get; set; } = null!;
+        public FSFormat FS { get; set; } = null!;
+        public JSFormat JS { get; set; } = null!;
+        public MSFormat MS { get; set; } = null!;
+        public PFormat Plts { get; set; } = null!;
+        public TSFormat TS { get; set; } = null!;
 
-        public PFormat Plts { get; set; } = default!;
-        public TSFormat TS { get; set; } = default!;
-
-        public int TopCount { get; set; } = 40;
-        public int CategoryCount { get; set; } = 6;
+        public int TopCount { get; set; }
+        public int CategoryCount { get; set; }
         public int FirstKnockoutRound { get; set; }
     }
+
 }
