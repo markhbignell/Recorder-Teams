@@ -130,33 +130,62 @@ namespace myFirst
 
 
         /// <summary>
-        /// Applies DNQ markings for a category sheet (Individual, Female, Junior, Master) 
-        /// based on the current knockout round and qualification results.
+        /// Applies DNQ (Did Not Qualify) markings for a category sheet
+        /// (Individual, Female, Junior, Master) once knockout rounds have begun.
+        /// Before the first knockout round, no DNQs are applied.
         /// </summary>
         private static void ApplyCategoryDNQ(
-    ExcelWorksheet sheet,
-    IStandingFormat format,
-    IEnumerable<string> qualifiedSet,
-    int round,
-    int firstKnockoutRound)
+            ExcelWorksheet sheet,
+            IStandingFormat format,
+            IEnumerable<string> qualifiedSet,
+            int round,
+            int firstKnockoutRound)
         {
-            var qualifiedHashSet = qualifiedSet.ToHashSet();
+            // 🛡 Skip DNQ logic entirely until knockout begins
+            if (round < firstKnockoutRound)
+                return;
 
+            var qualifiedHashSet = qualifiedSet.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            // ✅ If this is the *first* knockout round:
             if (round == firstKnockoutRound)
             {
+                // Get all pilot IDs from the sheet
                 var allIDs = GetAllPilotIDs(sheet, format);
-                var unqualified = allIDs.Except(qualifiedHashSet, StringComparer.OrdinalIgnoreCase).ToHashSet();
+
+                // Determine who did *not* qualify
+                var unqualified = allIDs
+                    .Except(qualifiedHashSet, StringComparer.OrdinalIgnoreCase)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                // Apply DNQ markings
                 ApplyDNQToSheet_FromDNQSet(sheet, unqualified, format, round);
+                return;
             }
-            else
+
+            // ✅ For knockout rounds *after* the first one:
             {
                 var allIDs = GetAllPilotIDs(sheet, format);
-                var previouslyDNQ = GetPreviouslyDNQdPilotIDs(sheet, format, round-1);
-                var newlyDNQ = allIDs.Except(qualifiedHashSet, StringComparer.OrdinalIgnoreCase);
-                var totalDNQ = previouslyDNQ.Union(newlyDNQ, StringComparer.OrdinalIgnoreCase).ToHashSet();
+
+                // Get anyone previously DNQ’d up to previous round
+                var previouslyDNQ = round > firstKnockoutRound
+                    ? GetPreviouslyDNQdPilotIDs(sheet, format, round - 1)
+                    : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                // Find new DNQs this round
+                var newlyDNQ = allIDs
+                    .Except(qualifiedHashSet, StringComparer.OrdinalIgnoreCase);
+
+                // Union previously + newly DNQ’d pilots
+                var totalDNQ = previouslyDNQ
+                    .Union(newlyDNQ, StringComparer.OrdinalIgnoreCase)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                // Apply the DNQ markings
                 ApplyDNQToSheet_FromDNQSet(sheet, totalDNQ, format, round);
             }
         }
+
 
 
         private static void ApplyDNQToSheet_FromDNQSet(
@@ -165,7 +194,21 @@ namespace myFirst
      IStandingFormat format,
      int round)
         {
-            int roundCol = format.Rounds[round - 1]; // safer than format.Score + round
+            int roundCol;
+
+            // 🛡 Safely clamp to valid range
+            if (round - 1 < 0)
+            {
+                roundCol = format.Rounds[0];  // use first round’s column
+            }
+            else if (round - 1 >= format.Rounds.Count)
+            {
+                roundCol = format.Rounds.Last();  // use last round’s column
+            }
+            else
+            {
+                roundCol = format.Rounds[round - 1];
+            }
 
             for (int r = 3; sheet?.Cells[r, format.PilotID]?.Value != null; r++)
             {
@@ -191,20 +234,35 @@ namespace myFirst
             }
             return all;
         }
+        /// <summary>
+        /// Determines which pilots qualify for the next knockout round,
+        /// or returns all active pilots before knockout begins.
+        /// </summary>
         private static QualificationResult GetQualifiedPilotIDs(
-    KnockoutInputs input,
-    HashSet<string> topTeams,
-    int knockoutRound)
+            KnockoutInputs input,
+            HashSet<string> topTeams,
+            int knockoutRound)
         {
             var result = new QualificationResult();
 
-            // ✅ 1. Collect only pilots previously DNQ’d in INDIVIDUAL from the previous round
+            // 🛡 Skip knockout logic until the knockout phase begins
+            if (knockoutRound < input.FirstKnockoutRound)
+            {
+                // Before knockout: everyone is still active
+                result.Overall = GetAllPilotIDs(input.ShtIndStand!, input.IS);
+                result.Female = GetAllPilotIDs(input.ShtFStanding!, input.FS);
+                result.Junior = GetAllPilotIDs(input.ShtJStanding!, input.JS);
+                result.Master = GetAllPilotIDs(input.ShtMStanding!, input.MS);
+                return result;
+            }
+
+            // ✅ Otherwise, we are in knockout mode
             int previousRound = Math.Max(knockoutRound - 1, input.FirstKnockoutRound);
             var previouslyDNQ = GetPreviouslyDNQdPilotIDs(input.ShtIndStand!, input.IS, previousRound);
 
-            // ✅ 2. Build list of all eligible pilots from IndividualStanding (skip those DNQ before)
+            // Build list of eligible pilots
             var scored = new List<(string id, double score)>();
-            int scoreColumn = input.IS.Score; // <-- total/cumulative score column
+            int scoreColumn = input.IS.Score;
 
             for (int r = 3; input.ShtIndStand?.Cells[r, input.IS.PilotID]?.Value != null; r++)
             {
@@ -216,54 +274,36 @@ namespace myFirst
                     scored.Add((id, score));
             }
 
-            // ✅ 3. Sort ascending (lower score = better)
+            // ✅ Sort ascending (lower = better)
             var sorted = scored.OrderBy(p => p.score).ToList();
 
-            // ✅ 4. Select top N with tie-aware cutoff
             if (sorted.Count == 0)
-            {
-                // No eligible pilots — shouldn't happen, but fail safely
                 return result;
-            }
 
             if (sorted.Count <= input.TopCount)
             {
-                // If fewer than cutoff remain, all qualify
+                // If fewer than cutoff remain, everyone qualifies
                 result.Overall.AddRange(sorted.Select(p => p.id));
             }
             else
             {
-                // Cutoff = score of Nth pilot
+                // Include everyone tied at or below cutoff score
                 double cutoffScore = sorted[input.TopCount - 1].score;
-
-                // ✅ Include everyone tied at or below cutoff
                 var qualified = sorted.TakeWhile(p => p.score <= cutoffScore).Select(p => p.id).ToList();
                 result.Overall.AddRange(qualified);
             }
 
-            // ✅ 5. Handle Female, Junior, Master categories independently
+            // ✅ Handle Female, Junior, Master categories
             if (knockoutRound == input.FirstKnockoutRound)
             {
-                // First knockout: compute fresh Top N for each category
-                var processor = new KnockoutProcessor(
-                    input.ShtIndStand!,
-                    input.ShtFStanding,
-                    input.ShtJStanding,
-                    input.ShtMStanding,
-                    input.ShtTeamStanding,
-                    null!,              // shtFlyingOrder not needed here
-                    input.ShtPilots,
-                    input.ShtIndividualRaw!,
-                    null!               // shtCountry not needed here
-                );
-
+                // First knockout round — compute fresh category lists
                 result.Female = GetTopNPilotIDs(input.FS, input.ShtFStanding, input.CategoryCount);
                 result.Junior = GetTopNPilotIDs(input.JS, input.ShtJStanding, input.CategoryCount);
                 result.Master = GetTopNPilotIDs(input.MS, input.ShtMStanding, input.CategoryCount);
             }
             else
             {
-                // Later rounds: read from sheets (which already froze DNQs)
+                // Later rounds — read existing DNQs and keep qualified ones
                 result.Female = GetQualifiedFromSheet(input.ShtFStanding, input.FS, knockoutRound);
                 result.Junior = GetQualifiedFromSheet(input.ShtJStanding, input.JS, knockoutRound);
                 result.Master = GetQualifiedFromSheet(input.ShtMStanding, input.MS, knockoutRound);
@@ -271,6 +311,7 @@ namespace myFirst
 
             return result;
         }
+
 
 
 
@@ -397,7 +438,34 @@ namespace myFirst
             return dnqSet;
         }
 
+        public void AutoRankAll(int round, int firstKnockoutRound)
+        {
+            int safeRound = Math.Max(round, 1);
+            //safeRound = Math.Min(safeRound, IS.Rounds.Length);  // 🛡 don't exceed last round
 
+            // Sort all category sheets
+            SortCategorySheetByScoreWithTieBreakers(shtIndStand, IS, safeRound);
+            SortCategorySheetByScoreWithTieBreakers(shtFStanding, FS, safeRound);
+            SortCategorySheetByScoreWithTieBreakers(shtJStanding, JS, safeRound);
+            SortCategorySheetByScoreWithTieBreakers(shtMStanding, MS, safeRound);
+            SortTeamSheetByScoreWithTieBreakers(shtTeamStanding, TS, safeRound);
+
+            // Write new ranks
+            WriteRanksToCategoryStanding(shtIndStand, IS);
+            WriteRanksToCategoryStanding(shtFStanding, FS);
+            WriteRanksToCategoryStanding(shtJStanding, JS);
+            WriteRanksToCategoryStanding(shtMStanding, MS);
+
+            // 🛡 DNQs only apply once knockout begins
+            if (round >= firstKnockoutRound)
+            {
+                var qualified = GetAllPilotIDs(shtIndStand, IS);
+                ApplyCategoryDNQ(shtIndStand, IS, qualified, round, firstKnockoutRound);
+                ApplyCategoryDNQ(shtFStanding, FS, qualified, round, firstKnockoutRound);
+                ApplyCategoryDNQ(shtJStanding, JS, qualified, round, firstKnockoutRound);
+                ApplyCategoryDNQ(shtMStanding, MS, qualified, round, firstKnockoutRound);
+            }
+        }
 
 
 
@@ -755,68 +823,90 @@ namespace myFirst
                 rowIndex++;
             }
         }
-        private static void SortTeamSheetByScoreWithTieBreakers(
+        public static void SortTeamSheetByScoreWithTieBreakers(
     ExcelWorksheet sheet,
     TSFormat format,
     int currentRoundIndex)
         {
+            if (sheet == null) return;
+
             int startRow = 3;
             int endRow = sheet.Dimension.End.Row;
             int lastCol = sheet.Dimension.End.Column;
 
-            // Determine previous knockout round column (e.g., round 8 if current is 9)
-            int previousRoundCol = format.Rounds[currentRoundIndex - 2];
+            // 🛡 Clamp the round index to valid range
+            int safeIndex = Math.Clamp(currentRoundIndex - 2, 0, format.Rounds.Count - 1);
+            int previousRoundCol = format.Rounds[safeIndex];
 
             var activeRows = new List<List<object>>();
             var dnqRows = new List<List<object>>();
 
-            // 1️⃣ Split teams into active and DNQ groups
-            for (int row = startRow; row <= endRow; row++)
+            // --- Collect all team rows ---
+            for (int r = startRow; r <= endRow; r++)
             {
-                var rowData = new List<object>();
-                for (int col = 1; col <= lastCol; col++)
-                    rowData.Add(sheet.Cells[row, col].Value);
+                string? teamName = sheet.Cells[r, format.Team]?.Value?.ToString();
+                if (string.IsNullOrWhiteSpace(teamName)) continue;
 
-                var dnqValue = sheet.Cells[row, previousRoundCol].Text?.Trim().ToUpper();
-                if (dnqValue == "DNQ")
-                    dnqRows.Add(rowData);
-                else
-                    activeRows.Add(rowData);
+                string val = sheet.Cells[r, previousRoundCol]?.Value?.ToString()?.Trim() ?? "";
+
+                // Skip DNQ teams
+                if (string.Equals(val, "DNQ", StringComparison.OrdinalIgnoreCase))
+                {
+                    dnqRows.Add(ReadRow(sheet, r, lastCol));
+                    continue;
+                }
+
+                // Parse team score (default to very large if invalid)
+                double score = double.TryParse(sheet.Cells[r, format.Score]?.Value?.ToString(), out double s)
+                    ? s
+                    : double.MaxValue;
+
+                var rowData = ReadRow(sheet, r, lastCol);
+                activeRows.Add(rowData);
             }
 
-            // 2️⃣ Sort only active teams ASCENDING (lower score is better ✅)
-            activeRows = [.. activeRows
-                .OrderBy(r =>
+            // --- Sort by score (ascending, lower = better) ---
+            var sorted = activeRows
+                .OrderBy(row =>
                 {
-                    double.TryParse(r[format.Score - 1]?.ToString(), out var score);
-                    return score;
+                    string val = row[format.Score - 1]?.ToString() ?? "";
+                    return double.TryParse(val, out double s) ? s : double.MaxValue;
                 })
-                .ThenBy(r => r[format.Team - 1]?.ToString())];
+                .ToList();
 
-            // 3️⃣ Combine: active first, DNQ teams below them
-            var finalRows = activeRows.Concat(dnqRows).ToList();
-
-            // 4️⃣ Write the combined list back to the sheet
+            // --- Write sorted rows back to sheet ---
             int writeRow = startRow;
-            foreach (var rowData in finalRows)
+            foreach (var rowData in sorted)
             {
-                for (int col = 1; col <= lastCol; col++)
-                {
-                    sheet.Cells[writeRow, col].Value = rowData[col - 1];
-                }
+                for (int c = 1; c <= lastCol; c++)
+                    sheet.Cells[writeRow, c].Value = rowData[c - 1];
                 writeRow++;
             }
 
-            // 5️⃣ Optional: clear leftover rows
-            for (int row = writeRow; row <= endRow; row++)
+            // --- Append DNQs at bottom ---
+            foreach (var rowData in dnqRows)
             {
-                for (int col = 1; col <= lastCol; col++)
-                {
-                    sheet.Cells[row, col].Clear();
-                }
+                for (int c = 1; c <= lastCol; c++)
+                    sheet.Cells[writeRow, c].Value = rowData[c - 1];
+                writeRow++;
+            }
+
+            // --- Clear leftover rows if any ---
+            for (int r = writeRow; r <= endRow; r++)
+            {
+                for (int c = 1; c <= lastCol; c++)
+                    sheet.Cells[r, c].Value = null;
             }
         }
 
+        // --- Shared helper ---
+        private static List<object> ReadRow(ExcelWorksheet sheet, int row, int lastCol)
+        {
+            var data = new List<object>(lastCol);
+            for (int c = 1; c <= lastCol; c++)
+                data.Add(sheet.Cells[row, c]?.Value);
+            return data;
+        }
 
 
         private List<int> CountTeamPrecisionScores(
@@ -875,7 +965,7 @@ namespace myFirst
         }
 
 
-        private static void SortCategorySheetByScoreWithTieBreakers(
+        public static void SortCategorySheetByScoreWithTieBreakers(
     ExcelWorksheet sheet,
     IStandingFormat format,
     int currentRoundIndex)
@@ -885,73 +975,87 @@ namespace myFirst
             int startRow = 3;
             int endRow = sheet.Dimension.End.Row;
             int lastCol = sheet.Dimension.End.Column;
-            int previousRoundCol = format.Rounds[currentRoundIndex - 2];
-            int maxCmToTrack = 15; // Adjust if larger scores possible
+
+            // 🛡 Safely clamp round index
+            // (format.Rounds is a List<int> of Excel column numbers)
+            int safeIndex = Math.Clamp(currentRoundIndex - 2, 0, format.Rounds.Count - 1);
+            int previousRoundCol = format.Rounds[safeIndex];
+
+            int maxCmToTrack = 15; // adjust if larger scores possible
 
             var activeRows = new List<(List<object> rowData, double score, int[] cmCounts)>();
             var dnqRows = new List<List<object>>();
 
-            // 1️⃣ Split active vs DNQ rows and precompute tie-break data
-            for (int row = startRow; row <= endRow; row++)
+            // --- Collect all rows ---
+            for (int r = startRow; r <= endRow; r++)
             {
-                var rowData = new List<object>();
-                for (int col = 1; col <= lastCol; col++)
-                    rowData.Add(sheet.Cells[row, col].Value);
+                var pilotId = sheet.Cells[r, format.PilotID]?.Value?.ToString();
+                if (string.IsNullOrWhiteSpace(pilotId)) continue;
 
-                string dnqValue = sheet.Cells[row, previousRoundCol].Text?.Trim().ToUpper() ?? "";
-                if (dnqValue == "DNQ")
+                // Skip DNQs or empty score rows
+                string val = sheet.Cells[r, previousRoundCol]?.Value?.ToString()?.Trim() ?? "";
+                if (string.Equals(val, "DNQ", StringComparison.OrdinalIgnoreCase))
                 {
-                    dnqRows.Add(rowData);
+                    dnqRows.Add(ReadRow(sheet, r, lastCol));
                     continue;
                 }
 
-                // total (cumulative) score
-                double.TryParse(sheet.Cells[row, format.Score]?.Value?.ToString(), out double score);
+                // Parse score
+                double score = double.TryParse(sheet.Cells[r, format.Score]?.Value?.ToString(), out double s) ? s : double.MaxValue;
 
-                // Count 0 cm, 1 cm, 2 cm … occurrences from rounds
+                // Count centimetres (tie-breaker data)
                 int[] cmCounts = new int[maxCmToTrack + 1];
-                foreach (int colIndex in format.Rounds)
+                foreach (int col in format.Rounds)
                 {
-                    string val = sheet.Cells[row, colIndex]?.Value?.ToString() ?? "";
-                    if (int.TryParse(val, out int cm) && cm >= 0 && cm <= maxCmToTrack)
+                    string cellVal = sheet.Cells[r, col]?.Value?.ToString() ?? "";
+                    if (int.TryParse(cellVal, out int cm) && cm >= 0 && cm <= maxCmToTrack)
                         cmCounts[cm]++;
                 }
 
+                var rowData = ReadRow(sheet, r, lastCol);
                 activeRows.Add((rowData, score, cmCounts));
             }
 
-            // 2️⃣ Sort active rows: lowest score first, then tie-break counts
-            activeRows = [.. activeRows
-                .OrderBy(p => p.score)
-                .ThenByDescending(p => p.cmCounts[0])
-                .ThenByDescending(p => p.cmCounts[1])
-                .ThenByDescending(p => p.cmCounts[2])
-                .ThenByDescending(p => p.cmCounts[3])
-                .ThenByDescending(p => p.cmCounts[4])
-                .ThenByDescending(p => p.cmCounts[5])
-                .ThenByDescending(p => p.cmCounts[6])
-                .ThenByDescending(p => p.cmCounts[7])
-                .ThenByDescending(p => p.cmCounts[8])
-                .ThenByDescending(p => p.cmCounts[9])];
+            // --- Sort by score, with tie-breakers ---
+            IOrderedEnumerable<(List<object> rowData, double score, int[] cmCounts)> ordered =
+                activeRows.OrderBy(p => p.score); // lower score = better
 
-            // 3️⃣ Combine active first, DNQ rows below
-            var finalRows = activeRows.Select(a => a.rowData).Concat(dnqRows).ToList();
-
-            // 4️⃣ Write combined data back
-            int writeRow = startRow;
-            foreach (var rowData in finalRows)
+            for (int cm = 0; cm <= maxCmToTrack; cm++)
             {
-                for (int col = 1; col <= lastCol; col++)
-                    sheet.Cells[writeRow, col].Value = rowData[col - 1];
-                sheet.Cells[writeRow, format.Rank].Value = writeRow - 2; // refresh rank numbers
+                int tieIndex = cm;
+                ordered = ordered.ThenBy(p => p.cmCounts[tieIndex]); // better tie-breaker = fewer counts
+            }
+
+            var sorted = ordered.ToList();
+
+            // --- Write sorted rows back ---
+            int writeRow = startRow;
+            foreach (var (rowData, score, cmCounts) in sorted)
+            {
+                for (int c = 1; c <= lastCol; c++)
+                    sheet.Cells[writeRow, c].Value = rowData[c - 1];
                 writeRow++;
             }
 
-            // 5️⃣ Clear any leftover rows
-            for (int row = writeRow; row <= endRow; row++)
-                for (int col = 1; col <= lastCol; col++)
-                    sheet.Cells[row, col].Clear();
+            // --- Append DNQs at bottom ---
+            foreach (var rowData in dnqRows)
+            {
+                for (int c = 1; c <= lastCol; c++)
+                    sheet.Cells[writeRow, c].Value = rowData[c - 1];
+                writeRow++;
+            }
+
+            // --- Clear leftover rows ---
+            for (int r = writeRow; r <= endRow; r++)
+            {
+                for (int c = 1; c <= lastCol; c++)
+                    sheet.Cells[r, c].Value = null;
+            }
         }
+
+       
+        
+
         // === Tie-break comparison logic (same as used in UpdateFlyingOrderAfterKO) ===
         public static class PilotTieBreaker
         {
@@ -976,7 +1080,7 @@ namespace myFirst
 
 
         // === Rank + order update logic for any standings sheet ===
-        private static void WriteRanksToCategoryStanding(ExcelWorksheet sheet, IStandingFormat format)
+        public static void WriteRanksToCategoryStanding(ExcelWorksheet sheet, IStandingFormat format)
         {
             if (sheet == null) return;
 

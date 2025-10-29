@@ -604,6 +604,9 @@ namespace myFirst
             frmStanding.DgStanding.Refresh();
 
         }
+        
+
+
         private void LoadPilots()
         {
             dataGridPilots.Rows.Clear();
@@ -648,7 +651,7 @@ namespace myFirst
         {
             frmStanding.DgStanding.Rows.Clear();
             lastPilotNumber = 1;
-       
+
             int r = 3;
             while (shtIndStand?.Cells[r, 1].Value != null)
             {
@@ -1198,7 +1201,7 @@ namespace myFirst
                 if (shtFlyingOrder != null)
                     UpdateLandingScore(shtF: shtFlyingOrder);
             }
-
+            AutoRankAllStandings();
             // Always write to ScoreHistory (handles reflight + status/note/wind etc.)
             UpdateScoreDatabase();
 
@@ -1575,6 +1578,46 @@ namespace myFirst
             }
         }
 
+        private void AutoRankAllStandings()
+        {
+            try
+            {
+                if (shtIndStand == null || shtTeamStanding == null) return;
+
+                int currentRound = (int)theRound.Value;
+                int firstKnockoutRound = (int)SpnFirstKO.Value;  // 👈 your knockout start control
+
+                // Create a processor and delegate the work
+                var processor = new KnockoutProcessor(
+                    shtIndStand!,
+                    shtFStanding!,
+                    shtJStanding!,
+                    shtMStanding!,
+                    shtTeamStanding!,
+                    shtFlyingOrder!,
+                    shtPilots!,
+                    shtIndividualRaw!,
+                    shtCountry!)
+                {
+                    SaveWorkbookHook = SaveWorkbook,
+                    LoadAllDataHook = LoadAllData
+                };
+
+                // Re-rank all sheets safely
+                processor.AutoRankAll(currentRound, firstKnockoutRound);
+
+                // Save and reload the workbook to refresh views
+                SaveWorkbook();
+                LoadAllData();
+
+                _ = ToastManager.Show(this, "✅ Standings automatically re-ranked", 1500, "🏁");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error updating standings automatically:\n{ex.Message}",
+                                "Ranking Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
 
         private static bool IsFileLocked(string filePath)
         {
@@ -4182,6 +4225,8 @@ namespace myFirst
             ws.Column(targetCol).AutoFit();
         }
 
-}
+        
+
+    }
     #endregion
 }

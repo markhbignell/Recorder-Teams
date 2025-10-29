@@ -32,16 +32,16 @@
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle11 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle12 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle13 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle11 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle12 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle13 = new DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             menuStrip1 = new MenuStrip();
             fileToolStripMenuItem = new ToolStripMenuItem();
@@ -91,6 +91,13 @@
             btnDeletePilot = new Button();
             btnAddPilot = new Button();
             dataGridPilots = new DataGridView();
+            PilotNumber = new DataGridViewTextBoxColumn();
+            PilotName = new DataGridViewTextBoxColumn();
+            Gender = new DataGridViewTextBoxColumn();
+            Team = new DataGridViewTextBoxColumn();
+            TeamPosition = new DataGridViewTextBoxColumn();
+            Nation = new DataGridViewTextBoxColumn();
+            theFlag = new DataGridViewImageColumn();
             Countries = new TabPage();
             btnDeleteCountry = new Button();
             btnAddCountry = new Button();
@@ -189,13 +196,6 @@
             label1 = new Label();
             theRound = new NumericUpDown();
             tabControl1 = new TabControl();
-            PilotNumber = new DataGridViewTextBoxColumn();
-            PilotName = new DataGridViewTextBoxColumn();
-            Gender = new DataGridViewTextBoxColumn();
-            Team = new DataGridViewTextBoxColumn();
-            TeamPosition = new DataGridViewTextBoxColumn();
-            Nation = new DataGridViewTextBoxColumn();
-            theFlag = new DataGridViewImageColumn();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -620,6 +620,77 @@
             dataGridPilots.TabIndex = 0;
             dataGridPilots.CellDoubleClick += DataGridPilots_CellDoubleClick;
             // 
+            // PilotNumber
+            // 
+            PilotNumber.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            PilotNumber.DefaultCellStyle = dataGridViewCellStyle4;
+            PilotNumber.HeaderText = "Pilot No.";
+            PilotNumber.MinimumWidth = 6;
+            PilotNumber.Name = "PilotNumber";
+            PilotNumber.ReadOnly = true;
+            PilotNumber.Resizable = DataGridViewTriState.False;
+            PilotNumber.SortMode = DataGridViewColumnSortMode.NotSortable;
+            PilotNumber.Width = 50;
+            // 
+            // PilotName
+            // 
+            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            PilotName.DefaultCellStyle = dataGridViewCellStyle5;
+            PilotName.HeaderText = "Name";
+            PilotName.MinimumWidth = 6;
+            PilotName.Name = "PilotName";
+            PilotName.ReadOnly = true;
+            PilotName.Width = 205;
+            // 
+            // Gender
+            // 
+            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            Gender.DefaultCellStyle = dataGridViewCellStyle6;
+            Gender.HeaderText = "Gender";
+            Gender.MinimumWidth = 6;
+            Gender.Name = "Gender";
+            Gender.ReadOnly = true;
+            Gender.Width = 60;
+            // 
+            // Team
+            // 
+            dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            Team.DefaultCellStyle = dataGridViewCellStyle7;
+            Team.HeaderText = "Team";
+            Team.MinimumWidth = 6;
+            Team.Name = "Team";
+            Team.ReadOnly = true;
+            Team.Width = 200;
+            // 
+            // TeamPosition
+            // 
+            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            TeamPosition.DefaultCellStyle = dataGridViewCellStyle8;
+            TeamPosition.HeaderText = "Team Position";
+            TeamPosition.MinimumWidth = 6;
+            TeamPosition.Name = "TeamPosition";
+            TeamPosition.ReadOnly = true;
+            TeamPosition.Width = 70;
+            // 
+            // Nation
+            // 
+            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            Nation.DefaultCellStyle = dataGridViewCellStyle9;
+            Nation.HeaderText = "Nation";
+            Nation.MinimumWidth = 6;
+            Nation.Name = "Nation";
+            Nation.ReadOnly = true;
+            Nation.Width = 60;
+            // 
+            // theFlag
+            // 
+            theFlag.HeaderText = "Flag";
+            theFlag.MinimumWidth = 6;
+            theFlag.Name = "theFlag";
+            theFlag.ReadOnly = true;
+            theFlag.Width = 80;
+            // 
             // Countries
             // 
             Countries.Controls.Add(btnDeleteCountry);
@@ -758,7 +829,7 @@
             // ChkFOR
             // 
             ChkFOR.AutoSize = true;
-            ChkFOR.Location = new Point(489, 277);
+            ChkFOR.Location = new Point(269, 280);
             ChkFOR.Name = "ChkFOR";
             ChkFOR.Size = new Size(143, 24);
             ChkFOR.TabIndex = 42;
@@ -767,7 +838,7 @@
             // 
             // BtnApplyKnockout
             // 
-            BtnApplyKnockout.Location = new Point(638, 274);
+            BtnApplyKnockout.Location = new Point(418, 277);
             BtnApplyKnockout.Name = "BtnApplyKnockout";
             BtnApplyKnockout.Size = new Size(94, 29);
             BtnApplyKnockout.TabIndex = 41;
@@ -777,7 +848,7 @@
             // 
             // BtnEndRound
             // 
-            BtnEndRound.Location = new Point(638, 239);
+            BtnEndRound.Location = new Point(22, 277);
             BtnEndRound.Name = "BtnEndRound";
             BtnEndRound.Size = new Size(94, 29);
             BtnEndRound.TabIndex = 40;
@@ -1662,77 +1733,6 @@
             tabControl1.SelectedIndex = 0;
             tabControl1.Size = new Size(779, 364);
             tabControl1.TabIndex = 1;
-            // 
-            // PilotNumber
-            // 
-            PilotNumber.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            PilotNumber.DefaultCellStyle = dataGridViewCellStyle4;
-            PilotNumber.HeaderText = "Pilot No.";
-            PilotNumber.MinimumWidth = 6;
-            PilotNumber.Name = "PilotNumber";
-            PilotNumber.ReadOnly = true;
-            PilotNumber.Resizable = DataGridViewTriState.False;
-            PilotNumber.SortMode = DataGridViewColumnSortMode.NotSortable;
-            PilotNumber.Width = 50;
-            // 
-            // PilotName
-            // 
-            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            PilotName.DefaultCellStyle = dataGridViewCellStyle5;
-            PilotName.HeaderText = "Name";
-            PilotName.MinimumWidth = 6;
-            PilotName.Name = "PilotName";
-            PilotName.ReadOnly = true;
-            PilotName.Width = 205;
-            // 
-            // Gender
-            // 
-            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            Gender.DefaultCellStyle = dataGridViewCellStyle6;
-            Gender.HeaderText = "Gender";
-            Gender.MinimumWidth = 6;
-            Gender.Name = "Gender";
-            Gender.ReadOnly = true;
-            Gender.Width = 60;
-            // 
-            // Team
-            // 
-            dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            Team.DefaultCellStyle = dataGridViewCellStyle7;
-            Team.HeaderText = "Team";
-            Team.MinimumWidth = 6;
-            Team.Name = "Team";
-            Team.ReadOnly = true;
-            Team.Width = 200;
-            // 
-            // TeamPosition
-            // 
-            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            TeamPosition.DefaultCellStyle = dataGridViewCellStyle8;
-            TeamPosition.HeaderText = "Team Position";
-            TeamPosition.MinimumWidth = 6;
-            TeamPosition.Name = "TeamPosition";
-            TeamPosition.ReadOnly = true;
-            TeamPosition.Width = 70;
-            // 
-            // Nation
-            // 
-            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            Nation.DefaultCellStyle = dataGridViewCellStyle9;
-            Nation.HeaderText = "Nation";
-            Nation.MinimumWidth = 6;
-            Nation.Name = "Nation";
-            Nation.ReadOnly = true;
-            Nation.Width = 60;
-            // 
-            // theFlag
-            // 
-            theFlag.HeaderText = "Flag";
-            theFlag.MinimumWidth = 6;
-            theFlag.Name = "theFlag";
-            theFlag.ReadOnly = true;
-            theFlag.Width = 80;
             // 
             // MainForm
             // 
