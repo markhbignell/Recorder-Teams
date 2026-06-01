@@ -4217,8 +4217,8 @@ namespace RecorderTeams
         #endregion
         #region Knockout
 
-        
-       
+
+
         private void ToggleKOControls(bool enabled)
         {
             //SpnFirstKO.Enabled = enabled;
@@ -4283,7 +4283,7 @@ namespace RecorderTeams
             };
 
             // ✅ Await the async knockout method
-            
+
             var result = await processor.ApplyKnockout(cutoff, round, (int)SpnFirstKORnd.Value, ChkFOR.Checked);
 
             string icon = result.Success ? "✔" : "⚠";
@@ -4324,6 +4324,11 @@ namespace RecorderTeams
             label31.Visible = enabled;
             Properties.Settings.Default.KOenable = enabled;
             Properties.Settings.Default.Save();
+        }
+
+        private void label39_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

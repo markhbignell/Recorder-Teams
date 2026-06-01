@@ -211,6 +211,7 @@
             label1 = new Label();
             theRound = new NumericUpDown();
             tabControl1 = new TabControl();
+            label39 = new Label();
             menuStrip1.SuspendLayout();
             Judges.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DataGridJudges).BeginInit();
@@ -264,7 +265,7 @@
             // exitToolStripMenuItem
             // 
             exitToolStripMenuItem.Name = "exitToolStripMenuItem";
-            exitToolStripMenuItem.Size = new Size(116, 26);
+            exitToolStripMenuItem.Size = new Size(224, 26);
             exitToolStripMenuItem.Text = "&Exit";
             exitToolStripMenuItem.Click += ExitToolStripMenuItem_Click;
             // 
@@ -279,7 +280,7 @@
             // 
             individualStandingToolStripMenuItem.CheckOnClick = true;
             individualStandingToolStripMenuItem.Name = "individualStandingToolStripMenuItem";
-            individualStandingToolStripMenuItem.Size = new Size(220, 26);
+            individualStandingToolStripMenuItem.Size = new Size(224, 26);
             individualStandingToolStripMenuItem.Text = "Individual Standing";
             individualStandingToolStripMenuItem.Click += IndividualStandingToolStripMenuItem_Click;
             // 
@@ -287,7 +288,7 @@
             // 
             femaleStandingToolStripMenuItem.CheckOnClick = true;
             femaleStandingToolStripMenuItem.Name = "femaleStandingToolStripMenuItem";
-            femaleStandingToolStripMenuItem.Size = new Size(220, 26);
+            femaleStandingToolStripMenuItem.Size = new Size(224, 26);
             femaleStandingToolStripMenuItem.Text = "Female Standing";
             femaleStandingToolStripMenuItem.Click += FemaleStandingToolStripMenuItem_Click;
             // 
@@ -295,7 +296,7 @@
             // 
             teamStandingToolStripMenuItem.CheckOnClick = true;
             teamStandingToolStripMenuItem.Name = "teamStandingToolStripMenuItem";
-            teamStandingToolStripMenuItem.Size = new Size(220, 26);
+            teamStandingToolStripMenuItem.Size = new Size(224, 26);
             teamStandingToolStripMenuItem.Text = "Team Standing";
             teamStandingToolStripMenuItem.Click += TeamStandingToolStripMenuItem_Click;
             // 
@@ -303,7 +304,7 @@
             // 
             juniorStandingToolStripMenuItem.CheckOnClick = true;
             juniorStandingToolStripMenuItem.Name = "juniorStandingToolStripMenuItem";
-            juniorStandingToolStripMenuItem.Size = new Size(220, 26);
+            juniorStandingToolStripMenuItem.Size = new Size(224, 26);
             juniorStandingToolStripMenuItem.Text = "Junior Standing";
             juniorStandingToolStripMenuItem.Click += JuniorStandingToolStripMenuItem_Click;
             // 
@@ -311,7 +312,7 @@
             // 
             masterStandingToolStripMenuItem.CheckOnClick = true;
             masterStandingToolStripMenuItem.Name = "masterStandingToolStripMenuItem";
-            masterStandingToolStripMenuItem.Size = new Size(220, 26);
+            masterStandingToolStripMenuItem.Size = new Size(224, 26);
             masterStandingToolStripMenuItem.Text = "Master Standing";
             masterStandingToolStripMenuItem.Click += MasterStandingToolStripMenuItem_Click;
             // 
@@ -320,7 +321,7 @@
             landingDisplayToolStripMenuItem.CheckOnClick = true;
             landingDisplayToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { OnoffToolStripMenuItem, setupToolStripMenuItem, manageLogosToolStripMenuItem });
             landingDisplayToolStripMenuItem.Name = "landingDisplayToolStripMenuItem";
-            landingDisplayToolStripMenuItem.Size = new Size(220, 26);
+            landingDisplayToolStripMenuItem.Size = new Size(224, 26);
             landingDisplayToolStripMenuItem.Text = "Landing Display";
             // 
             // OnoffToolStripMenuItem
@@ -349,7 +350,7 @@
             // 
             judgesDisplayToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { ViewToolStripMenuItem1, setupToolStripMenuItem1 });
             judgesDisplayToolStripMenuItem.Name = "judgesDisplayToolStripMenuItem";
-            judgesDisplayToolStripMenuItem.Size = new Size(220, 26);
+            judgesDisplayToolStripMenuItem.Size = new Size(224, 26);
             judgesDisplayToolStripMenuItem.Text = "Judges Display";
             // 
             // ViewToolStripMenuItem1
@@ -526,7 +527,7 @@
             // statusBar
             // 
             statusBar.ImageScalingSize = new Size(20, 20);
-            statusBar.Location = new Point(0, 428);
+            statusBar.Location = new Point(0, 432);
             statusBar.Name = "statusBar";
             statusBar.ShowItemToolTips = true;
             statusBar.Size = new Size(824, 22);
@@ -1910,11 +1911,23 @@
             tabControl1.Size = new Size(779, 364);
             tabControl1.TabIndex = 1;
             // 
+            // label39
+            // 
+            label39.AutoSize = true;
+            label39.Font = new Font("Segoe UI", 7.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label39.Location = new Point(636, 409);
+            label39.Name = "label39";
+            label39.Size = new Size(161, 17);
+            label39.TabIndex = 3;
+            label39.Text = "Recorder Teams Version 4";
+            label39.Click += label39_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(824, 450);
+            ClientSize = new Size(824, 454);
+            Controls.Add(label39);
             Controls.Add(statusBar);
             Controls.Add(tabControl1);
             Controls.Add(menuStrip1);
@@ -2136,5 +2149,6 @@
         public NumericUpDown SpnFirstKORnd;
         private Button BtnApplyKnockout;
         private CompassControl CompassControl2;
+        private Label label39;
     }
 }
